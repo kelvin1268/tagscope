@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xT8lVe9oR8gC/n5Xsdjwrq+TR1BYzsYlr7p/oLP2vdI=' 'sha256-opDYma/nePU0pyJCrr0n9fcoQfLmrzjme+Kzx10XZWU=' 'sha256-4+FhVwsjieIyY9YL4kLU7NNcv6sH6uPFb2d9EiGA66w='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j9sPzcKUODGzkIsZdDIxQU4wzYqF3iUZg/TX2LdDVDM=' 'sha256-MyYBNf/elAoxLGJdm+NC67Hj/1Vib/AoWGimu8FJROw=' 'sha256-Y/ZAIqVIGFA0Wz7+MGRdxv0bEciW8huNOOzEOKc9Kd8='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>TagScope · Performance dashboard</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#17243c;--muted:#62718a;--line:#dfe4ed;--bg:#f4f6fb;--purple:#5842d9;--pale:#eeebff;--green:#047c71;--active:#5945df}
@@ -242,44 +242,104 @@ function validate(db){
 }
 function dayplus(d,n){return new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10)}
 function daylist(a,b){const r=[];if(a&&b&&a<=b)for(let t=a;t<=b&&r.length<15000;t=dayplus(t,1))r.push(t);return r}
-function key(c,i){return [c.day[i],c.ms[i],c.kind[i],c.tag[i],c.train[i],c.vobc[i],c.current[i],c.block[i],c.state[i]].join('|')}
-function build(list){
- const days=new Map(),cov=new Map(),stats={dups:0,bad:0,other:0,all:0,fallback:0},idx=new Map(),overlap=new Set(),h=list.find(db=>db.meta.type==='history');
- // Only compare rows on days shared between different source files. Keep repeated rows within one export.
- for(const db of list){
-  const ds=new Set(db.cols.day);
-  for(const d of ds)if(d){if(idx.has(d))overlap.add(d);idx.set(d,1)}
+// The immutable workbook snapshot defines both boundaries. Daily files never move them.
+const periods=new WeakMap();
+function period(h){
+ if(!h)return {through:'',logs:''};
+ if(periods.has(h))return periods.get(h);
+ const c=h.cols,stop=h.meta.pivotStart??c.day.length;
+ if(!Number.isSafeInteger(stop)||stop<0||stop>c.day.length)throw Error('Invalid historical source boundary.');
+ let through='',logs='';
+ for(let i=0;i<c.day.length;i++){
+  const d=c.day[i];if(!d||c.kind[i]>2)continue;
+  if(d>through)through=d;
+  if(i<stop&&c.kind[i]<2&&d>logs)logs=d;
  }
- const seen=new Map();
- for(const db of list.slice().sort((a,b)=>(b.meta.type==='daily')-(a.meta.type==='daily')||(b.meta.count||0)-(a.meta.count||0))){
-  const {meta:m,cols:c}=db,own=new Map();
-  if(m.type==='daily'){
-   let old=cov.get(m.date);cov.set(m.date,{mask:7,full:m.full||old?.full,csv:true});
+ for(const d of h.meta.unexpectedDays||[])if(d>through)through=d;
+ if(!through||!logs)throw Error('The historical log dates could not be verified.');
+ const p=Object.freeze({through,logs});periods.set(h,p);return p
+}
+function dailyIssue(m,c,i,through){
+ if(through&&(m.date<=through||c.day[i]<=through))return 'protected';
+ if(c.day[i]!==m.date)return 'offDate';
+ return ''
+}
+// Use the report text, not just train and tag. Two VOBCs can report at the same instant.
+function identity(db,i){
+ const c=db.cols,f=c.fleet[i];
+ let raw=original(db,i).trim();
+ if(db.meta.type==='history'&&i>=db.meta.pivotTowStart&&db.extra[i])raw=JSON.stringify(db.extra[i]);
+ if(db.meta.type==='history'&&f>=3&&db.extra[i]){
+  const fields=f===3?'ABCDEFGH':'ABCDEFGHI';
+  raw=[...fields].map(k=>String(db.extra[i][k]??'').trim()).filter(Boolean).join(' | ')
+ }
+ return JSON.stringify([f,c.kind[i],c.train[i],c.vobc[i],c.tag[i],c.block[i],raw])
+}
+function build(list){
+ const history=list.filter(x=>x.meta.type==='history'),h=history[0];
+ if(history.length>1||new Set(list.map(x=>x.meta.line)).size>1)throw Error('Load one line and one historical snapshot at a time.');
+ const {through,logs}=period(h);
+ const days=new Map(),cov=new Map(),stats={dups:0,bad:0,other:0,all:0,fallback:0,cache:0,protected:0,offDate:0},audit=new Map();
+ function coverage(d){
+  if(!cov.has(d))cov.set(d,{mask:0});
+  return cov.get(d)
+ }
+ // Build date buckets first so duplicate checking uses only one day of memory.
+ for(const db of list){
+  const {meta:m,cols:c}=db,daily=m.type==='daily';
+  const tally={counted:[0,0,0],dups:0,protected:0,offDate:0};
+  audit.set(db,tally);
+  if(daily&&m.date>through){
+   const cv=coverage(m.date);cv.mask=7;cv.csv=true;cv.full=!!(cv.full||m.full);
   }
-  for(const d of m.days||[])if(!cov.has(d))cov.set(d,{mask:7,full:true,demo:true});
+  if(m.type==='demo')for(const d of m.days||[])cov.set(d,{mask:7,full:true,demo:true});
   for(let i=0;i<c.day.length;i++){
    const d=c.day[i],t=c.kind[i];stats.all++;
    if(t>2){stats.other++;continue}
    if(!d){stats.bad++;continue}
-   if(c.timeflag[i])stats.fallback++;
-   if(m.type==='history'&&i>=m.pivotTowStart&&cov.get(d)?.full&&cov.get(d)?.csv){stats.dups++;continue}
-   if(!cov.has(d))cov.set(d,{mask:0});
-   const cv=cov.get(d);
-   cv.mask|=m.type==='history'&&t===0?3:1<<t;
-   if(overlap.has(d)){
-    let k=key(c,i),n=(own.get(k)||0)+1;own.set(k,n);
-    if((seen.get(k)||0)>=n){stats.dups++;continue}
+   if(daily){
+    const reason=dailyIssue(m,c,i,through);
+    if(reason){stats[reason]++;tally[reason]++;continue}
+   }
+   // Cached Excel rows are supplementary only beyond the primary workbook's last day.
+   if(db===h&&i>=m.pivotStart&&d<=logs){stats.cache++;continue}
+   const cv=coverage(d);
+   cv.mask|=1<<t;
+   if(db===h){
+    if(d>logs)cv.summary=true;
+    if(c.fleet[i]===0)cv.mask|=2;
+    if(c.fleet[i]===0)cv.emuLog=true;
    }
    if(!days.has(d))days.set(d,new Map());
-   const set=days.get(d);if(!set.has(db))set.set(db,[]);
-   set.get(db).push(i);
+   const bucket=days.get(d);if(!bucket.has(db))bucket.set(db,[]);
+   bucket.get(db).push(i);
   }
-  for(const [k,n] of own)if(n>(seen.get(k)||0))seen.set(k,n)
  }
- if(h)for(const d of h.meta.unexpectedDays||[]){if(!cov.has(d))cov.set(d,{mask:0});cov.get(d).mask|=4}
- return {days,cov,stats,dates:[...cov.keys()].sort(),h}
+ if(h)for(const d of h.meta.unexpectedDays||[])coverage(d).mask|=4;
+ for(const [d,bucket] of days){
+  const seen=new Map();
+  for(const [db,ids] of bucket){
+   const c=db.cols,tally=audit.get(db);let length=0;
+   for(const i of ids){
+    const at=c.ms[i],old=seen.get(at);
+    if(old===undefined)seen.set(at,[db,i]);
+    else{
+     // Reconstruct source strings only on timestamp collisions.
+     const keys=old instanceof Set?old:new Set([identity(...old)]);
+     const id=identity(db,i);
+     if(keys.has(id)){stats.dups++;tally.dups++;continue}
+     keys.add(id);seen.set(at,keys)
+    }
+    if(c.timeflag[i])stats.fallback++;
+    ids[length++]=i;tally.counted[c.kind[i]]++;
+   }
+   ids.length=length
+  }
+  if(h&&d<=logs&&!cov.get(d).emuLog)cov.get(d).limited=true;
+ }
+ return {days,cov,stats,dates:[...cov.keys()].sort(),h,through,logs,audit}
 }
-return {keys,names,sheets,fields,stamp,hms,make,push,template,parse,original,csv,parseCSV,validate,dayplus,daylist,build}
+return {keys,names,sheets,fields,stamp,hms,make,push,template,parse,original,csv,parseCSV,validate,dayplus,daylist,build,period,dailyIssue}
 })();
 if(typeof module!=='undefined')module.exports=Tags;
 </script><script>'use strict';
@@ -331,6 +391,9 @@ async function upload(file,known){
  const bytes=await file.arrayBuffer(),sha=await hash(bytes);
  if(known.some(d=>d.meta.sha===sha))return {skip:true};
  const db=Tags.parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(bytes),file.name,sha);
+ const h=known.find(d=>d.meta.type==='history'&&d.meta.line===db.meta.line);
+ const {through}=Tags.period(h);
+ if(through&&db.meta.date<=through)throw Error('Excel history is locked through '+through+' HKT. No file was saved.');
  const raw=await zip(file),stem=db.meta.stem;db.meta.bytes=raw.size;
  const tag=await encode(db),rb=new Uint8Array(await raw.arrayBuffer()),ib=new Uint8Array(await tag.arrayBuffer());
  const [rawSha,indexSha]=await Promise.all([hash(rb),hash(ib)]);
@@ -347,7 +410,7 @@ async function original(m){
 let state=new Map();
 async function load(progress){
  const info=await request('list'),files=info.files.filter(x=>x.name.endsWith('.tags.gz')),next=new Map();
- if(!files.some(f=>f.name==='History.tags.gz'))throw Error('The historical archive is unavailable. Please contact the owner.');
+ if(files.filter(f=>f.name==='History.tags.gz').length!==1)throw Error('The historical archive is unavailable. Please contact the owner.');
  const missing=[],batches=[];let batch=[],total=0;
  for(const f of files){
   const k=[f.name,f.bytes,f.modified].join('/');
@@ -364,12 +427,16 @@ async function load(progress){
   if(packet.items.length!==group.length)throw Error('Incomplete file list. Refresh to retry.');
   for(let i=0;i<group.length;i++){
    const x=packet.items[i],f=group[i];if(x.name!==f.name||x.bytes!==f.bytes)throw Error('The archive changed during download. Refresh to retry.');
+   // The single Excel seed is read-only. Refuse an accidental replacement.
+   if(f.name==='History.tags.gz'&&x.sha!=='cfbdf8d6fb79e3070758d37a82693a116650928221d7ec2a771b8481de8ebbae')throw Error('Historical snapshot changed. Check the original in Drive before using this archive.');
    const db=await decode(await unpack(x));
-   if(db.meta.type==='demo'||(f.name==='History.tags.gz'?db.meta.type!=='history':db.meta.stem+'.tags.gz'!==f.name))throw Error('Mismatched tag index.');
+   if(f.name==='History.tags.gz')Tags.period(db);
+   if(db.meta.type==='demo'||(f.name==='History.tags.gz'?db.meta.type!=='history':db.meta.type!=='daily'||db.meta.stem+'.tags.gz'!==f.name||db.meta.stem!=='ATS_'+db.meta.line+'_'+db.meta.date+'_'+db.meta.sha.slice(0,16)))throw Error('Mismatched tag index.');
    next.set(f.k,db)
   }
  }
- const list=files.map(f=>next.get([f.name,f.bytes,f.modified].join('/'))),updated=missing.length>0||state.size!==next.size;
+ const ordered=files.slice().sort((a,b)=>a.modified-b.modified||a.name.localeCompare(b.name));
+ const list=ordered.map(f=>next.get([f.name,f.bytes,f.modified].join('/'))),updated=missing.length>0||state.size!==next.size;
  state=next;
  return {list,session:info.session,updated,files:info.files}
 }
@@ -395,7 +462,7 @@ function err(e){if(e.name!=='AbortError')dialog('Could not complete the request'
 const now=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
 const startWeek=d=>delta(d,-((new Date(d).getUTCDay()+6)%7));
 const weekEnd=()=>new Date(last).getUTCDay()===0?last:delta(startWeek(last),-1);
-const defaultFilter=()=>({fleet:'report',rule:'all',tag:'',train:'',block:'',omit:'',top:10});
+const defaultFilter=()=>({fleet:'all',rule:'all',source:'all',tag:'',train:'',block:'',omit:'',top:10});
 let data=[],originals=new Set(),issues=[],line='TWL',idx,first,last,a,b,month,page=0,k=0,F=defaultFilter(),pg=0,charts=[],openRows=[],busy=false,sample=false,actionDay='',actionId='',searchText='',more=false,granularity='auto';
 const range=()=>a+' – '+b,days=()=>T.daylist(a,b);
 let signed=null,lastUpdate=0,expiryTimer,authMail='',sending=false,adminMode=false,saving=false;
@@ -503,16 +570,24 @@ async function importFiles(files){
     toast('Checking and saving '+file.name+'…',true);
     const x=await Store.upload(file,known);
     if(x.skip){skipped++;continue}
-    const m=x.db.meta,c=x.db.cols,counts=[0,0,0];for(let j of c.kind)counts[j]++;
+    const m=x.db.meta;
     added++;nextLine=m.line;known.push(x.db);
-    details.push([m.line+' '+m.date,num(m.count),...counts.map(num),m.full?'Day span':'Partial'])
+    details.push(m)
    }catch(e){
     if(e.reason==='auth'){forget(e.message);return}
     errors.push(file.name+' · '+e.message)
    }
   }
   const reloaded=await synchronize(false,false,nextLine);if(!signed)return;
-  dialog('Import results',wrap('note',added+' added · '+skipped+' already stored · '+errors.length+' failed')+'<div class="spacer"></div>'+(details.length?table(['Line and date','ATS','Missed','TOW','Unexpected','Span'],details.map(r=>'<tr>'+r.map(v=>td(v)).join('')+'</tr>')):'')+errors.map(t=>'<p>'+esc(t)+'</p>').join('')+'<p>'+(reloaded?'The dashboard has reloaded the shared indexes from Google Drive.':'Refresh to confirm the saved archive before continuing.')+'</p>'+btn('close','Done','primary'),true)
+  const audits=new Map();
+  const rows=details.map(m=>{
+   const db=data.find(d=>d.meta.stem===m.stem);
+   if(db&&reloaded&&!audits.has(m.line))audits.set(m.line,m.line===line?idx.audit:T.build(data.filter(d=>d.meta.line===m.line)).audit);
+   const audit=audits.get(m.line)?.get(db);
+   const totals=audit?[...audit.counted,audit.dups,audit.protected+audit.offDate].map(num):Array(5).fill('—');
+   return '<tr>'+[m.line+' '+m.date,num(m.count),...totals].map(v=>td(v)).join('')+'</tr>'
+  });
+  dialog('Import results',wrap('note',added+' added · '+skipped+' already stored · '+errors.length+' rejected')+'<div class="spacer"></div>'+(rows.length?table(['Line and date','ATS rows','Missed','TOW','Unexpected','Repeats','Off date'],rows):'')+errors.map(t=>'<p>'+esc(t)+'</p>').join('')+'<p>'+(reloaded?'The dashboard counts unique reports for each HKT date. Off-date records remain in the original CSV and do not change another day.':'Refresh to confirm the saved archive before continuing.')+'</p>'+btn('close','Done','primary'),true)
  }finally{toast('');saving=false}
 }
 async function restore(j){
@@ -528,10 +603,24 @@ function refresh(latest=true){
  render()
 }
 function adjust(start,end){if(!start||!end||start>end||T.daylist(start,end).at(-1)!==end){toast('Choose a valid date range.');render();return}a=start;b=end;pg=0;render()}
-const meets=(c,i)=>{
+// Preserve the device suffix and mapped location used in the E-Train worksheets.
+const tagNames=new WeakMap();
+function locationOf(db,i){
+ const c=db.cols;
+ if(db.meta.type!=='history'||c.fleet[i]<3)return c.block[i];
+ if(!tagNames.has(db))tagNames.set(db,new Map(db.meta.tags.map(t=>[t.A,t.B])));
+ return tagNames.get(db).get(c.tag[i])||c.block[i]
+}
+function trainOf(db,i){
+ const c=db.cols;
+ return db.meta.type==='history'&&c.fleet[i]>=3?'VOBC '+c.vobc[i]:c.train[i]
+}
+const trainLabel=t=>t.startsWith('VOBC ')?t:'Train '+t;
+const meets=(db,i)=>{
+ const c=db.cols;
  if(F.fleet==='report'&&c.fleet[i]>=3||F.fleet==='emu'&&+c.train[i]>=300||F.fleet==='loco'&&c.fleet[i]<3&&+c.train[i]<300||F.fleet==='log'&&c.fleet[i]<3)return false;
  if(F.rule==='active'&&(c.state[i]!=='Active'||c.mode[i]==='RMF')||F.rule==='am'&&c.mode[i]!=='AM'||F.rule==='event'&&c.timeflag[i]!==0||F.rule==='norm'&&c.mode[i]==='RMF')return false;
- if(F.tag&&!includeSet.has(c.tag[i])||F.train&&F.train!==c.train[i]||F.block&&!c.block[i].toUpperCase().includes(F.block.toUpperCase()))return false;
+ if(F.tag&&!includeSet.has(c.tag[i])||F.train&&F.train!==trainOf(db,i)&&F.train!==c.train[i]||F.block&&!locationOf(db,i).toUpperCase().includes(F.block.toUpperCase()))return false;
  return !F.omit||!omitSet.has(c.tag[i])
 }
 let omitSet=new Set(),includeSet=new Set();
@@ -540,20 +629,23 @@ function aggregate(ds,detail=true){
  const inc=(m,v)=>m.set(v,(m.get(v)||0)+1);
  for(const d of ds){
   const v=[0,0,0],coverage=idx.cov.get(d);
+  if(!inSource(d)){daily.push([null,null,null]);continue}
   for(const [db,ids] of idx.days.get(d)||[]){
    const c=db.cols;
    for(const i of ids){
-    if(!meets(c,i))continue;
+    if(!meets(db,i))continue;
     let t=c.kind[i];totals[t]++;v[t]++;
     if(k!==t||!detail)continue;
     if(c.timeflag[i])fallback++;
-    const tag=c.tag[i]||'—',train=c.train[i]||'—';
-    inc(tags,tag);inc(trains,train);inc(blocks,c.block[i]||'Unknown');inc(cells,[tag,train].join(':'))
+    const tag=c.tag[i]||'—',train=trainOf(db,i)||'—';
+    inc(tags,tag);inc(trains,train);inc(blocks,locationOf(db,i)||'Unknown');inc(cells,[tag,train].join(':'))
    }
   }
   for(let j=0;j<3;j++){
-   if(!v[j]&&(!((coverage?.mask||0)&(1<<j))||(!coverage?.csv&&!sample&&((F.fleet==='log'&&(!idx.h||d>idx.h.cols.day[idx.h.meta.pivotStart-1]||j===2))||(j===1&&idx.h?.meta.pivotDates?.includes(d)&&['event','active'].includes(F.rule))))))v[j]=null;
-   else{ne[j]++;if(coverage?.csv&&!coverage.full)partial[j]=true}
+   const limited=coverage?.limited&&j<2;
+   const unavailable=!coverage?.csv&&((F.fleet==='log'&&(d>idx.logs||j===2))||(j===1&&coverage?.summary&&['event','active'].includes(F.rule)));
+   if(!v[j]&&(!(coverage?.mask&(1<<j))||unavailable||limited))v[j]=null;
+   else{ne[j]++;if(coverage?.csv&&!coverage.full||limited||coverage?.summary&&j<2)partial[j]=true}
   }
   daily.push(v);
  }
@@ -565,11 +657,12 @@ const rect=(x,y,w,h,fill,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="
 const tx=(x,y,t,anchor='start',color='#596984',size=12,bold=400)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'" font-weight="'+bold+'">'+esc(t)+'</text>';
 const pick=(a,t,h)=>'<g data-pick="'+esc(a)+'"><title>'+esc(t)+'</title>'+h+'</g>';
 function trend(ds,values,j,mini=false){
- const color=colors[j];let grouped=granularity==='auto'?(ds.length>185?'month':ds.length>35?'week':'day'):granularity;
+ const color=colors[j];let incomplete=[];let grouped=granularity==='auto'?(ds.length>185?'month':ds.length>35?'week':'day'):granularity;
  if(!mini&&grouped!=='day'){
   const groups=new Map();
   ds.forEach((d,i)=>{const label=grouped==='week'?startWeek(d):d.slice(0,7)+'-01';if(!groups.has(label))groups.set(label,{sum:0,n:0,expected:0});let o=groups.get(label);o.expected++;if(values[i]!=null){o.sum+=values[i];o.n++}});
-  ds=[...groups.keys()];values=[...groups.values()].map(o=>o.n===o.expected?o.sum:null)
+  ds=[...groups.keys()];incomplete=[...groups.values()].map(o=>o.n<o.expected);
+  values=[...groups.values()].map(o=>o.n?o.sum:null)
  }
  const w=mini?110:800,h=mini?45:282,L=mini?4:57,R=mini?4:27,U=mini?5:24,B=mini?5:41,y0=h-B;
  const vMax=Math.max(...values,1),step=Math.max(1,Math.ceil(vMax/4/Math.pow(10,Math.max(0,Math.floor(Math.log10(vMax))-1)))*Math.pow(10,Math.max(0,Math.floor(Math.log10(vMax))-1))),max=step*4;
@@ -587,37 +680,41 @@ function trend(ds,values,j,mini=false){
   if(i%s===0&&ds.length-i>Math.floor(s/2)||i===ds.length-1)labels+=tx(xx,h-13,grouped==='month'?d.slice(0,7):dateLabel(d),'middle');
   if(v===null){if(ds.length<=31)labels+=tx(xx,y0-10,'–','middle','#a2600d',15);return}
   const yy=y(v);
-  labels+=pick('day:'+d+':'+grouped,d+' · '+num(v)+' '+names[j],'<circle cx="'+xx+'" cy="'+yy+'" r="'+(ds.length>45?2:4.7)+'" fill="'+color+'" stroke="#fff" stroke-width="1.8"/>'+(ds.length<=15?tx(xx,yy-12,num(v),'middle','#24334a',12,600):'')+'<rect class="hit" x="'+(xx-8)+'" y="'+(yy-10)+'" width="16" height="20" fill="#ffffff" fill-opacity="0"/>')
+  labels+=pick('day:'+d+':'+grouped,d+' · '+num(v)+' '+names[j]+(incomplete[i]?' · partial period':''),'<circle cx="'+xx+'" cy="'+yy+'" r="'+(ds.length>45?2:4.7)+'" fill="'+color+'" stroke="#fff" stroke-width="1.8"/>'+(ds.length<=15?tx(xx,yy-12,num(v)+(incomplete[i]?'*':''),'middle','#24334a',12,600):'')+'<rect class="hit" x="'+(xx-8)+'" y="'+(yy-10)+'" width="16" height="20" fill="#ffffff" fill-opacity="0"/>')
  });
  flush();return svg(w,h,html+labels,mini?'spark':'chart')
 }
 function bars(map,key,limit=F.top){
- let rows=rank(map,limit),h=Math.max(180,rows.length*33+12),w=418,base=key==='block'?108:80;
+ let rows=rank(map,limit),h=Math.max(180,rows.length*33+12),w=418,base=key==='block'?Math.max(108,Math.min(171,Math.max(...rows.map(([t])=>t.length))*8+8)):89;
  if(!rows.length)return '';
  let html='';
  rows.forEach(([label,n],i)=>{
-  let yy=6+i*(h-6)/rows.length,mid=yy+(h-6)/rows.length/2,txt=(key==='tag'?'Tag ':key==='train'?'Train ':'')+label;
+  let yy=6+i*(h-6)/rows.length,mid=yy+(h-6)/rows.length/2,txt=key==='train'?trainLabel(label):key==='tag'?'Tag '+label:label;
   html+=pick(key+':'+label,txt+' · '+num(n),tx(0,mid+4,txt,'start','#394862',13,500)+rect(base,mid-7,w-base-61,14,'#f1f3f9',4)+rect(base,mid-7,Math.max(2,(w-base-61)*n/rows[0][1]),14,colors[k],4)+tx(w-2,mid+4,num(n),'end','#24334a',13,600))
  });return svg(w,h,html)
 }
 function heat(q){
- const tags=rank(q.tags),tr=rank(q.trains);if(!tags.length)return '';
+ const byLabel=([x],[y])=>x.localeCompare(y,'en');
+ const tags=rank(q.tags).sort(byLabel),tr=rank(q.trains).sort(byLabel);if(!tags.length)return '';
+ const cell=(id,t)=>q.cells.get(id+':'+t)||0;
+ const rowTotal=t=>tags.reduce((s,[id])=>s+cell(id,t),0);
+ const colTotal=id=>tr.reduce((s,[t])=>s+cell(id,t),0);
  const w=Math.max(660,155+tags.length*61),h=69+tr.length*31,cw=(w-160)/tags.length;
  let max=1,out=tx(6,23,'Train / Tag','start','#63748c',13,600);
  for(let [t] of tr)for(let [id] of tags)max=Math.max(max,q.cells.get(id+':'+t)||0);
- tags.forEach(([id,n],i)=>{out+=pick('tag:'+id,'Tag '+id,tx(94+(i+.5)*cw,23,id,'middle','#334361',13,600))+tx(94+(i+.5)*cw,h-9,num(n),'middle','#334361',13,600)});
- out+=tx(w-5,23,'Total','end','#334361',13,600)+tx(6,h-9,'Total','start','#334361',13,600);
+ tags.forEach(([id,n],i)=>{out+=pick('tag:'+id,'Tag '+id,tx(94+(i+.5)*cw,23,id,'middle','#334361',13,600))+tx(94+(i+.5)*cw,h-9,num(colTotal(id)),'middle','#334361',13,600)});
+ out+=tx(w-5,23,'Total','end','#334361',13,600)+tx(6,h-9,'Total','start','#334361',13,600)+tx(w-5,h-9,num(tr.reduce((sum,[t])=>sum+rowTotal(t),0)),'end','#17243c',13,700);
  tr.forEach(([t,m],j)=>{
-  let yy=34+j*31;out+=pick('train:'+t,'Train '+t,tx(6,yy+18,'Train '+t,'start','#334361',13,500))+tx(w-5,yy+18,num(m),'end','#334361',13,600);
+  let yy=34+j*31;out+=pick('train:'+t,trainLabel(t),tx(6,yy+18,trainLabel(t),'start','#334361',13,500))+tx(w-5,yy+18,num(rowTotal(t)),'end','#334361',13,600);
   tags.forEach(([id],i)=>{let n=q.cells.get(id+':'+t)||0,z=n?Math.sqrt(n/max):0;
    let color=colors[k],fill=n?'#'+[1,3,5].map(ii=>Math.round(255+(parseInt(color.slice(ii,ii+2),16)-255)*(.1+.9*z)).toString(16).padStart(2,'0')).join(''):'#f3f5f9';
-   out+=pick('cell:'+id+':'+t,'Train '+t+' × Tag '+id+' · '+num(n),rect(94+i*cw,yy,cw-3,28,fill,4)+tx(94+(i+.5)*cw,yy+18,n?num(n):'·','middle',z>.52?'white':n?'#263854':'#b3bcca',13,550))
+   out+=pick('cell:'+id+':'+t,trainLabel(t)+' × Tag '+id+' · '+num(n),rect(94+i*cw,yy,cw-3,28,fill,4)+tx(94+(i+.5)*cw,yy+18,n?num(n):'·','middle',z>.52?'white':n?'#263854':'#b3bcca',13,550))
   })
  });
  return svg(w,h,out)
 }
 function subtitle(){
- return [line,range()+' HKT',document.querySelector('#fleet')?.selectedOptions[0]?.text,document.querySelector('#rule')?.selectedOptions[0]?.text,F.tag&&'Tag '+F.tag,F.train&&'Train '+F.train,F.block,F.omit&&'Excl. '+F.omit,sample&&'Sample'].filter(Boolean).join('  ·  ')
+ return [line,range()+' HKT',document.querySelector('#fleet')?.selectedOptions[0]?.text,document.querySelector('#rule')?.selectedOptions[0]?.text,sources.find(s=>s[0]===F.source)?.[1],F.tag&&'Tag '+F.tag,F.train&&trainLabel(F.train),F.block,F.omit&&'Excl. '+F.omit,sample&&'Sample'].filter(Boolean).join('  ·  ')
 }
 function chart(title,sub,img,cap='',controls=''){
  const index=charts.push({title,sub,img,cap,context:subtitle()})-1;
@@ -635,13 +732,17 @@ async function picture(i,copy){
  download(png,title.replace(/[^\w]+/g,'-')+'-'+b+'.png')
 }
 const presets=[['week','Last full week'],['7','7 days'],['14','14 days'],['30','30 days'],['all','All dates']];
+const sources=[['all','All sources'],['logs','Excel log period'],['summary','Summary period'],['ats','ATS exports']];
+function inSource(d){
+ return F.source==='all'||(F.source==='ats'?d>idx.through:F.source==='logs'?d>=first&&d<=idx.logs:d>idx.logs&&d<=idx.through)
+}
 function filters(){
  return wrap('filters',field('From · HKT',input('a',a,'','date'))+field('To · HKT',input('b',b,'','date'))+
- field('Fleet',sel('fleet',[['report','EMU · report view'],['all','All trains'],['emu','Train no. < 300'],['log','E-Train log / new locos'],['loco','All loco IDs + E-Train']],F.fleet))+
- field('Counting rule',sel('rule',[['all','All reports'],['active','Active, no RMF'],['norm','Exclude RMF'],['am','AM only'],['event','Event time only']],F.rule))+
- field('Top N',sel('top',[5,10,15,20,25].map(i=>[i,i]),F.top))+
+ field('Fleet',sel('fleet',[['report','EMU'],['all','All trains'],['emu','Train no. < 300'],['log','Loco (E-Train)'],['loco','All loco IDs + E-Train']],F.fleet))+
+ field('Counting rule',sel('rule',[['all','Unique reports'],['active','Active, no RMF'],['norm','Exclude RMF'],['am','AM only'],['event','Event time only']],F.rule))+
+ field('Source',sel('source',sources,F.source))+field('Top N',sel('top',[5,10,15,20,25].map(i=>[i,i]),F.top))+
  '<span class="grow"></span>'+btn('more',(more?'Less':'More filters')+(F.tag||F.train||F.omit||F.block?' •':''))+btn('reset',icon('reset')+' Reset'))+
- (more?'<div class="spacer"></div>'+wrap('filters',field('Include tag IDs',input('tag',F.tag,'IDs, comma separated'))+field('Train number',input('train',F.train,'All trains'))+field('Location contains',input('block',F.block,'Block or station'))+field('Exclude tag IDs',input('omit',F.omit,'IDs, comma separated'))+btn('apply','Apply','primary')):'')+
+ (more?'<div class="spacer"></div>'+wrap('filters',field('Include tag IDs',input('tag',F.tag,'IDs, comma separated'))+field('Train or E-Train VOBC',input('train',F.train,'All trains'))+field('Location contains',input('block',F.block,'Block or station'))+field('Exclude tag IDs',input('omit',F.omit,'IDs, comma separated'))+btn('apply','Apply','primary')):'')+
  (['tag','train','block','omit'].some(n=>F[n])?'<div class="inline" style="margin-top:10px">'+['tag','train','block','omit'].map((n,i)=>F[n]?btn('remove:'+n,['Tag','Train','Block','Excluded'][i]+' '+esc(F[n])+' '+icon('close',13),'chip'):'').join('')+'</div>':'')
 }
 function weekChart(q,p,ds){
@@ -658,22 +759,29 @@ function weekChart(q,p,ds){
  return svg(w,h,result)
 }
 function dashboard(){
- const ds=days(),n=ds.length,q=aggregate(ds),p=aggregate(T.daylist(delta(a,-n),delta(a,-1)),false),name=names[k];
+ const ds=days().filter(inSource),n=ds.length;
+ if(!n)return blank('No dates in this period for the selected source. Choose All sources or change the date range.');
+ const q=aggregate(ds),p=aggregate(T.daylist(delta(ds[0],-n),delta(ds[0],-1)),false),name=names[k];
  let cards=names.map((label,j)=>{
   let v=q.totals[j],prior=p.totals[j],ok=q.ne[j]===n&&p.ne[j]===n&&!p.partial[j]&&!q.partial[j];
-  let comparison=!ok?pill(q.ne[j]+' / '+n+' days')+' <small>Partial coverage</small>':!prior?'<small>Previous period had 0</small>':pill((v>prior?'↑ ':v<prior?'↓ ':'')+(Math.abs(100*(v-prior)/prior)).toFixed(1)+'%',v>prior?'up':v<prior?'good':'')+' <small>vs prior '+n+'d</small>';
+  let comparison=!ok?pill(q.ne[j]+' / '+n+' days')+' <small>'+(q.ne[j]<n||q.partial[j]?'Partial coverage':'Prior period incomplete')+'</small>':!prior?'<small>Previous period had 0</small>':pill((v>prior?'↑ ':v<prior?'↓ ':'')+(Math.abs(100*(v-prior)/prior)).toFixed(1)+'%',v>prior?'up':v<prior?'good':'')+' <small>vs prior '+n+'d</small>';
   return '<button class="metric '+(k===j?'sel':'')+'" data-do="kind:'+j+'" style="--color:'+colors[j]+'">'+wrap('metrichead','<span class="inline"><i class="dot"></i>'+label+'</span>'+icon('arrow',16))+'<strong>'+(q.ne[j]?num(v):'—')+'</strong>'+trend(ds,q.daily.map(r=>r[j]),j,true)+comparison+'</button>'
  }).join('');
- const hint=q.ne[k]<n||q.partial[k]?'Gaps or partial days · averages and comparisons withheld':(q.totals[k]/n).toLocaleString('en-US',{maximumFractionDigits:2})+' / day   ·   '+num(q.trains.size)+' trains   ·   '+num(q.tags.size)+' tags';
- const graph=chart(name+' trend',dateLabel(a)+' – '+dateLabel(b)+'   ·   '+line+'   /   HKT',trend(ds,q.daily.map(v=>v[k]),k),hint,sel('granularity',[['auto','Auto'],['day','Daily'],['week','Weekly'],['month','Monthly']],granularity));
- const tagGraph=chart(name+' by tag','Ranked by alarm count',bars(q.tags,'tag',page?F.top:Math.min(7,F.top)),'Select a bar to filter all charts');
- const matrix=chart(name+' heatmap','Train number × Tag ID   ·   Top '+F.top,heat(q),'Darker cells mean more reports. Totals include items outside the grid.',btn('records','View records '+icon('next',14),'link'));
- const extra=wrap('grid two',chart(name+' by train','Top '+F.top+' trains',bars(q.trains,'train'),'Select a train to filter')+chart(name+' by location','Reported track block',bars(q.blocks,'block'),'Select a location to filter'));
+ const hint=q.ne[k]<n||q.partial[k]?'Available reports only · * marks a period with missing days':(q.totals[k]/n).toLocaleString('en-US',{maximumFractionDigits:2})+' / day   ·   '+num(q.trains.size)+' trains   ·   '+num(q.tags.size)+' tags';
+ const graph=chart(name+' trend',dateLabel(ds[0])+' – '+dateLabel(ds.at(-1))+'   ·   '+line+'   /   HKT',trend(ds,q.daily.map(v=>v[k]),k),hint,sel('granularity',[['auto','Auto'],['day','Daily'],['week','Weekly'],['month','Monthly']],granularity));
+ const tagGraph=chart(name+' by tag','Ranked by alarm count',bars(q.tags,'tag',F.top),'Select a bar to filter all charts');
+ const matrix=chart(name+' heatmap','Train number × Tag ID   ·   Top '+F.top,heat(q),'Totals sum the visible cells. Rankings count all matching reports.',btn('records','View records '+icon('next',14),'link'));
+ const extra=wrap('grid two',chart(name+' by train','Top '+F.top+' trains',bars(q.trains,'train'),'Select a train to filter')+chart(name+' by location','Track block or E-Train transponder',bars(q.blocks,'block'),'Select a location to filter'));
  let html=wrap('grid',cards);
+ const notes=[];
+ if(idx.h&&ds.some(d=>d>idx.logs&&d<=idx.through))notes.push('Excel summary covers '+dateLabel(delta(idx.logs,1))+' – '+dateLabel(idx.through)+'. E-Train logs end on '+dateLabel(idx.logs)+'.');
+ const gaps=ds.filter(d=>d>=first&&d<=idx.logs&&!idx.cov.get(d)?.emuLog);
+ if(gaps.length&&k!==2&&F.fleet!=='log')notes.push('No EMU log on '+gaps.slice(0,5).map(dateLabel).join(', ')+(gaps.length>5?' and '+(gaps.length-5)+' more days':'')+'. PivotTable data is excluded for these dates.');
+ if(notes.length)html+=wrap('note',esc(notes.join(' '))+' '+btn('rules','Counting rules','link'));
  if(n===7)html+=chart('Seven-day review','Daily reports and change from the previous seven days',weekChart(q,p,ds),'Totals include available reports. A dash indicates missing coverage or an unavailable comparison.')+'<div class="spacer"></div>';
  if(q.fallback)html+=wrap('note',num(q.fallback)+' '+esc(name)+' rows use ATS or summary timestamps. Choose Event time only to exclude them.');
  html+=page===1?'<div class="spacer"></div>'+matrix+extra+wrap('grid main',graph+tagGraph):wrap('grid main',graph+tagGraph)+matrix+extra;
- return html+wrap('note','Select a card to change the alarm type. A dash means no coverage. Historical dates reflect workbook entries and may be incomplete. '+btn('rules','Counting rules','link'))
+ return html+wrap('note','Select a card to change the alarm type. A dash means no coverage. Excel history is locked. The Archive tab shows the source dates. '+btn('rules','Counting rules','link'))
 }
 function switches(){return wrap('switch',names.map((t,i)=>btn('kind:'+i,t,k===i?'on':'')).join(''))}
 function origin(db,i){
@@ -686,10 +794,11 @@ function origin(db,i){
 function records(){
  let count=0;openRows=[];
  for(const d of days().reverse()){
+  if(!inSource(d))continue;
   let day=[];
   for(const [db,ids] of idx.days.get(d)||[]){
    const c=db.cols;
-   for(const i of ids)if(c.kind[i]===k&&meets(c,i)&&(!searchText||T.original(db,i).toLowerCase().includes(searchText.toLowerCase())))day.push([db,i])
+   for(const i of ids)if(c.kind[i]===k&&meets(db,i)&&(!searchText||T.original(db,i).toLowerCase().includes(searchText.toLowerCase())))day.push([db,i])
   }
   if(count+day.length>pg*40&&count<(pg+1)*40){
    day.sort(([x,i],[y,j])=>y.cols.ms[j]-x.cols.ms[i]);
@@ -699,7 +808,7 @@ function records(){
  }
  const rows=openRows.map(([db,i],j)=>{
   const c=db.cols;
-  return '<tr data-open="'+j+'"><td>'+btn('event:'+j,esc(c.day[i])+' '+T.hms(c.ms[i])+(c.timeflag[i]?' *':''),'link')+'</td>'+[c.tag[i],c.train[i],c.vobc[i],c.block[i],c.mode[i],c.speed[i],c.state[i],c.dir[i]].map(v=>td(v||'—')).join('')+'</tr>'
+  return '<tr data-open="'+j+'"><td>'+btn('event:'+j,esc(c.day[i])+' '+T.hms(c.ms[i])+(c.timeflag[i]?' *':''),'link')+'</td>'+[c.tag[i],trainOf(db,i),c.vobc[i],locationOf(db,i),c.mode[i],c.speed[i],c.state[i],c.dir[i]].map(v=>td(v||'—')).join('')+'</tr>'
  });
  return wrap('spread',switches()+input('query',searchText,'Search event text'))+'<div class="spacer"></div>'+panel(num(count)+' '+names[k]+' reports','Select a timestamp to read the event. An asterisk marks a fallback time.',rows.length?table(['Date and time · HKT','Tag ID','Train','VOBC','Location','Mode','Speed','Status','Direction / reaction'],rows):blank('No matching reports'),wrap('buttons',btn('back',icon('prev'),'','Previous page')+pill((pg+1)+' / '+Math.max(1,Math.ceil(count/40)))+(count>(pg+1)*40?btn('next',icon('next'),'','Next page'):'')))
 }
@@ -720,30 +829,33 @@ function actions(){
  const x=before.totals[j],y=after.totals[j],ok=before.ne[j]===7&&after.ne[j]===7&&!before.partial[j]&&!after.partial[j];return '<tr>'+td(t)+td(x+' · '+before.ne[j]+'/7 days')+td(y+' · '+after.ne[j]+'/7 days')+td(ok&&x?((y-x)*100/x).toFixed(1)+'%':ok?'No baseline':'Partial coverage')+'</tr>'
  })))
 }
+function outstanding(){
+ return T.daylist(delta(now(),-30),delta(now(),-1)).filter(d=>d>idx.through&&!idx.cov.get(d)?.full)
+}
 function archive(){
  const start=month+'-01',end=new Date(Date.UTC(+start.slice(0,4),+start.slice(5,7),0)).toISOString().slice(0,10),h=idx.h?.meta,stats=idx.stats;
  const entries=data.filter(d=>d.meta.line===line&&d.meta.type==='daily').sort((x,y)=>y.meta.date.localeCompare(x.meta.date));
  let cal=['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>'<small>'+d+'</small>').join('')+'<span></span>'.repeat((new Date(start).getUTCDay()+6)%7);
  for(const d of T.daylist(start,end)){
   const cv=idx.cov.get(d);
-  let [cls,t]=cv?.csv?(cv.full?['verified','CSV']:['missing','Partial']):cv?.demo?['covered','Sample']:cv?.mask&1?['covered',h?.pivotDates?.includes(d)?'Summary':'Tag log']:cv?['missing','Limited']:d>now()?['','–']:['missing','Gap'];
+  let [cls,t]=cv?.csv?(cv.full?['verified','CSV']:['missing','Partial']):cv?.demo?['covered','Sample']:cv?.mask&1?['covered',cv.summary?'Summary':cv.limited?'Limited':'Tag log']:cv?['missing','Limited']:d>now()?['','–']:['missing','Gap'];
   cal+=btn('day:'+d+':day',+d.slice(8)+'<small>'+t+'</small>',cls,d+' · '+t)
  }
  const prev=btn('month:-1',icon('prev'),'','Previous month'),next=btn('month:1',icon('next'),'','Next month');
- const missing=T.daylist(first,delta(now(),-1)).filter(d=>!(idx.cov.get(d)?.mask&1));
- const recent=T.daylist(delta(now(),-30),delta(now(),-1)).filter(d=>!idx.cov.get(d)?.full);
- const q=missing.length?'Missing Missed Tag coverage through yesterday · '+missing.slice(0,8).join(', ')+(missing.length>8?' and '+(missing.length-8)+' more':''):'No day gaps detected for Missed Tag in the observed period through yesterday.';
+ const missing=T.daylist(idx.through?delta(idx.through,1):first,delta(now(),-1)).filter(d=>!(idx.cov.get(d)?.mask&1));
+ const recent=outstanding();
+ const q=missing.length?'Missing ATS dates through yesterday · '+missing.slice(0,8).join(', ')+(missing.length>8?' and '+(missing.length-8)+' more':''):'No missing ATS dates after the archive cutover through yesterday.';
  const info=panel('Coverage · '+new Date(start).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}),'Select a day to inspect it.',wrap('calendar',cal)+wrap('note','CSV spans the day’s start and end within five minutes. This check cannot rule out gaps inside a file. Tag log and Summary cover tag records only.')+'<div class="spacer"></div>'+wrap('note',esc(q)),wrap('buttons',prev+next));
  const drive=panel('Shared Google Drive archive',owner()?'Owner · '+signed.email:'Viewer · read only',
   wrap('buttons',btn('sync',icon('reset')+' Refresh')+btn('help','Help'))+'<div class="spacer"></div>'+
-  wrap('note','Last checked at '+esc(syncLabel())+' HKT. The dashboard checks for changes every five minutes while open. '+(owner()?'Import a full daily export to save the compressed CSV and its tag index.':'Only the owner can import and restore full CSV files.'))+
-  '<div class="spacer"></div>'+table(['Current line',line],[['History begins',first],['Latest date',last],['Source rows incl. exceptions',num(stats.all)],['No usable date',num(stats.bad)],['Other historical messages',num(stats.other)],['Overlap suppressed',num(stats.dups)],['Fallback timestamps',num(stats.fallback)]].map(r=>'<tr>'+td(r[0])+td(r[1])+'</tr>'))+
+  wrap('note','Last checked at '+esc(syncLabel())+' HKT. The dashboard checks for changes every five minutes while open. '+(owner()?'Import later ATS exports only. The original workbook snapshot stays locked.':'Only the owner can import and restore full CSV files.'))+
+  '<div class="spacer"></div>'+table(['Current line',line],[...(h?[['Excel logs through',idx.logs],['Excel history locked through',idx.through],['First ATS date allowed',delta(idx.through,1)]]:[]),['History begins',first],['Latest date',last],['Source rows incl. exceptions',num(stats.all)],['No usable date',num(stats.bad)],['Other historical messages',num(stats.other)],['Exact repeats excluded',num(stats.dups)],['Overlapping summary rows excluded',num(stats.cache)],['ATS rows in locked period',num(stats.protected)],['Other off-date ATS rows',num(stats.offDate)],['Fallback timestamps',num(stats.fallback)]].map(r=>'<tr>'+td(r[0])+td(r[1])+'</tr>'))+
   '<div class="spacer"></div>'+wrap('buttons',btn('rules','Counting rules','link')+(owner()&&(stats.bad||stats.other)?btn('exceptions','Export exceptions','link'):'')));
  const listing=entries.map(db=>{
-  const m=db.meta,j=data.indexOf(db),raw=originals.has(m.stem+'.csv.gz');
-  return '<tr>'+td(m.date)+td(num(m.count))+td(num(db.cols.day.length))+td(m.first.slice(11,19)+' – '+m.last.slice(11,19))+td((m.bytes/1e6).toFixed(2)+' MB')+'<td>'+pill(m.full?'Day span':'Partial',m.full?'good':'up')+'</td><td>'+(raw?btn('raw:'+j,'Restore CSV','link'):owner()?'Index only':'Owner only')+'</td></tr>'
+  const m=db.meta,j=data.indexOf(db),raw=originals.has(m.stem+'.csv.gz'),audit=idx.audit.get(db);
+  return '<tr>'+td(m.date)+td(num(m.count))+td(num(audit.counted.reduce((sum,n)=>sum+n,0)))+td(num(audit.dups+audit.protected+audit.offDate))+td(m.first.slice(11,19)+' – '+m.last.slice(11,19))+td((m.bytes/1e6).toFixed(2)+' MB')+'<td>'+pill(m.date<=idx.through?'Excluded':m.full?'Day span':'Partial',m.date>idx.through&&m.full?'good':'up')+'</td><td>'+(raw?btn('raw:'+j,'Restore CSV','link'):owner()?'Index only':'Owner only')+'</td></tr>'
  });
- return (issues.length?wrap('alert warn',issues.map(esc).join('<br>')):'')+(!sample&&recent.length?wrap('alert warn',icon('clock')+'<b>'+recent.length+' of the last 30 days need full CSVs.</b> Oldest outstanding date '+esc(recent[0])+'. Historical tag records are separate.'+btn('gaps','Show dates')):'')+wrap('grid two',info+drive)+panel('Daily ATS exports','Full CSVs can be restored byte for byte. Historical workbooks contain tag data only.',listing.length?table(['Date','ATS events','Tag rows','HKT range','Gzip','Coverage','Original'],listing):blank('No daily CSVs loaded.'),owner()?btn('import','Import CSV','primary'):'')
+ return (issues.length?wrap('alert warn',issues.map(esc).join('<br>')):'')+(!sample&&recent.length?wrap('alert warn',icon('clock')+'<b>'+recent.length+' recent ATS dates need full CSVs.</b> Oldest outstanding date '+esc(recent[0])+'. Historical tag records are separate.'+btn('gaps','Show dates')):'')+wrap('grid two',info+drive)+panel('Daily ATS exports','Full CSVs can be restored byte for byte. Historical workbooks contain tag data only.',listing.length?table(['Date','ATS events','Counted','Excluded','HKT range','Gzip','Coverage','Original'],listing):blank('No daily CSVs loaded.'),owner()?btn('import','Import CSV','primary'):'')
 }
 function render(){
  includeSet=new Set(F.tag.split(/[\s,]+/).filter(Boolean));omitSet=new Set(F.omit.split(/[\s,]+/).filter(Boolean));charts=[];document.documentElement.style.setProperty('--active',colors[k]);
@@ -754,15 +866,16 @@ function render(){
  $('#eyebrow').innerHTML='<i class="dot" style="background:'+(sample?'#b68c30':'#07977c')+'"></i>'+esc([line,'Shared archive','Latest '+dateLabel(last)+' '+last.slice(0,4)].join('  /  '));
  const lines=[...new Set(data.map(db=>db.meta.line))];
  $('#shortcuts').innerHTML=(lines.length>1?sel('line',lines.map(l=>[l,l]),line):'')+(page<3?btn('shift:-1',icon('prev'),'','Previous period')+wrap('switch',presets.map(([n,t])=>btn('range:'+n,t,((n==='all'&&a===first&&b===last)||(n==='week'&&a===delta(weekEnd(),-6)&&b===weekEnd())||(!isNaN(n)&&a===delta(last,1-n)&&b===last))?'on':'')).join(''))+btn('shift:1',icon('next'),'','Next period'):btn('help',icon('help')+' Help'));
- $('#filters').innerHTML=page<3?filters():page===3?wrap('filters',field('Fleet',sel('fleet',[['report','EMU · report view'],['all','All trains'],['log','E-Train log / new locos']],F.fleet))+field('Counting rule',sel('rule',[['all','All reports'],['active','Active, no RMF'],['norm','Exclude RMF'],['am','AM only'],['event','Event time only']],F.rule))):'';
+ $('#filters').innerHTML=page<3?filters():page===3?wrap('filters',field('Fleet',sel('fleet',[['report','EMU'],['all','All trains'],['log','Loco (E-Train)']],F.fleet))+field('Counting rule',sel('rule',[['all','Unique reports'],['active','Active, no RMF'],['norm','Exclude RMF'],['am','AM only'],['event','Event time only']],F.rule))):'';
  $('#view').innerHTML=page===4?archive():page===3?actions():page===2?records():dashboard()
 }
 function download(blob,name){const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)}
 function help(){
- dialog('Shared archive','<p>Open the dashboard using the viewer PIN. Everyone sees the same shared Google Drive tag archive. Filters only change your own view.</p><p>Use Refresh to check for changes now. While open, TagScope checks automatically every five minutes.</p>'+(owner()?'<p>Only share the viewer PIN with people who should see the tag records and action notes. The PIN does not provide access to the full ATS exports.</p><p>Choose <b>Import CSV</b> and select one or more full daily Mattron exports named ATS_LINE_YYYY-MM-DD.csv. Wait for the upload confirmation. Keep original files in Drive alongside the compressed tag indexes.</p>':'')+'<p>Sign out on shared devices.</p>'+btn('close','Done','primary'))
+ dialog('Shared archive','<p>Open the dashboard using the viewer PIN. Everyone sees the same shared Google Drive tag archive. Filters only change your own view.</p><p>Use Refresh to check for changes now. While open, TagScope checks automatically every five minutes.</p>'+(owner()?'<p>Only share the viewer PIN with people who should see the tag records and action notes. The PIN does not provide access to the full ATS exports.</p><p>Excel history is already stored. Choose <b>Import CSV</b> for later days only. Use daily ATS alarm server exports in Mattron format named ATS_LINE_YYYY-MM-DD.csv. Wait for the upload confirmation. Keep original files in Drive alongside the compressed tag indexes.</p>':'')+'<p>Sign out on shared devices.</p>'+btn('close','Done','primary'))
 }
 function rules(){
- dialog('How reports are counted','<p><b>Historical data.</b> The main workbooks supply Missed Tag, TOW and E-Train records. The summary adds Unexpected Tag entries and supplementary records from its PivotTable caches. Some historical TOW entries only have second-resolution times, with no VOBC status.</p><p><b>EMU · report view</b> uses the original EMU worksheets as supplied, including any loco numbers recorded there. Daily exports use train numbers below 300 as an EMU proxy. The E-Train log remains separate. Choose All trains for every source. Two feeds may report the same physical incident.</p><p><b>All reports</b> counts event rows, including passive VOBC and RMF. Valid embedded event time takes precedence over the ATS or summary timestamp. Missing or 1970 times without a usable fallback are kept outside the trends. Active, no RMF requires known active status. No undocumented exclusion list is applied.</p><p><b>Overlap.</b> Repeated imports of the same file are skipped. Overlapping sources match on time, type, tag, train, both VOBC fields, block and status. Repeated reports within one export are retained. A day-spanning CSV supersedes second-resolution TOW summaries for that date.</p><p><b>Coverage.</b> A Missed Tag log date is evidence of tag logging. TOW is shown as zero when no TOW row is found on such a date. No full ATS coverage is inferred. A partial CSV or filtered source may be incomplete. Weekly and monthly totals cover only the selected dates and show gaps when day coverage is missing.</p>'+btn('close','Done','primary'))
+ const history=idx.h?'<p><b>Locked Excel history.</b> The main logs run through '+idx.logs+'. For these dates, Missed Tag and TOW use the EMU and E-Train worksheets. PivotTable rows are excluded even when a log is missing. The summary supplies later dates through '+idx.through+'. Unexpected Tag comes from its own worksheet.</p><p><b>ATS imports.</b> Starting '+delta(idx.through,1)+', only daily ATS files supply reports. Earlier uploads are blocked. Reports dated outside their CSV day stay in the original file and cannot change another day.</p>':'';
+ dialog('How reports are counted',history+'<p><b>Unique reports.</b> Each exact repeat counts once per source type, event time, train, VOBC, tag, location and event text. Separate VOBC reports can represent one physical incident. Reimporting the same file adds nothing.</p><p><b>Fleet.</b> All trains includes both EMU and Loco (E-Train). The historical fleet follows the worksheet. Daily exports use train numbers below 300 as an EMU proxy.</p><p><b>Time and mode.</b> Times are HKT. Valid embedded event time takes precedence over the ATS or summary time. The Event time only filter removes fallback times. Unique reports includes RMF and passive reports.</p><p><b>Coverage.</b> Missing dates are gaps. Summary data has limited coverage. A day-spanning CSV starts and ends within five minutes of midnight, but may have internal gaps.</p>'+btn('close','Done','primary'))
 }
 function fail(e){if(e.reason==='auth')forget(e.message);else err(e)}
 async function handle(s){
@@ -783,8 +896,8 @@ async function handle(s){
  if(op==='sync')return synchronize(false);
  if(op==='import'){if(owner())$('#csv').click();return}
  if(op==='gaps'){
-  const recent=T.daylist(delta(now(),-30),delta(now(),-1)).filter(d=>!idx.cov.get(d)?.full);
-  return dialog('Full ATS export checklist','<p>Last 30 completed Hong Kong dates. Download unfiltered files from Mattron, starting with the oldest date. The Mattron archive may cover a different period from the ATS server.</p>'+table(['Date','Existing data','File to import'],recent.map(d=>'<tr>'+td(d)+td(idx.cov.get(d)?.csv?'Partial CSV':idx.cov.has(d)?'Tag history':'Gap')+td('ATS_'+line+'_'+d+'.csv')+'</tr>')))
+  const recent=outstanding();
+  return dialog('Full ATS export checklist','<p>Only dates after the locked Excel history are listed. Use full daily CSVs from the ATS alarm server for missing or partial dates in the last 30 completed HKT days.</p>'+table(['Date','Existing data','File to import'],recent.map(d=>'<tr>'+td(d)+td(idx.cov.get(d)?.csv?'Partial CSV':idx.cov.has(d)?'Tag history':'Gap')+td('ATS_'+line+'_'+d+'.csv')+'</tr>')))
  }
  if(op==='exceptions'){
   const lines=[];for(const db of data.filter(x=>x.meta.line===line))for(let i=0;i<db.cols.row.length;i++)if(!db.cols.day[i]||db.cols.kind[i]===3)lines.push(JSON.stringify({source:origin(db,i),event:T.original(db,i)})+'\n');
@@ -832,7 +945,7 @@ document.addEventListener('change',e=>{
  if(id==='query')searchText=v.trim();
  if(id==='actTag')actionId=v;
  if(id==='actDate'&&v)actionDay=v;
- if(['fleet','top','rule'].includes(id))F[id]=id==='top'?+v:v;
+ if(['fleet','top','rule','source'].includes(id))F[id]=id==='top'?+v:v;
  pg=0;render()
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&['tag','train','block','omit'].includes(e.target.id))handle('apply')});
