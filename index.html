@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xT8lVe9oR8gC/n5Xsdjwrq+TR1BYzsYlr7p/oLP2vdI=' 'sha256-PQGO6pG1XlVPrIVGERD/KJw12R6HyYj9BTv0LL+j524=' 'sha256-dx1p92IVPGWNljOV9SVSLo8CEE3zCjWUs7asuR7j6Rc='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xT8lVe9oR8gC/n5Xsdjwrq+TR1BYzsYlr7p/oLP2vdI=' 'sha256-opDYma/nePU0pyJCrr0n9fcoQfLmrzjme+Kzx10XZWU=' 'sha256-4+FhVwsjieIyY9YL4kLU7NNcv6sH6uPFb2d9EiGA66w='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>TagScope · Performance dashboard</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#17243c;--muted:#62718a;--line:#dfe4ed;--bg:#f4f6fb;--purple:#5842d9;--pale:#eeebff;--green:#047c71;--active:#5945df}
@@ -295,14 +295,21 @@ let token='';
 try{token=sessionStorage.getItem(storageKey)||''}catch{}
 const remember=t=>{token=t||'';try{if(token)sessionStorage.setItem(storageKey,token);else sessionStorage.removeItem(storageKey)}catch{}};
 const messages={pin:'Incorrect viewer PIN. Please try again.',cooldown:'Too many unsuccessful attempts. Try again in 15 minutes.',auth:'Please sign in again.',invalid:'Check your eight-digit code or request a new one.',email:'Enter a valid viewer email address.',denied:'Your account cannot perform this action.',unavailable:'Google Drive could not complete the request. Retry shortly.',missing:'An archive file has changed. Refresh the dashboard.',integrity:'The transfer did not pass its integrity check.',limit:'This request is too large. Import one daily export at a time.',invalidFile:'The file format or size was rejected.',repair:'An index exists without an original. Check the archive in Drive.',conflict:'A different file already exists. The original was left unchanged.'};
-async function request(action,payload={}){
+async function request(action,payload={},retry=0){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),125000);
  let result;
  try{
   const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...payload,token}),mode:'cors',credentials:'omit',cache:'no-store',redirect:'follow',referrerPolicy:'no-referrer',signal:controller.signal});
   if(!res.ok)throw Error('HTTP '+res.status);
   result=await res.json();
- }catch(e){throw Error(action==='add'?'The save could not be confirmed. Refresh first, then retry the same file if missing.':'Cannot reach the shared archive. Check the connection and try again.')}
+ }catch(e){
+  if(retry<2&&['list','read','raw'].includes(action)&&token){
+   const current=token;
+   await new Promise(resolve=>setTimeout(resolve,1200*(retry+1)));
+   if(current===token)return request(action,payload,retry+1)
+  }
+  throw Error(action==='add'?'The save could not be confirmed. Refresh first, then retry the same file if missing.':'Cannot reach the shared archive. Check the connection and try again.')
+ }
  finally{clearTimeout(timer)}
  if(!result.ok){
   if(result.reason==='auth')remember('');
@@ -352,7 +359,7 @@ async function load(progress){
  }
  if(batch.length)batches.push(batch);
  for(const group of batches){
-  progress(next.size,files.length);
+  progress(next.size,files.length,group.some(f=>f.name==='History.tags.gz'));
   const packet=await request('read',{names:group.map(x=>x.name)});
   if(packet.items.length!==group.length)throw Error('Incomplete file list. Refresh to retry.');
   for(let i=0;i<group.length;i++){
@@ -412,7 +419,7 @@ function lockScreen(note='',code=false,loading=false){
 }
 function forget(note=''){
  clearTimeout(expiryTimer);Store.clear();signed=null;data=[];originals.clear();idx=null;openRows=[];adminMode=false;charts=[];issues=[];page=k=pg=0;F=defaultFilter();authMail='';lastUpdate=0;
- $('#shortcuts').innerHTML='';$('#title').textContent='';$('#eyebrow').innerHTML='';lockScreen(note)
+ modal.innerHTML='';$('#shortcuts').innerHTML='';$('#title').textContent='';$('#eyebrow').innerHTML='';lockScreen(note)
 }
 function endSession(){
  if(saving||busy)return;
@@ -452,8 +459,8 @@ async function synchronize(initial=false,quiet=false,focusLine=''){
  if(initial)lockScreen('',false,true);
  else if(!quiet)toast('Checking Google Drive…',true);
  try{
-  const packet=await Store.load((done,total)=>{
-   const msg='Loading archive · '+done+' of '+total+' indexes';
+  const packet=await Store.load((done,total,history)=>{
+   const msg=history?'Loading historical records from Drive. This may take a minute.':'Loading daily records · '+(done+1)+' of '+total+' files';
    if(initial)$('#loginStatus').textContent=msg;else if(!quiet)toast(msg,true)
   });
   const previous=last,keepLatest=b===last,numDays=first?days().length:14;
