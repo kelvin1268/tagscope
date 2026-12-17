@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xT8lVe9oR8gC/n5Xsdjwrq+TR1BYzsYlr7p/oLP2vdI=' 'sha256-PQGO6pG1XlVPrIVGERD/KJw12R6HyYj9BTv0LL+j524=' 'sha256-dx1p92IVPGWNljOV9SVSLo8CEE3zCjWUs7asuR7j6Rc='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>TagScope · Performance dashboard</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#17243c;--muted:#62718a;--line:#dfe4ed;--bg:#f4f6fb;--purple:#5842d9;--pale:#eeebff;--green:#047c71;--active:#5945df}
@@ -109,23 +109,46 @@ dialog .chart{max-height:68vh}
 @media(max-width:790px){.grid.main,.grid.two{grid-template-columns:1fr}.grid{gap:8px}.metric .spark{display:none}.metric strong,.stat{font-size:24px}.metric{padding:12px}.metrichead{font-size:12px}.metrichead svg{display:none}.metric small{font-size:11px}.filters .grow{display:none}.tools button{padding:5px}h2{font-size:16px}.heading{margin-top:16px}.head .buttons{gap:4px}.head button{font-size:12px;padding-left:7px;padding-right:7px}.brand{font-size:19px}.chartWrap .chart{min-width:380px}}
 @media(max-width:520px){.wrap{width:94%}nav{overflow:auto;gap:5px}.brand{font-size:16px;gap:4px}.brand svg{width:24px}.head .buttons button{font-size:11px}.head .buttons button svg{display:none}.metric{padding:9px 7px}.metrichead .inline{gap:4px}.metrichead .dot{width:6px;height:6px}.metric strong{font-size:21px}.filters label{flex:1}input[type=search]{width:100%}.panel{padding:13px}.metric small{display:block}.grid .panel{grid-column:1/-1}.calendar button small{font-size:8px}.metrichead{font-size:11px}.heading .buttons{gap:6px}}
 @media print{header,#banner,#filters,.tools,footer,.buttons,#toast{display:none!important}.panel,.metric{break-inside:avoid}body{background:white}.wrap{width:100%}}
+[hidden]{display:none!important}.plain{background:transparent;color:var(--muted);border:0}
+.entry{display:grid;grid-template-columns:1.04fr 1fr;max-width:925px;margin:clamp(35px,8vh,118px) auto;background:#fff;box-shadow:0 12px 40px #18254d0c;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.signin{padding:55px 11%;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.signin h1{font-size:30px}
+.signin label{margin-bottom:16px}
+.signin input{font-size:15px;height:46px;padding:12px}
+.signin .note{font-size:14px}
+.signin .primary{height:45px;width:100%;font-size:14px}
+.signin form{margin-top:9px}
+.signin .inline{justify-content:space-between}
+.signin .link{color:var(--purple)}
+#loginStatus{min-height:20px;color:#5643ac;font-size:12px}
+.entryart{position:relative;background:linear-gradient(140deg,#192046,#352e78);color:white;min-height:460px}
+.entryart svg{width:100%;height:100%;display:block}
+.artcaption{position:absolute;bottom:0;padding:40px 10%;background:linear-gradient(transparent,#212151af);width:100%;display:grid;gap:6px}
+.artcaption b{font-size:24px;letter-spacing:-.4px}
+.artcaption span{color:#d7d6f7}
+.waitline{background:linear-gradient(to right,#a99aff,#5743d8,#a99aff);height:4px;border-radius:4px;background-size:200%;animation:waiting 1.4s linear infinite}
+@keyframes waiting{to{background-position:200%}}
+@media(max-width:850px){.entry{grid-template-columns:1fr;max-width:490px}.entryart{display:none}.signin{padding:40px 9%}.head:has(#nav:empty){padding:0}.head #nav:empty{display:none}}
+@media(max-width:680px){.head:has(#nav:empty){min-height:60px}.head #tools{gap:4px}.head #tools button{padding:6px;font-size:11px}}
+
+#viewerPIN{font-size:23px;letter-spacing:10px;text-align:center;height:56px}#viewerPIN::placeholder{color:#acb5c9} #viewLogin{margin-top:5px}.signin .link{align-self:center}.signin #loginStatus{font-size:13px}
 </style></head>
 <body>
 <header><div class="wrap head">
 <b class="brand"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#5842db"/><path d="M7 25h5L18 11h5m-8 14h5l5-12h4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><circle cx="8" cy="12" r="2.6" fill="#a5f8e0"/></svg>TagScope</b>
 <nav id="nav"></nav>
-<div class="buttons"><button id="open" class="outline"></button><button id="import" class="primary"></button></div>
+<div class="buttons" id="tools"></div>
 </div></header>
 <main class="wrap">
 <div id="banner"></div>
-<div class="heading"><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1></div><div id="shortcuts" class="buttons"></div></div>
+<div class="heading" hidden><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1></div><div id="shortcuts" class="buttons"></div></div>
 <section id="filters"></section>
 <div id="view"></div>
 <footer><span>TagScope &nbsp; / &nbsp; ATS event analysis</span><span>Hong Kong time (UTC+8) &nbsp; · &nbsp; Counts are reports, not failure rates</span></footer>
 </main>
 <dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
 <input type="file" id="csv" multiple accept=".csv" hidden>
-<input type="file" id="files" multiple accept=".gz" hidden>
+
 <script>'use strict';
 // Compressed, column-oriented store. A source row can always be traced back to its input.
 const Tags=(()=>{
@@ -266,58 +289,86 @@ const zip=async blob=>new Response(blob.stream().pipeThrough(new CompressionStre
 const unzip=blob=>new Response(blob.stream().pipeThrough(new DecompressionStream('gzip')));
 const decode=async blob=>Tags.validate(await unzip(blob).json());
 const encode=db=>zip(new Blob([JSON.stringify(db)]));
-async function get(folder,name){
- try{return await (await folder.getFileHandle(name)).getFile()}catch(e){if(e.name==='NotFoundError')return null;throw e}
-}
-async function put(folder,name,blob){
- const old=await get(folder,name);
- if(old&&old.size){
-  if(await hash(await old.arrayBuffer())===await hash(await blob.arrayBuffer()))return;
-  throw Error('A different file already exists at '+name+'. It was left unchanged.')
+const endpoint='https://script.google.com/macros/s/AKfycbyDiclqR5mqUSzZKqQlbCZJTs3jxV0sVp02MDW9QABk8Dt6ZyZBSQLkHSCCnSCwgf7MkQ/exec';
+const storageKey='TagScope.Session.2';
+let token='';
+try{token=sessionStorage.getItem(storageKey)||''}catch{}
+const remember=t=>{token=t||'';try{if(token)sessionStorage.setItem(storageKey,token);else sessionStorage.removeItem(storageKey)}catch{}};
+const messages={pin:'Incorrect viewer PIN. Please try again.',cooldown:'Too many unsuccessful attempts. Try again in 15 minutes.',auth:'Please sign in again.',invalid:'Check your eight-digit code or request a new one.',email:'Enter a valid viewer email address.',denied:'Your account cannot perform this action.',unavailable:'Google Drive could not complete the request. Retry shortly.',missing:'An archive file has changed. Refresh the dashboard.',integrity:'The transfer did not pass its integrity check.',limit:'This request is too large. Import one daily export at a time.',invalidFile:'The file format or size was rejected.',repair:'An index exists without an original. Check the archive in Drive.',conflict:'A different file already exists. The original was left unchanged.'};
+async function request(action,payload={}){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),125000);
+ let result;
+ try{
+  const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...payload,token}),mode:'cors',credentials:'omit',cache:'no-store',redirect:'follow',referrerPolicy:'no-referrer',signal:controller.signal});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  result=await res.json();
+ }catch(e){throw Error(action==='add'?'The save could not be confirmed. Refresh first, then retry the same file if missing.':'Cannot reach the shared archive. Check the connection and try again.')}
+ finally{clearTimeout(timer)}
+ if(!result.ok){
+  if(result.reason==='auth')remember('');
+  const e=Error(messages[result.reason]||'Unexpected response from the shared archive.');e.reason=result.reason;throw e;
  }
- const h=await folder.getFileHandle(name,{create:true}),w=await h.createWritable();
- try{await w.write(blob);await w.close()}catch(e){try{await w.abort()}catch{}throw e}
- const copy=await h.getFile();
- if(copy.size!==blob.size||await hash(await copy.arrayBuffer())!==await hash(await blob.arrayBuffer()))throw Error('Read-back check failed on '+name);
+ if(action==='verify'||action==='pin')remember(result.token);
+ return result
 }
-async function prepare(file,folder,known){
- const bytes=await file.arrayBuffer(),sha=await hash(bytes),old=known.find(d=>d.meta.sha===sha);
- if(old&&(!folder||await get(folder,old.meta.stem+'.csv.gz')&&await get(folder,old.meta.stem+'.tags.gz')))return {skip:true,db:old};
+function asB64(bytes){
+ let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)
+}
+async function unpack(x){
+ const s=atob(x.body),bytes=new Uint8Array(s.length);
+ for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);
+ if(x.bytes!==bytes.length||await hash(bytes)!==x.sha)throw Error('An archive download was incomplete. Refresh to try again.');
+ return new Blob([bytes],{type:'application/gzip'})
+}
+async function upload(file,known){
+ const bytes=await file.arrayBuffer(),sha=await hash(bytes);
+ if(known.some(d=>d.meta.sha===sha))return {skip:true};
  const db=Tags.parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(bytes),file.name,sha);
- const raw=await zip(file),stem=db.meta.stem;
- db.meta.bytes=raw.size;
- const tag=await encode(db);
- if(folder){
-  let existing=await get(folder,stem+'.csv.gz');
-  if(existing?.size){if(await hash(await unzip(existing).arrayBuffer())!==sha)throw Error('Original hash mismatch. No overwrite.')}
-  else await put(folder,stem+'.csv.gz',raw);
-  const oldTag=await get(folder,stem+'.tags.gz');
-  if(oldTag?.size){if((await decode(oldTag)).meta.sha!==sha)throw Error('Index mismatch. No overwrite.')}
-  else await put(folder,stem+'.tags.gz',tag)
- }
- return {db,raw,tag,stem};
+ const raw=await zip(file),stem=db.meta.stem;db.meta.bytes=raw.size;
+ const tag=await encode(db),rb=new Uint8Array(await raw.arrayBuffer()),ib=new Uint8Array(await tag.arrayBuffer());
+ const [rawSha,indexSha]=await Promise.all([hash(rb),hash(ib)]);
+ const saved=await request('add',{stem,raw:asB64(rb),index:asB64(ib),rawSha,indexSha});
+ return {skip:saved.skip,db};
 }
-async function readFolder(folder,progress){
- const indexes=[],raw=new Map(),output=[],issues=[];
- for await(const [name,handle] of folder.entries()){
-  if(handle.kind!=='file')continue;
-  if(name.endsWith('.tags.gz'))indexes.push(handle);
-  if(name.endsWith('.csv.gz'))raw.set(name,handle)
- }
- for(const h of indexes){
-  progress('Reading '+h.name);
-  try{
-   const db=await decode(await h.getFile());
-   if(db.meta.type==='daily'&&!raw.has(db.meta.stem+'.csv.gz'))issues.push('Missing original for '+db.meta.file);
-   if(!output.some(x=>x.meta.sha===db.meta.sha&&x.meta.line===db.meta.line))output.push(db)
-  }catch(e){issues.push(h.name+' • '+e.message)}
- }
- for(const n of raw.keys())if(!output.some(db=>db.meta.stem+'.csv.gz'===n))issues.push('Missing tag index for '+n+'. Reimport its original CSV.');
- return {output,raw,issues}
+async function original(m){
+ const name=m.stem+'.csv.gz',r=await request('raw',{name});
+ if(r.items?.[0]?.name!==name)throw Error('Unexpected original file.');
+ const zipFile=await unpack(r.items[0]),bytes=await unzip(zipFile).arrayBuffer();
+ if(await hash(bytes)!==m.sha)throw Error('The saved original failed its verification check.');
+ return new Blob([bytes],{type:'text/csv'})
 }
-return {hash,zip,unzip,decode,encode,prepare,readFolder,get}
+let state=new Map();
+async function load(progress){
+ const info=await request('list'),files=info.files.filter(x=>x.name.endsWith('.tags.gz')),next=new Map();
+ if(!files.some(f=>f.name==='History.tags.gz'))throw Error('The historical archive is unavailable. Please contact the owner.');
+ const missing=[],batches=[];let batch=[],total=0;
+ for(const f of files){
+  const k=[f.name,f.bytes,f.modified].join('/');
+  if(state.has(k))next.set(k,state.get(k));else missing.push({...f,k})
+ }
+ for(const f of missing){
+  if(batch.length&&(batch.length>=24||total+f.bytes>1600000)){batches.push(batch);batch=[];total=0}
+  batch.push(f);total+=f.bytes
+ }
+ if(batch.length)batches.push(batch);
+ for(const group of batches){
+  progress(next.size,files.length);
+  const packet=await request('read',{names:group.map(x=>x.name)});
+  if(packet.items.length!==group.length)throw Error('Incomplete file list. Refresh to retry.');
+  for(let i=0;i<group.length;i++){
+   const x=packet.items[i],f=group[i];if(x.name!==f.name||x.bytes!==f.bytes)throw Error('The archive changed during download. Refresh to retry.');
+   const db=await decode(await unpack(x));
+   if(db.meta.type==='demo'||(f.name==='History.tags.gz'?db.meta.type!=='history':db.meta.stem+'.tags.gz'!==f.name))throw Error('Mismatched tag index.');
+   next.set(f.k,db)
+  }
+ }
+ const list=files.map(f=>next.get([f.name,f.bytes,f.modified].join('/'))),updated=missing.length>0||state.size!==next.size;
+ state=next;
+ return {list,session:info.session,updated,files:info.files}
+}
+function clear(){remember('');state.clear()}
+return {request,upload,original,load,clear,signedIn:()=>!!token};
 })();
-if(typeof module!=='undefined')module.exports=Store;
 </script><script>'use strict';
 const $=s=>document.querySelector(s),T=Tags,esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),num=v=>v.toLocaleString('en-US'),dateLabel=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),delta=T.dayplus;
 const colors=['#5842dc','#067f85','#d76a25'],names=['Missed Tag','TOW / OOW','Unexpected'],pages=['Overview','Analysis','Records','Actions','Archive'];
@@ -338,20 +389,131 @@ const now=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
 const startWeek=d=>delta(d,-((new Date(d).getUTCDay()+6)%7));
 const weekEnd=()=>new Date(last).getUTCDay()===0?last:delta(startWeek(last),-1);
 const defaultFilter=()=>({fleet:'report',rule:'all',tag:'',train:'',block:'',omit:'',top:10});
-let data=[],folder=null,originals=new Map(),pending=[],issues=[],line='TWL',idx,first,last,a,b,month,page=0,k=0,F=defaultFilter(),pg=0,charts=[],openRows=[],busy=false,sample=true,actionDay='',actionId='',searchText='',more=false,granularity='auto';
+let data=[],originals=new Set(),issues=[],line='TWL',idx,first,last,a,b,month,page=0,k=0,F=defaultFilter(),pg=0,charts=[],openRows=[],busy=false,sample=false,actionDay='',actionId='',searchText='',more=false,granularity='auto';
 const range=()=>a+' – '+b,days=()=>T.daylist(a,b);
-function demo(){
- const end=delta(now(),-1),ds=T.daylist(delta(end,-55),end),db=T.make({type:'demo',line:'TWL',days:ds,sha:'example',file:'Illustrative sample'});
- let seed=576;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
- for(const d of ds){
-  const n=Math.round(235+rnd()*210+Math.sin(ds.indexOf(d)*.8)*55);
-  for(let i=0;i<n;++i){
-   const type=rnd()<.92?0:rnd()<.78?1:2,tag=Math.floor(710+Math.pow(rnd(),2)*17),train=Math.floor(1+rnd()*22);
-   T.push(db,{day:d,ms:Math.floor(86400000*rnd()),kind:type,tag:String(tag),block:'BLK_'+(tag%11+10)+'_T',train:String(train),state:rnd()<.9?'Active':'Passive',mode:rnd()<.91?'AM':'RMF',vobc:String(1000+train*2),speed:String(Math.round(rnd()*70)),row:i+1,template:T.template(db,'Illustrative event for demonstration only.'),fleet:type,timeflag:0})
-  }
- }
- return db
+let signed=null,lastUpdate=0,expiryTimer,authMail='',sending=false,adminMode=false,saving=false;
+const owner=()=>signed?.role==='owner';
+function lockScreen(note='',code=false,loading=false){
+ if(modal.open)modal.close();
+ $('#nav').innerHTML='';$('#tools').innerHTML='';$('#banner').innerHTML='';$('#filters').innerHTML='';
+ $('.heading').hidden=true;
+ $('#view').innerHTML=wrap('entry',wrap('signin',
+  '<div class="eyebrow"><i class="dot"></i> Shared archive</div><h1>'+(loading?'Loading TagScope':code?'Check your email':adminMode?'Owner sign-in':'Open TagScope')+'</h1>'+
+  '<p class="note">'+(loading?'Retrieving the latest data from Google Drive.':code?'If your email has access, you’ll receive an eight-digit code. It expires in 10 minutes.':adminMode?'Enter the archive owner’s email to request a one-time sign-in code.':'Enter the shared PIN to view the latest tag data.')+'</p>'+
+  (loading?'<div class="waitline"></div>':Store.signedIn()?btn('retry','Try again','primary')+btn('signout','Sign out','link'):
+  !adminMode?'<form id="viewLogin" autocomplete="off">'+field('Viewer PIN','<input id="viewerPIN" aria-label="Viewer PIN" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required autocomplete="off" placeholder="••••">')+'<button type="submit" class="primary" id="viewerOpen">Open dashboard</button></form>'+btn('adminMode','Owner sign-in','link'):
+  '<form id="auth" autocomplete="on">'+field('Email address','<input type="email" name="email" autocomplete="email" id="email" required maxlength="180" placeholder="name@example.com" value="'+esc(authMail)+'" '+(code?'readonly':'')+'>')+
+  (code?field('One-time code','<input type="text" name="code" id="pin" inputmode="numeric" pattern="[0-9]{8}" required autocomplete="one-time-code" maxlength="8" placeholder="00000000">'):'')+
+  '<button class="primary" type="submit" id="authenticate">'+(code?'Verify and open':'Send sign-in code')+'</button></form>'+
+  (code?wrap('inline',btn('address','Change email','link')+btn('resend','Resend code','link')):btn('viewMode','Back to viewer PIN','link')))+
+  '<div role="status" id="loginStatus" class="note">'+esc(note)+'</div>')+
+  wrap('entryart','<svg viewBox="0 0 430 470" aria-hidden="true"><defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#6d67a9"/></pattern></defs><rect width="430" height="470" fill="url(#grid)"/><g stroke-width="10" stroke-linecap="round" fill="none"><path d="M-20 312H67Q91 312 103 291L231 80Q243 60 265 60H475" stroke="#9585ff"/><path d="M-30 70H60Q83 70 95 90L203 265Q215 285 239 285H464" stroke="#65e0cb"/><path d="M-20 183H103Q128 183 144 211L199 306Q212 330 242 330H470" stroke="#6470ff"/><path d="M277 -20V173Q277 202 303 202H479" stroke="#e6c6ff"/></g><g stroke="#ebedff" stroke-width="5" fill="#222450">'+[[44,312],[124,257],[150,180],[205,122],[277,60],[350,60],[70,72],[186,237],[262,285],[362,285],[277,146],[380,202],[77,183],[229,330],[323,330]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="9"/>').join('')+'</g></svg><div class="artcaption"><b>Tag performance</b><span>Trends, heatmaps and alarm records</span></div>'));
+ if(code)$('#pin')?.focus();else if(!adminMode&&!loading)$('#viewerPIN')?.focus()
 }
+function forget(note=''){
+ clearTimeout(expiryTimer);Store.clear();signed=null;data=[];originals.clear();idx=null;openRows=[];adminMode=false;charts=[];issues=[];page=k=pg=0;F=defaultFilter();authMail='';lastUpdate=0;
+ $('#shortcuts').innerHTML='';$('#title').textContent='';$('#eyebrow').innerHTML='';lockScreen(note)
+}
+function endSession(){
+ if(saving||busy)return;
+ Store.request('logout').catch(()=>{});forget('You have signed out.')
+}
+async function openViewer(){
+ if(sending)return;sending=true;
+ const field=$('#viewerPIN'),status=$('#loginStatus'),submit=$('#viewerOpen');
+ submit.disabled=true;
+ try{
+  status.textContent='Checking PIN…';
+  const pin=field.value;field.value='';
+  await Store.request('pin',{pin});await synchronize(true)
+ }catch(e){status.textContent=e.message;field.focus()}
+ finally{sending=false;submit.disabled=false}
+}
+async function authenticate(resend=false){
+ if(sending)return;sending=true;
+ const pin=$('#pin'),e=$('#email'),status=$('#loginStatus'),submit=$('#authenticate');
+ authMail=e.value.trim().toLowerCase();submit.disabled=true;
+ try{
+  if(pin&&!resend){
+   status.textContent='Verifying code…';await Store.request('verify',{email:authMail,code:pin.value.trim()});await synchronize(true)
+  }else{
+   status.textContent='Requesting a sign-in code…';await Store.request('send',{email:authMail});lockScreen('Wait at least 90 seconds before requesting another code.',true)
+  }
+ }catch(error){status.textContent=error.message}
+ finally{sending=false;submit.disabled=false}
+}
+function syncLabel(){return new Date(lastUpdate).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Hong_Kong'})}
+function tools(){
+ $('#tools').innerHTML=btn('sync',icon('reset')+' Refresh','outline')+(owner()?btn('import',icon('upload')+' Import CSV','primary'):'')+btn('signout','Sign out','plain')
+}
+async function synchronize(initial=false,quiet=false,focusLine=''){
+ if(busy||!Store.signedIn())return;
+ busy=true;
+ if(initial)lockScreen('',false,true);
+ else if(!quiet)toast('Checking Google Drive…',true);
+ try{
+  const packet=await Store.load((done,total)=>{
+   const msg='Loading archive · '+done+' of '+total+' indexes';
+   if(initial)$('#loginStatus').textContent=msg;else if(!quiet)toast(msg,true)
+  });
+  const previous=last,keepLatest=b===last,numDays=first?days().length:14;
+  data=packet.list;signed=packet.session;lastUpdate=Date.now();
+  clearTimeout(expiryTimer);expiryTimer=setTimeout(()=>forget('Your session expired. Please sign in again.'),Math.max(1,signed.expires-Date.now()));
+  let raw=packet.files.filter(f=>f.name.endsWith('.csv.gz'));originals=new Set(raw.map(f=>f.name));
+  issues=[];
+  if(owner()){
+   const indexes=new Set(packet.files.map(x=>x.name));
+   for(const f of raw)if(!indexes.has(f.name.slice(0,-7)+'.tags.gz'))issues.push('Missing tag index for '+f.name+'. Import that CSV again.');
+   for(const db of data)if(db.meta.type==='daily'&&!originals.has(db.meta.stem+'.csv.gz'))issues.push('Original file missing for '+db.meta.file);
+  }
+  if(focusLine)line=focusLine;
+  if(!data.some(db=>db.meta.line===line))line=data.find(db=>db.meta.type==='history').meta.line;
+  $('.heading').hidden=false;
+  if(initial||focusLine){page=0;refresh()}
+  else if(packet.updated){
+   const oldQuery=searchText;
+   refresh(false);searchText=oldQuery;
+   if(keepLatest&&last!==previous){b=last;a=delta(last,-Math.max(0,numDays-1));month=b.slice(0,7);pg=0}
+   render()
+  }else{tools();if(page===4)render()}
+  if(!quiet)toast('Shared archive updated · '+syncLabel()+' HKT');
+  return true
+ }catch(e){
+  if(e.reason==='auth'){forget(e.message);return false}
+  if(initial)lockScreen(e.message);
+  else $('#banner').innerHTML=wrap('alert warn','Refresh failed. Showing the copy loaded at '+esc(syncLabel())+' HKT. '+esc(e.message)+btn('sync','Retry'));
+  toast('');return false
+ }finally{busy=false;if(!quiet&&!signed)toast('')}
+}
+async function importFiles(files){
+ if(!owner()||saving||!files.length)return;
+ let added=0,skipped=0,errors=[],details=[],nextLine='';
+ saving=true;
+ try{
+  const known=[...data];
+  for(const file of files){
+   try{
+    toast('Checking and saving '+file.name+'…',true);
+    const x=await Store.upload(file,known);
+    if(x.skip){skipped++;continue}
+    const m=x.db.meta,c=x.db.cols,counts=[0,0,0];for(let j of c.kind)counts[j]++;
+    added++;nextLine=m.line;known.push(x.db);
+    details.push([m.line+' '+m.date,num(m.count),...counts.map(num),m.full?'Day span':'Partial'])
+   }catch(e){
+    if(e.reason==='auth'){forget(e.message);return}
+    errors.push(file.name+' · '+e.message)
+   }
+  }
+  const reloaded=await synchronize(false,false,nextLine);if(!signed)return;
+  dialog('Import results',wrap('note',added+' added · '+skipped+' already stored · '+errors.length+' failed')+'<div class="spacer"></div>'+(details.length?table(['Line and date','ATS','Missed','TOW','Unexpected','Span'],details.map(r=>'<tr>'+r.map(v=>td(v)).join('')+'</tr>')):'')+errors.map(t=>'<p>'+esc(t)+'</p>').join('')+'<p>'+(reloaded?'The dashboard has reloaded the shared indexes from Google Drive.':'Refresh to confirm the saved archive before continuing.')+'</p>'+btn('close','Done','primary'),true)
+ }finally{toast('');saving=false}
+}
+async function restore(j){
+ if(!owner())return;
+ const m=data[j].meta;toast('Verifying the original CSV…',true);
+ try{download(await Store.original(m),m.file)}finally{toast('')}
+}
+
 function refresh(latest=true){
  searchText='';openRows=[];
  idx=T.build(data.filter(db=>db.meta.line===line));last=idx.dates.at(-1)||delta(now(),-1);first=idx.dates[0]||last;
@@ -565,25 +727,24 @@ function archive(){
  const recent=T.daylist(delta(now(),-30),delta(now(),-1)).filter(d=>!idx.cov.get(d)?.full);
  const q=missing.length?'Missing Missed Tag coverage through yesterday · '+missing.slice(0,8).join(', ')+(missing.length>8?' and '+(missing.length-8)+' more':''):'No day gaps detected for Missed Tag in the observed period through yesterday.';
  const info=panel('Coverage · '+new Date(start).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}),'Select a day to inspect it.',wrap('calendar',cal)+wrap('note','CSV spans the day’s start and end within five minutes. This check cannot rule out gaps inside a file. Tag log and Summary cover tag records only.')+'<div class="spacer"></div>'+wrap('note',esc(q)),wrap('buttons',prev+next));
- const manual=pending.map((x,i)=>'<div class="spacer"></div>'+wrap('inline',esc(x.db.meta.date)+' '+btn('part:'+i+':raw','Save raw .gz')+btn('part:'+i+':tag','Save index .gz'))).join('');
- const drive=panel('Archive storage',folder?'Folder selected · '+folder.name:sample?'No folder connected':'Manual file mode',
-  wrap('buttons',btn('folder',icon('folder')+' Open Drive folder','primary')+btn('files','Open files')+btn('help','Setup help'))+'<div class="spacer"></div>'+
-  wrap('note',folder?'New CSVs are saved to this folder as compressed originals and tag indexes. Check the Drive app for sync status.':'Choose your synced archive folder in Edge or Chrome for automatic file saves. In manual mode, download both new files and keep them together in Drive.')+
-  '<div class="spacer"></div>'+table(['Current line',line],[['History begins',first],['Latest date',last],['Source rows incl. exceptions',num(stats.all)],['No usable date',num(stats.bad)],['Other historical messages',num(stats.other)],['Overlap suppressed',num(stats.dups)],['Fallback timestamps',num(stats.fallback)]].map(r=>'<tr>'+td(r[0])+td(r[1])+'</tr>'))+manual+
-  '<div class="spacer"></div>'+wrap('buttons',btn('rules','Counting rules','link')+(stats.bad||stats.other?btn('exceptions','Export exceptions','link'):'')+(!sample&&!pending.length?btn('disconnect','Close archive','link'):'')));
+ const drive=panel('Shared Google Drive archive',owner()?'Owner · '+signed.email:'Viewer · read only',
+  wrap('buttons',btn('sync',icon('reset')+' Refresh')+btn('help','Help'))+'<div class="spacer"></div>'+
+  wrap('note','Last checked at '+esc(syncLabel())+' HKT. The dashboard checks for changes every five minutes while open. '+(owner()?'Import a full daily export to save the compressed CSV and its tag index.':'Only the owner can import and restore full CSV files.'))+
+  '<div class="spacer"></div>'+table(['Current line',line],[['History begins',first],['Latest date',last],['Source rows incl. exceptions',num(stats.all)],['No usable date',num(stats.bad)],['Other historical messages',num(stats.other)],['Overlap suppressed',num(stats.dups)],['Fallback timestamps',num(stats.fallback)]].map(r=>'<tr>'+td(r[0])+td(r[1])+'</tr>'))+
+  '<div class="spacer"></div>'+wrap('buttons',btn('rules','Counting rules','link')+(owner()&&(stats.bad||stats.other)?btn('exceptions','Export exceptions','link'):'')));
  const listing=entries.map(db=>{
   const m=db.meta,j=data.indexOf(db),raw=originals.has(m.stem+'.csv.gz');
-  return '<tr>'+td(m.date)+td(num(m.count))+td(num(db.cols.day.length))+td(m.first.slice(11,19)+' – '+m.last.slice(11,19))+td((m.bytes/1e6).toFixed(2)+' MB')+'<td>'+pill(m.full?'Day span':'Partial',m.full?'good':'up')+'</td><td>'+(raw?btn('raw:'+j,'Restore CSV','link'):'Index only')+'</td></tr>'
+  return '<tr>'+td(m.date)+td(num(m.count))+td(num(db.cols.day.length))+td(m.first.slice(11,19)+' – '+m.last.slice(11,19))+td((m.bytes/1e6).toFixed(2)+' MB')+'<td>'+pill(m.full?'Day span':'Partial',m.full?'good':'up')+'</td><td>'+(raw?btn('raw:'+j,'Restore CSV','link'):owner()?'Index only':'Owner only')+'</td></tr>'
  });
- return (issues.length?wrap('alert warn',issues.map(esc).join('<br>')):'')+(!sample&&recent.length?wrap('alert warn',icon('clock')+'<b>'+recent.length+' of the last 30 days need full CSVs.</b> Oldest outstanding date '+esc(recent[0])+'. Historical tag records are separate.'+btn('gaps','Show dates')):'')+wrap('grid two',info+drive)+panel('Daily ATS exports','Full CSVs can be restored byte for byte. Historical workbooks contain tag data only.',listing.length?table(['Date','ATS events','Tag rows','HKT range','Gzip','Coverage','Original'],listing):blank('No daily CSVs loaded.'),btn('import','Import CSV','primary'))
+ return (issues.length?wrap('alert warn',issues.map(esc).join('<br>')):'')+(!sample&&recent.length?wrap('alert warn',icon('clock')+'<b>'+recent.length+' of the last 30 days need full CSVs.</b> Oldest outstanding date '+esc(recent[0])+'. Historical tag records are separate.'+btn('gaps','Show dates')):'')+wrap('grid two',info+drive)+panel('Daily ATS exports','Full CSVs can be restored byte for byte. Historical workbooks contain tag data only.',listing.length?table(['Date','ATS events','Tag rows','HKT range','Gzip','Coverage','Original'],listing):blank('No daily CSVs loaded.'),owner()?btn('import','Import CSV','primary'):'')
 }
 function render(){
  includeSet=new Set(F.tag.split(/[\s,]+/).filter(Boolean));omitSet=new Set(F.omit.split(/[\s,]+/).filter(Boolean));charts=[];document.documentElement.style.setProperty('--active',colors[k]);
  $('#nav').innerHTML=pages.map((t,i)=>btn('page:'+i,t,i===page?'on':'')).join('');
- $('#open').innerHTML=icon('folder')+(folder?'Change folder':'Open Drive folder');$('#import').innerHTML=icon('upload')+' Import CSV';
- $('#banner').innerHTML=sample?wrap('alert',icon('help')+'<b>Sample data</b> Open your synced Drive folder to view your own records.'+btn('help','How to connect')):pending.length?wrap('alert warn','Manual mode · '+pending.length+' import(s) are in memory. Save both files to Drive before leaving.'+btn('page:4','Save files')):issues.length?wrap('alert warn','Some archive files need attention.'+btn('page:4','Review')):'';
+ tools();
+ $('#banner').innerHTML=issues.length&&page!==4?wrap('alert warn','Some archive files need attention.'+btn('page:4','Review')):'';
  $('#title').textContent=['Tag performance','Alarm analysis','Tag alarm records','Action impact','Data archive'][page];
- $('#eyebrow').innerHTML='<i class="dot" style="background:'+(sample?'#b68c30':'#07977c')+'"></i>'+esc([line,sample?'Sample':folder?'Folder open':'Manual files','Latest '+dateLabel(last)+' '+last.slice(0,4)].join('  /  '));
+ $('#eyebrow').innerHTML='<i class="dot" style="background:'+(sample?'#b68c30':'#07977c')+'"></i>'+esc([line,'Shared archive','Latest '+dateLabel(last)+' '+last.slice(0,4)].join('  /  '));
  const lines=[...new Set(data.map(db=>db.meta.line))];
  $('#shortcuts').innerHTML=(lines.length>1?sel('line',lines.map(l=>[l,l]),line):'')+(page<3?btn('shift:-1',icon('prev'),'','Previous period')+wrap('switch',presets.map(([n,t])=>btn('range:'+n,t,((n==='all'&&a===first&&b===last)||(n==='week'&&a===delta(weekEnd(),-6)&&b===weekEnd())||(!isNaN(n)&&a===delta(last,1-n)&&b===last))?'on':'')).join(''))+btn('shift:1',icon('next'),'','Next period'):btn('help',icon('help')+' Help'));
  $('#filters').innerHTML=page<3?filters():page===3?wrap('filters',field('Fleet',sel('fleet',[['report','EMU · report view'],['all','All trains'],['log','E-Train log / new locos']],F.fleet))+field('Counting rule',sel('rule',[['all','All reports'],['active','Active, no RMF'],['norm','Exclude RMF'],['am','AM only'],['event','Event time only']],F.rule))):'';
@@ -591,64 +752,12 @@ function render(){
 }
 function download(blob,name){const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)}
 function help(){
- dialog('Connect your archive','<p>Open Google Drive for desktop and make the dedicated archive folder available on this computer. Use a separate folder for the compressed files.</p><ol><li>In desktop Edge or Chrome, choose <b>Open Drive folder</b>. Select just the archive folder and allow file access.</li><li>Choose <b>Import CSV</b> and select one or more full daily downloads named ATS_LINE_YYYY-MM-DD.csv. Download without a time or text filter.</li><li>Keep the original .csv.gz file and its .tags.gz index together. The dashboard checks each saved file. Drive for desktop handles cloud sync.</li></ol><p>Without desktop sync, download the .tags.gz files from Drive and use Open files. New CSV imports stay in memory until you save and upload the two compressed files shown under Archive.</p><p>This page has no network access to Drive. Use one writer at a time and check the Drive sync indicator before switching devices.</p>'+wrap('buttons',btn('folder','Open Drive folder','primary')+btn('files','Open files')+btn('close','Close')))
+ dialog('Shared archive','<p>Open the dashboard using the viewer PIN. Everyone sees the same shared Google Drive tag archive. Filters only change your own view.</p><p>Use Refresh to check for changes now. While open, TagScope checks automatically every five minutes.</p>'+(owner()?'<p>Only share the viewer PIN with people who should see the tag records and action notes. The PIN does not provide access to the full ATS exports.</p><p>Choose <b>Import CSV</b> and select one or more full daily Mattron exports named ATS_LINE_YYYY-MM-DD.csv. Wait for the upload confirmation. Keep original files in Drive alongside the compressed tag indexes.</p>':'')+'<p>Sign out on shared devices.</p>'+btn('close','Done','primary'))
 }
 function rules(){
  dialog('How reports are counted','<p><b>Historical data.</b> The main workbooks supply Missed Tag, TOW and E-Train records. The summary adds Unexpected Tag entries and supplementary records from its PivotTable caches. Some historical TOW entries only have second-resolution times, with no VOBC status.</p><p><b>EMU · report view</b> uses the original EMU worksheets as supplied, including any loco numbers recorded there. Daily exports use train numbers below 300 as an EMU proxy. The E-Train log remains separate. Choose All trains for every source. Two feeds may report the same physical incident.</p><p><b>All reports</b> counts event rows, including passive VOBC and RMF. Valid embedded event time takes precedence over the ATS or summary timestamp. Missing or 1970 times without a usable fallback are kept outside the trends. Active, no RMF requires known active status. No undocumented exclusion list is applied.</p><p><b>Overlap.</b> Repeated imports of the same file are skipped. Overlapping sources match on time, type, tag, train, both VOBC fields, block and status. Repeated reports within one export are retained. A day-spanning CSV supersedes second-resolution TOW summaries for that date.</p><p><b>Coverage.</b> A Missed Tag log date is evidence of tag logging. TOW is shown as zero when no TOW row is found on such a date. No full ATS coverage is inferred. A partial CSV or filtered source may be incomplete. Weekly and monthly totals cover only the selected dates and show gaps when day coverage is missing.</p>'+btn('close','Done','primary'))
 }
-async function task(fn){
- if(busy)return;busy=true;document.body.style.cursor='progress';let message='';
- try{message=await fn()}catch(e){err(e)}
- finally{busy=false;document.body.style.cursor='';toast(message)}
-}
-function chooseFolder(){
- if(pending.length)return toast('Save your manual imports and reload before changing folders.');
- if(!window.showDirectoryPicker){dialog('Use manual files','<p>This browser does not support direct folder access. Open your .tags.gz files, or use desktop Edge or Chrome.</p>'+btn('files','Open files'));return}
- task(async()=>{
-  const h=await window.showDirectoryPicker({mode:'readwrite',id:'tagscope'});
-  toast('Reading archive…',true);
-  const x=await Store.readFolder(h,t=>toast(t,true));
-  if(!x.output.length&&x.issues.length)throw Error(x.issues.join(' '));
-  if(!x.output.length&&!confirm('No tag indexes found. Use this folder for new imports?'))return;
-  data=x.output;folder=h;originals=x.raw;issues=x.issues;line=data[0]?.meta.line||'TWL';sample=false;page=data.length?0:4;refresh();
-  return 'Opened '+h.name+' · '+data.length+' index files'
- })
-}
-async function openFiles(files){
- if(!files.length)return;
- if(pending.length)throw Error('Save the current imports and reload before opening a different set of files.');
- const fresh=[],raw=new Map();
- for(const file of files){
-  if(file.name.endsWith('.csv.gz')){raw.set(file.name,file);continue}
-  if(!file.name.endsWith('.tags.gz'))continue;
-  toast('Reading '+file.name+'…',true);
-  const db=await Store.decode(file);
-  if(!fresh.some(x=>x.meta.sha===db.meta.sha&&x.meta.line===db.meta.line))fresh.push(db)
- }
- if(!fresh.length)throw Error('Select one or more .tags.gz files, including History.tags.gz for past records.');
- folder=null;originals=raw;data=fresh;line=data[0].meta.line;issues=[];sample=false;page=0;refresh();return 'Opened '+fresh.length+' indexes'
-}
-async function importFiles(files){
- if(!files.length)return;
- let added=0,skipped=0,errors=[],details=[];
- for(const file of files){
-  try{
-   toast('Checking '+file.name+'…',true);await new Promise(r=>setTimeout(r,25));
-   const x=await Store.prepare(file,folder,data);
-   if(x.skip){skipped++;continue}
-   if(sample){data=[];sample=false;originals.clear()}
-   if(!data.some(d=>d.meta.sha===x.db.meta.sha))data.push(x.db);
-   line=x.db.meta.line;
-   if(!folder)pending.push(x);
-   originals.set(x.stem+'.csv.gz',folder?await folder.getFileHandle(x.stem+'.csv.gz'):x.raw);
-   added++;
-   const c=x.db.cols,m=x.db.meta,counts=[0,0,0];for(let j of c.kind)counts[j]++;
-   details.push([m.line+' '+m.date,num(m.count),...counts.map(num),m.full?'Day span':'Partial'])
-  }catch(e){errors.push(file.name+' · '+e.message)}
- }
- if(added){page=folder?0:4;refresh()}
- dialog('Import results',wrap('note',added+' added · '+skipped+' already loaded · '+errors.length+' failed')+'<div class="spacer"></div>'+(details.length?table(['Line and date','ATS','Missed','TOW','Unexpected','Span'],details.map(r=>'<tr>'+r.map(v=>td(v)).join('')+'</tr>')):'')+errors.map(t=>'<p>'+esc(t)+'</p>').join('')+'<p>'+(added?(folder?'Compressed originals and indexes saved and checked in the selected folder. Verify Drive sync separately.':'In memory only. Save both files in Archive and put them in the same Drive folder.'):'No new files saved.')+'</p>'+btn('close','Done','primary'),true)
-}
+function fail(e){if(e.reason==='auth')forget(e.message);else err(e)}
 async function handle(s){
  const [op,v,z]=s.split(':'),j=+v;
  if(op==='close'){modal.close();return}
@@ -658,11 +767,14 @@ async function handle(s){
  if(op==='save'||op==='copy')return picture(j,op==='copy');
  if(op==='event')return detail(j);
  if(modal.open)modal.close();
- if(op==='folder')return chooseFolder();
- if(op==='import'){if(sample)return dialog('Import daily ATS data','<p>Open the synced archive first to append automatically. Importing in manual mode replaces the sample and requires downloading the compressed files.</p>'+wrap('buttons',btn('folder','Open Drive folder','primary')+btn('manual','Import in manual mode')));$('#csv').click();return}
- if(op==='manual'){$('#csv').click();return}
- if(op==='files'){$('#files').click();return}
- if(op==='disconnect'){if(!pending.length)location.reload();return}
+ if(op==='adminMode'||op==='viewMode'){adminMode=op==='adminMode';lockScreen();return}
+ if(op==='address'){lockScreen();return}
+ if(op==='resend')return authenticate(true);
+ if(op==='retry')return synchronize(true);
+ if(op==='signout')return endSession();
+ if(!signed)return;
+ if(op==='sync')return synchronize(false);
+ if(op==='import'){if(owner())$('#csv').click();return}
  if(op==='gaps'){
   const recent=T.daylist(delta(now(),-30),delta(now(),-1)).filter(d=>!idx.cov.get(d)?.full);
   return dialog('Full ATS export checklist','<p>Last 30 completed Hong Kong dates. Download unfiltered files from Mattron, starting with the oldest date. The Mattron archive may cover a different period from the ATS server.</p>'+table(['Date','Existing data','File to import'],recent.map(d=>'<tr>'+td(d)+td(idx.cov.get(d)?.csv?'Partial CSV':idx.cov.has(d)?'Tag history':'Gap')+td('ATS_'+line+'_'+d+'.csv')+'</tr>')))
@@ -671,12 +783,7 @@ async function handle(s){
   const lines=[];for(const db of data.filter(x=>x.meta.line===line))for(let i=0;i<db.cols.row.length;i++)if(!db.cols.day[i]||db.cols.kind[i]===3)lines.push(JSON.stringify({source:origin(db,i),event:T.original(db,i)})+'\n');
   return download(new Blob(lines),line+'-exceptions.jsonl')
  }
- if(op==='raw'){
-  const m=data[j].meta,h=originals.get(m.stem+'.csv.gz'),f=h.getFile?await h.getFile():h,bytes=await Store.unzip(f).arrayBuffer();
-  if(await Store.hash(bytes)!==m.sha)throw Error('The saved original failed its verification check.');
-  return download(new Blob([bytes],{type:'text/csv'}),m.file)
- }
- if(op==='part'){const part=pending[j];return download(part[z],part.stem+(z==='raw'?'.csv.gz':'.tags.gz'))}
+ if(op==='raw')return restore(j);
  if(op==='month'){month=(j>0?delta(month+'-01',32):delta(month+'-01',-1)).slice(0,7);return render()}
  if(op==='range'){
   let start=delta(last,-13),end=last;
@@ -703,13 +810,14 @@ async function handle(s){
  render()
 }
 document.addEventListener('click',e=>{
- if(busy)return;
+ if(busy||saving)return;
  const target=e.target.closest('[data-do],[data-pick],[data-open]');if(!target)return;
- handle(target.dataset.do||target.dataset.pick||'event:'+target.dataset.open).catch(err)
+ handle(target.dataset.do||target.dataset.pick||'event:'+target.dataset.open).catch(fail)
 });
 document.addEventListener('change',e=>{
  const id=e.target.id,v=e.target.value;
- if(id==='csv'||id==='files'){const arr=[...e.target.files];e.target.value='';task(()=>id==='csv'?importFiles(arr):openFiles(arr));return}
+ if(!signed||busy||saving)return;
+ if(id==='csv'){const arr=[...e.target.files];e.target.value='';importFiles(arr).catch(fail);return}
  if(['tag','train','block','omit'].includes(id))return;
  if(id==='a'||id==='b'){let x=$('#a').value,y=$('#b').value;if(x>y){if(id==='a')y=x;else x=y}return adjust(x,y)}
  if(id==='line'){line=v;return refresh()}
@@ -721,7 +829,16 @@ document.addEventListener('change',e=>{
  pg=0;render()
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&['tag','train','block','omit'].includes(e.target.id))handle('apply')});
-window.addEventListener('beforeunload',e=>{if(pending.length||busy){e.preventDefault();e.returnValue=true}});
-$('#open').onclick=()=>{if(!busy)handle('folder').catch(err)};$('#import').onclick=()=>{if(!busy)handle('import').catch(err)};
-data=[demo()];refresh();
+window.addEventListener('beforeunload',e=>{if(saving){e.preventDefault();e.returnValue=true}});
+document.addEventListener('submit',e=>{
+ e.preventDefault();if(busy||saving)return;
+ if(e.target.id==='auth')authenticate().catch(fail);
+ if(e.target.id==='viewLogin')openViewer().catch(fail);
+});
+function checkForUpdates(){
+ if(signed&&document.visibilityState==='visible'&&!busy&&!saving&&!modal.open&&Date.now()-lastUpdate>=290000)synchronize(false,true).catch(fail)
+}
+setInterval(checkForUpdates,300000);document.addEventListener('visibilitychange',checkForUpdates);
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+if(Store.signedIn())synchronize(true).catch(fail);else lockScreen();
 </script></body></html>
