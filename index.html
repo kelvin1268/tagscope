@@ -132,7 +132,7 @@ dialog .chart{max-height:68vh}
 @media(max-width:850px){.entry{grid-template-columns:1fr;max-width:490px}.entryart{display:none}.signin{padding:40px 9%}.head:has(#nav:empty){padding:0}.head #nav:empty{display:none}}
 @media(max-width:680px){.head:has(#nav:empty){min-height:60px}.head #tools{gap:4px}.head #tools button{padding:6px;font-size:11px}}
 
-#viewerPIN{font-size:23px;letter-spacing:10px;text-align:center;height:56px}#viewerPIN::placeholder{color:#acb5c9} #viewLogin{margin-top:5px}.signin .link{align-self:center}.signin #loginStatus{font-size:13px}
+#viewLogin input{font-size:16px;letter-spacing:normal;height:46px;text-align:left} #viewLogin{margin-top:5px}.signin .link{align-self:center}.signin #loginStatus{font-size:13px}
 .series{display:grid;gap:6px;color:#516079;font-size:12px;font-weight:600}.series .switch{flex-wrap:nowrap}.series .switch button{height:31px;white-space:nowrap}.series .switch .on{background:#5842dc;color:white}
 .splitSeries{display:flex;align-items:center;gap:16px;background:white;border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-size:13px;margin:12px 0}
 .splitSeries button{padding:5px 8px;border:0;background:#f4f2ff;color:#4732b1;font-size:13px}.splitSeries button:last-child{background:#e6f6f4;color:#066960}
@@ -641,11 +641,11 @@ const unzip=blob=>new Response(blob.stream().pipeThrough(new DecompressionStream
 const decode=async blob=>Tags.validate(await unzip(blob).json());
 const encode=db=>zip(new Blob([JSON.stringify(db)]));
 const endpoint='https://script.google.com/macros/s/AKfycbyDiclqR5mqUSzZKqQlbCZJTs3jxV0sVp02MDW9QABk8Dt6ZyZBSQLkHSCCnSCwgf7MkQ/exec';
-const storageKey='TagScope.Session.2';
+const storageKey='RailPulse.Session.3';
 let token='';
 try{token=sessionStorage.getItem(storageKey)||''}catch{}
 const remember=t=>{token=t||'';try{if(token)sessionStorage.setItem(storageKey,token);else sessionStorage.removeItem(storageKey)}catch{}};
-const messages={pin:'Incorrect viewer PIN. Please try again.',cooldown:'Too many unsuccessful attempts. Try again in 15 minutes.',auth:'Please sign in again.',invalid:'Check your eight-digit code or request a new one.',denied:'Your account cannot perform this action.',unavailable:'Google Drive could not complete the request. Retry shortly.',missing:'An archive file has changed. Refresh the dashboard.',integrity:'The transfer did not pass its integrity check.',limit:'This request is too large. Import one daily export at a time.',invalidFile:'The file format or size was rejected.',repair:'An index exists without an original. Check the archive in Drive.',conflict:'A different file already exists. The original was left unchanged.'};
+const messages={credentials:'Incorrect username or password.',cooldown:'Too many unsuccessful attempts. Try again in 15 minutes.',auth:'Please sign in again.',invalid:'Check your eight-digit code or request a new one.',denied:'Your account cannot perform this action.',unavailable:'Google Drive could not complete the request. Retry shortly.',missing:'An archive file has changed. Refresh the dashboard.',integrity:'The transfer did not pass its integrity check.',limit:'This request is too large. Import one daily export at a time.',invalidFile:'The file format or size was rejected.',repair:'An index exists without an original. Check the archive in Drive.',conflict:'A different file already exists. The original was left unchanged.'};
 async function request(action,payload={},retry=0){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),125000);
  let result;
@@ -666,7 +666,7 @@ async function request(action,payload={},retry=0){
   if(result.reason==='auth')remember('');
   const e=Error(messages[result.reason]||'Unexpected response from the shared archive.');e.reason=result.reason;throw e;
  }
- if(action==='verify'||action==='pin')remember(result.token);
+ if(action==='verify'||action==='viewer')remember(result.token);
  return result
 }
 function asB64(bytes){
@@ -837,17 +837,17 @@ function lockScreen(note='',code=false,loading=false){
  $('#nav').innerHTML='';$('#tools').innerHTML='';$('#banner').innerHTML='';$('#filters').innerHTML='';
  $('.heading').hidden=true;
  $('#view').innerHTML=wrap('entry',wrap('signin',
-  '<div class="eyebrow"><i class="dot"></i> Shared archive</div><h1>'+(loading?'Loading RailPulse Tag Monitor':code?'Check your email':adminMode?'Owner sign-in':'RailPulse Tag Monitor')+'</h1>'+
-  '<p class="note">'+(loading?'Retrieving the latest data from Google Drive.':code?'If your email has access, you’ll receive an eight-digit code. It expires in 10 minutes.':adminMode?'Enter the archive owner’s email to request a one-time sign-in code.':'Enter the shared PIN to view the latest tag data.')+'</p>'+
+  '<div class="eyebrow"><i class="dot"></i> Shared archive</div><h1>'+(loading?'Loading RailPulse Tag Monitor':code?'Check your email':adminMode?'Admin sign-in':'RailPulse Tag Monitor')+'</h1>'+
+  '<p class="note">'+(loading?'Retrieving the latest data from Google Drive.':code?'If your email has access, you’ll receive an eight-digit code. It expires in 10 minutes.':adminMode?'Enter your administrator email to receive a one-time code.':'Sign in to view the latest tag data.')+'</p>'+
   (loading?'<div class="waitline"></div>':Store.signedIn()?btn('retry','Try again','primary')+btn('signout','Sign out','link'):
-  !adminMode?'<form id="viewLogin" autocomplete="off">'+field('Viewer PIN','<input id="viewerPIN" aria-label="Viewer PIN" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required autocomplete="off" placeholder="••••">')+'<button type="submit" class="primary" id="viewerOpen">Open dashboard</button></form>'+btn('adminMode','Owner sign-in','link'):
+  !adminMode?'<form id="viewLogin" autocomplete="on">'+field('Username','<input id="viewerName" name="username" autocomplete="username" type="text" maxlength="128" autocapitalize="off" spellcheck="false" required>')+field('Password','<input id="viewerPassword" name="password" type="password" maxlength="256" required autocomplete="current-password">')+'<button type="submit" class="primary" id="viewerOpen">Sign in</button></form>'+btn('adminMode','Admin sign-in','link'):
   '<form id="auth" autocomplete="on">'+field('Email address','<input type="email" name="email" autocomplete="email" id="email" required maxlength="180" placeholder="name@example.com" value="'+esc(authMail)+'" '+(code?'readonly':'')+'>')+
   (code?field('One-time code','<input type="text" name="code" id="pin" inputmode="numeric" pattern="[0-9]{8}" required autocomplete="one-time-code" maxlength="8" placeholder="00000000">'):'')+
   '<button class="primary" type="submit" id="authenticate">'+(code?'Verify and open':'Send sign-in code')+'</button></form>'+
-  (code?wrap('inline',btn('address','Change email','link')+btn('resend','Resend code','link')):btn('viewMode','Back to viewer PIN','link')))+
+  (code?wrap('inline',btn('address','Change email','link')+btn('resend','Resend code','link')):btn('viewMode','Back to viewer sign-in','link')))+
   '<div role="status" id="loginStatus" class="note">'+esc(note)+'</div>')+
   wrap('entryart','<svg viewBox="0 0 430 470" aria-hidden="true"><defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#6d67a9"/></pattern></defs><rect width="430" height="470" fill="url(#grid)"/><g stroke-width="10" stroke-linecap="round" fill="none"><path d="M-20 312H67Q91 312 103 291L231 80Q243 60 265 60H475" stroke="#9585ff"/><path d="M-30 70H60Q83 70 95 90L203 265Q215 285 239 285H464" stroke="#65e0cb"/><path d="M-20 183H103Q128 183 144 211L199 306Q212 330 242 330H470" stroke="#6470ff"/><path d="M277 -20V173Q277 202 303 202H479" stroke="#e6c6ff"/></g><g stroke="#ebedff" stroke-width="5" fill="#222450">'+[[44,312],[124,257],[150,180],[205,122],[277,60],[350,60],[70,72],[186,237],[262,285],[362,285],[277,146],[380,202],[77,183],[229,330],[323,330]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="9"/>').join('')+'</g></svg><div class="artcaption"><b>Tag performance</b><span>Daily trends, train patterns and tag investigations</span></div>'));
- if(code)$('#pin')?.focus();else if(!adminMode&&!loading)$('#viewerPIN')?.focus()
+ if(code)$('#pin')?.focus();else if(!adminMode&&!loading)$('#viewerName')?.focus()
 }
 function forget(note=''){
  ownerTask='';archiveFiles=[];syncFailed=false;toast('');
@@ -860,12 +860,17 @@ function endSession(){
 }
 async function openViewer(){
  if(sending)return;sending=true;
- const field=$('#viewerPIN'),status=$('#loginStatus'),submit=$('#viewerOpen');
+ const field=$('#viewerPassword'),status=$('#loginStatus'),submit=$('#viewerOpen');
  submit.disabled=true;
  try{
-  status.textContent='Checking PIN…';
-  const pin=field.value;field.value='';
-  await Store.request('pin',{pin});await synchronize(true)
+  status.textContent='Signing in…';
+  const enc=new TextEncoder(),input=enc.encode(JSON.stringify([$('#viewerName').value,field.value]));
+  field.value='';
+  const key=await crypto.subtle.importKey('raw',input,'PBKDF2',false,['deriveBits']);
+  input.fill(0);
+  const bytes=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:enc.encode('b0d3346b6b60eb0cba50b7f4bc83520566c9')},key,256);
+  const proof=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+  await Store.request('viewer',{proof});await synchronize(true)
  }catch(e){status.textContent=e.message;field.focus()}
  finally{sending=false;submit.disabled=false}
 }
@@ -916,14 +921,14 @@ function tools(){
 }
 function accountMenu(){
  dialog(owner()?'Owner account':'Viewer access',wrap('note',owner()?esc(signed.email):'View reports and export totals. Sign in as owner to add ATS files or export the full archive.')+
- '<div class="spacer"></div>'+wrap('buttons',(!owner()?btn('switch:home','Owner sign-in','primary'):'')+btn('help','Help')+btn('rules','Counting rules')+btn('signout','Sign out')))
+ '<div class="spacer"></div>'+wrap('buttons',(!owner()?btn('switch:home','Admin sign-in','primary'):'')+btn('help','Help')+btn('rules','Counting rules')+btn('signout','Sign out')))
 }
 function exportMenu(){
  const summaries=[0,1,5].includes(page)&&a&&b;
  const item=(act,image,title,sub)=>btn(act,icon(image,21)+'<span><b>'+title+'</b><small>'+sub+'</small></span>'+icon('next',16),'menuChoice');
  dialog('Export data',wrap('exportList',(summaries?item('summary','doc','Report summary &amp; totals','Copy the summary or save daily and tag totals for these filters.'):'')+
- item(owner()?'exportAll':'switch:exports','save','All tag records · CSV','All dates and lines, including repeats marked for counting. About 345 MB for the Excel history.'+(owner()?'':' Owner sign-in required.'))+
- item(owner()?'backupAll':'switch:exports','folder','Full archive · ZIP','Compressed tag database, tag lookup, original ATS exports and file checksums.'+(owner()?'':' Owner sign-in required.')))+
+ item(owner()?'exportAll':'switch:exports','save','All tag records · CSV','All dates and lines, including repeats marked for counting. About 345 MB for the Excel history.'+(owner()?'':' Admin sign-in required.'))+
+ item(owner()?'backupAll':'switch:exports','folder','Full archive · ZIP','Compressed tag database, tag lookup, original ATS exports and file checksums.'+(owner()?'':' Admin sign-in required.')))+
  '<p class="note">Full exports include the protected Excel records and later ATS data. Dashboard filters only affect the report summary and totals.</p>')
 }
 function syncMenu(){
@@ -939,7 +944,7 @@ function syncMenu(){
 }
 function switchOwner(next){
  if(owner())return;
- // A shared PIN must never grant the owner operations. Begin a fresh verified session.
+ // A shared login must never grant the owner operations. Begin a fresh verified session.
  Store.request('logout').catch(()=>{});forget();
  adminMode=true;ownerTask=next;lockScreen(next==='sync'?'After verification, choose the daily ATS exports.':next==='exports'?'After verification, select a full export.':'')
 }
@@ -2025,7 +2030,7 @@ function render(){
 }
 function download(blob,name){const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)}
 function help(){
- dialog('Shared archive','<p><b>Overview</b> shows counts, the previous period and the M/Q split. <b>Insights</b> ranks recurring tags, increases and reports concentrated on one train.</p><p><b>Analysis</b> shows hour, train, VOBC and block patterns. Select a heatmap cell to open its records. <b>Compare</b> checks a tag either side of a date you choose.</p><p><b>Check counts</b> explains timestamps and duplicate removal. Summary downloads contain grouped counts. Everyone sees the same Google Drive archive. Filters change only your own view.</p><p>Use <b>Sync latest data</b> to upload CSV files as owner or to refresh from Drive. The archive is checked every five minutes while open. Last synced shows the most recent saved data change in Hong Kong time. Use <b>Export</b> for summaries or owner downloads.</p>'+(owner()?'<p>Only share the viewer PIN with people who should see the tag records. The PIN does not provide access to the full ATS exports.</p><p>Choose <b>Sync latest data</b> and select one or more full daily Mattron exports named ATS_LINE_YYYY-MM-DD.csv. Wait for the upload confirmation. Keep original files in Drive alongside the compressed tag indexes.</p>':'')+'<p>Sign out on shared devices.</p>'+btn('close','Done','primary'))
+ dialog('Shared archive','<p><b>Overview</b> shows counts, the previous period and the M/Q split. <b>Insights</b> ranks recurring tags, increases and reports concentrated on one train.</p><p><b>Analysis</b> shows hour, train, VOBC and block patterns. Select a heatmap cell to open its records. <b>Compare</b> checks a tag either side of a date you choose.</p><p><b>Check counts</b> explains timestamps and duplicate removal. Summary downloads contain grouped counts. Everyone sees the same Google Drive archive. Filters change only your own view.</p><p>Use <b>Sync latest data</b> to upload CSV files as owner or to refresh from Drive. The archive is checked every five minutes while open. Last synced shows the most recent saved data change in Hong Kong time. Use <b>Export</b> for summaries or owner downloads.</p>'+(owner()?'<p>Only share the viewer login with people who should see the tag records. The viewer login does not provide access to the full ATS exports.</p><p>Choose <b>Sync latest data</b> and select one or more full daily Mattron exports named ATS_LINE_YYYY-MM-DD.csv. Wait for the upload confirmation. Keep original files in Drive alongside the compressed tag indexes.</p>':'')+'<p>Sign out on shared devices.</p>'+btn('close','Done','primary'))
 }
 function rules(){
  dialog('How reports are counted','<p><b>Excel history.</b> Only the two supplied Log sheets provide historical events. The tag table supplies lookup details. Each valid EMU alarm keeps its source row. Unrelated alarms and rows without a valid date are excluded.</p><p><b>Train type.</b> M Train covers 1–36. Q Train covers 37 and above after excluding locomotive IDs (300 and above). Select All EMUs for both.</p><p><b>Times.</b> The event timestamp takes priority, followed by the recorded datetime or workbook date. Date-only records show “time unknown”. Unique reports includes passive and RMF events. A date-only record is retained because its exact time is unknown. The counting rule can narrow this.</p><p><b>Coverage.</b> The workbooks cover Missed Tag and TOW. Unexpected Tag counts only appear when recorded. A dash indicates missing coverage. Raw counts are not failure rates.</p><p><b>Updates.</b> Daily imports for TWL begin after the last Excel date. Reports dated within the protected history are excluded from later CSVs. Repeated files are skipped. Exact repeats with the same timestamp, source type, tag, train, VOBC, location and alarm text count once within and across exports. Events dated outside the file day stay in the original CSV and cannot affect other dates.</p>'+btn('close','Done','primary'))
@@ -2145,5 +2150,8 @@ function checkForUpdates(){
 }
 setInterval(checkForUpdates,300000);document.addEventListener('visibilitychange',checkForUpdates);
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-if(Store.signedIn())synchronize(true).catch(fail);else lockScreen();
+if(location.hash==='#admin'){
+ history.replaceState(null,'',location.pathname);
+ Store.clear();adminMode=true;lockScreen()
+}else if(Store.signedIn())synchronize(true).catch(fail);else lockScreen();
 </script></body></html>
