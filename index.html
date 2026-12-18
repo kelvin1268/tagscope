@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qAQatY9khxObqu8wH1mA+znQaDx6pB727N9+9levaTU=' 'sha256-s+RkqtYd8DnPOVkfi4MPHIkaFP9qG4HmHwQQj6JdoS4=' 'sha256-0c/VnY7FBXPVDmBJIZioDLTI2hRhMf99gEhIB6PmgiY='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qAQatY9khxObqu8wH1mA+znQaDx6pB727N9+9levaTU=' 'sha256-s+RkqtYd8DnPOVkfi4MPHIkaFP9qG4HmHwQQj6JdoS4=' 'sha256-4xk55tVB12hsZB+Ml5T03WaGPXv6hLag5OogDgUUy6M='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>RailPulse · Tag performance</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2238%22%20height%3D%2238%22%20viewBox%3D%220%200%2040%2040%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M12%2032l5-6m11%206-5-6%22%20fill%3D%22none%22%20stroke%3D%22%2362efd1%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%229.5%22%20y%3D%226%22%20width%3D%2221%22%20height%3D%2222%22%20rx%3D%226%22%20fill%3D%22white%22%2F%3E%3Crect%20x%3D%2212.2%22%20y%3D%2211.5%22%20width%3D%2215.6%22%20height%3D%228%22%20rx%3D%222.6%22%20fill%3D%22%234939c6%22%2F%3E%3Cpath%20d%3D%22M16.5%209h7%22%20stroke%3D%22%2326235c%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2214.6%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Ccircle%20cx%3D%2225.4%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M14%2016h3.5l1.6-2.4%202.2%204.2%201.6-2.3H26%22%20fill%3D%22none%22%20stroke%3D%22%2386ffdc%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <style>*{box-sizing:border-box}
@@ -1485,11 +1485,11 @@ function profile(id){
 }
 function quality(h){
  const {q,ds,n,mix,ok,p,prev}=h,parts=[];
- if(mix)parts.push('This period spans Excel and ATS data. Changes are hidden.');
+ if(mix)parts.push('Changes are hidden because the comparison spans Excel and ATS dates.');
  if(q.ne[k]<n||q.partial[k])parts.push(q.ne[k]+' of '+n+' days with coverage'+(q.partial[k]?', including partial exports.':'.'));
  if(!parts.length&&ds.length!==days().length)parts.push(num(n)+' dates included after filters.');
  if(q.repeats)parts.push(num(q.repeats)+' repeated reports excluded.');
- if(q.fallback)parts.push(num(q.fallback)+' of '+num(q.totals[k])+' use a recorded time or date ('+pc(q.fallback,q.totals[k])+').');
+ if(q.fallback)parts.push(num(q.fallback)+' of '+num(q.totals[k])+(q.fallback===1?' uses':' use')+' a recorded time or date ('+pc(q.fallback,q.totals[k])+').');
  if(!parts.length&&ok[k])parts.push('Compared with '+shortRange(prev)+' HKT.');
  const htm=parts.map(esc).join(' ');
  return '<div class="auditLine"><span>'+htm+'</span>'+wrap('buttons',btn('audit','Check counts '+icon('next',14),'textlink'))+'</div>'
@@ -1543,11 +1543,13 @@ function timeGrid(h,info){
  return panel('When reports occur',total?'Peak hour '+hourLabel(peak)+'–'+fmt(peak)+':59 HKT · '+num(totalHours[peak])+' of '+num(total)+' timed reports':'No timed reports in this selection',
  wrap('tablewrap',html)+wrap('cap',esc(cap)),btn('timeHelp','Reading guide','plain'))
 }
+const countedNoun=(n,word)=>num(n)+' '+word+(n===1?'':'s');
 function reviewMetrics(h){
  const {q,p,n,ok}=h;
+ const originLabel=mixedSources(h.ds)?'Excel + ATS':h.ds.some(d=>idx.cov.get(d)?.csv)?'ATS export':'Excel history';
  return wrap('grid metrics',names.map((label,j)=>{
   const v=q.totals[j],u=p.totals[j],change=v-u;
-  const comparison=ok[j]?(u?pill((change>0?'↑ ':change<0?'↓ ':'')+pc(Math.abs(change),u),change>0?'up':change<0?'good':'')+' <small>vs '+num(u)+' prior</small>':'<small>Prior count was zero</small>'):'<small>'+(!q.ne[j]?'No coverage for these dates':q.ne[j]<n||q.partial[j]?q.ne[j]+' / '+n+' days · limited coverage':h.mix?'Excel + ATS':'Prior period unavailable')+'</small>';
+  const comparison=ok[j]?(u?pill((change>0?'↑ ':change<0?'↓ ':'')+pc(Math.abs(change),u),change>0?'up':change<0?'good':'')+' <small>vs '+num(u)+' prior</small>':'<small>Prior count was zero</small>'):'<small>'+(!q.ne[j]?'No coverage for these dates':q.ne[j]<n||q.partial[j]?q.ne[j]+' / '+n+' days · limited coverage':h.mix?originLabel:'Prior period unavailable')+'</small>';
   return '<button class="metric '+(k===j?'sel':'')+'" aria-pressed="'+(k===j)+'" data-do="kind:'+j+'" style="--color:'+colors[j]+'">'+wrap('metrichead','<span class="inline"><i class="dot"></i>'+label+'</span>'+icon('arrow',15))+'<strong>'+(q.ne[j]?num(v):'—')+'</strong>'+(q.ne[j]?trend(h.ds,q.daily.map(r=>r[j]),j,true):'')+comparison+'</button>'
  }).join(''))
 }
@@ -1561,7 +1563,7 @@ function analystNote(h){
  if(!total)return '';
  const changes=[...q.tags].map(([id,v])=>[id,v-(p.tags.get(id)||0)]).sort((a,b)=>b[1]-a[1]);
  const [id,delta]=changes[0]||[];
- const detail=ok[k]&&delta>0&&q.tags.size>1?'Tag '+esc(id)+' rose by <b>'+num(delta)+'</b> reports, the largest increase.':num(q.trains.size)+' trains reported across '+num(q.blocks.size)+' locations.';
+ const detail=ok[k]&&delta>0&&q.tags.size>1?'Tag '+esc(id)+' rose by <b>'+num(delta)+'</b> reports, the largest increase.':countedNoun(q.trains.size,'train')+' reported across '+countedNoun(q.blocks.size,'location')+'.';
  return '<div class="brief">'+icon('pulse',21)+'<div>'+(q.tags.size>3?'<b>Tags '+top.map(([t])=>esc(t)).join(', ')+'</b> account for <b>'+pc(count,total)+'</b> of '+esc(names[k])+' reports. ':'')+detail+'</div>'+btn('page:5','Explore insights '+icon('next',14),'textlink')+'</div>'
 }
 function dashboard(){
@@ -1582,7 +1584,7 @@ function dashboard(){
  }
  const prev=ok[k]&&ds.length>1&&(granularity==='day'||granularity==='auto'&&ds.length<=35)&&ds.length<=60;
  const overlay=prev&&priorLine?p.daily.map(row=>row[k]):null;
- const hint=q.ne[k]<n||q.partial[k]?'Available reports only · * marks missing days':num(q.trains.size)+' trains · '+num(q.tags.size)+' tags · '+(total/n).toLocaleString('en-US',{maximumFractionDigits:1})+' reports/day';
+ const hint=q.ne[k]<n||q.partial[k]?'Available reports only · * marks missing days':countedNoun(q.trains.size,'train')+' · '+countedNoun(q.tags.size,'tag')+' · '+(total/n).toLocaleString('en-US',{maximumFractionDigits:1})+' reports/day';
  const controls=(prev?btn('prior',(overlay?'Hide':'Show')+' prior','plain'):'')+sel('granularity',[['auto','Auto'],['day','Daily'],['week','Weekly'],['month','Monthly']],granularity);
  const graph=chart(name+' trend',shortRange(ds)+' · '+seriesLabel()+(overlay?'   /   Dashed line · '+shortRange(h.prev):''),trend(ds,q.daily.map(v=>v[k]),k,false,overlay),hint,wrap('inline',controls));
  const tagGraph=chart('Top tags','Ranked by '+name+' reports',bars(q.tags,'tag',F.top),'Select a tag to filter the dashboard.');
@@ -1605,7 +1607,7 @@ function matchedSummary(){
  if(q.tags.size){
   lines.push('','Top '+nameForReport()+' tags');
   for(const [id,v] of rank(q.tags,5))lines.push('Tag '+id+' · '+num(v)+' · '+pc(v,q.totals[k])+(ok[k]?' · '+shiftCount(v-(p.tags.get(id)||0))+' vs prior':''));
-  lines.push('',num(q.trains.size)+' trains · '+num(q.blocks.size)+' locations · '+num(q.fallback)+' fallback timestamps · '+num(q.repeats)+' repeats removed')
+  lines.push('',countedNoun(q.trains.size,'train')+' · '+countedNoun(q.blocks.size,'location')+' · '+countedNoun(q.fallback,'fallback timestamp')+' · '+countedNoun(q.repeats,'repeat')+' removed')
  }
  lines.push('Counts are alarm reports. Train and tag pass totals are unavailable.');
  dialog('Report summary','<p>Ready to copy into your inspection notes. Only aggregate counts and the selected filters are included.</p>'+wrap('event','<span id="summaryText">'+esc(lines.join('\n'))+'</span>')+'<div class="spacer"></div>'+wrap('buttons',btn('copyNote','Copy summary','primary')+btn('exportSummary','Tag totals CSV')+btn('exportDays','Daily totals CSV')),true)
