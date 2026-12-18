@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dq+rXio6Tz22eyraYFyvTvkSmnRDD1EbCA94d9+xPUQ=' 'sha256-sTWgoi/vjbtCvyPK8kvMM3ApA5o2WEv0wmeJEDPlHhU=' 'sha256-gY+HK2JoKJg5nXuzPb9979bErZa/2VfvzlWvBMA8ljM='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>TagScope · Performance dashboard</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qAQatY9khxObqu8wH1mA+znQaDx6pB727N9+9levaTU=' 'sha256-s+RkqtYd8DnPOVkfi4MPHIkaFP9qG4HmHwQQj6JdoS4=' 'sha256-0c/VnY7FBXPVDmBJIZioDLTI2hRhMf99gEhIB6PmgiY='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>RailPulse · Tag performance</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2238%22%20height%3D%2238%22%20viewBox%3D%220%200%2040%2040%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M12%2032l5-6m11%206-5-6%22%20fill%3D%22none%22%20stroke%3D%22%2362efd1%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%229.5%22%20y%3D%226%22%20width%3D%2221%22%20height%3D%2222%22%20rx%3D%226%22%20fill%3D%22white%22%2F%3E%3Crect%20x%3D%2212.2%22%20y%3D%2211.5%22%20width%3D%2215.6%22%20height%3D%228%22%20rx%3D%222.6%22%20fill%3D%22%234939c6%22%2F%3E%3Cpath%20d%3D%22M16.5%209h7%22%20stroke%3D%22%2326235c%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2214.6%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Ccircle%20cx%3D%2225.4%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M14%2016h3.5l1.6-2.4%202.2%204.2%201.6-2.3H26%22%20fill%3D%22none%22%20stroke%3D%22%2386ffdc%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <style>*{box-sizing:border-box}
 :root{--ink:#17243c;--muted:#62718a;--line:#dfe4ed;--bg:#f4f6fb;--purple:#5842d9;--pale:#eeebff;--green:#047c71;--active:#5945df}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -218,7 +219,6 @@ button:active:not(:disabled){transform:translateY(1px)}
 #query{width:min(230px,58vw)}
 #view>.panel+.panel,#view>.alert+.panel{margin-top:16px}
 #view>.alert.warn{margin-bottom:14px}
-#shortcuts{justify-content:flex-end}
 #tools:empty,#nav:empty{display:none}
 .head:has(#nav:empty){justify-content:flex-start}
 .entry{margin:clamp(30px,7vh,90px) auto}
@@ -227,8 +227,8 @@ footer span{max-width:100%}
 @media(min-width:1200px){.grid.main .panel:first-child .chart{max-height:360px}.grid.main .panel:last-child .chart{max-height:750px}}
 @media(max-width:1190px){.head{gap:14px}nav{gap:8px}.grid.main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.filters .grow{display:none}.filters .series{width:auto}.panel{padding:16px}}
 @media(max-width:1050px){.head{gap:6px}nav{justify-content:flex-start;overflow:auto;gap:12px}.grid.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.grid.main .panel:first-child .chart{min-width:450px}}
-@media(max-width:850px){.grid.main,.grid.two{grid-template-columns:minmax(0,1fr)}.grid.main .panel:first-child .chart{min-width:510px}.filters input[type=date]{min-width:0;width:100%}.filters .series{order:-1;width:100%}.filters .series .switch{display:flex}.metrics .metric .spark{display:none}.metric strong{font-size:25px}.metric small{font-size:11px}.brief{flex-wrap:wrap}.brief>div{min-width:80%}nav{gap:6px}.auditLine{gap:1px}.panelhead{gap:6px}.splitSeries small{display:none}#shortcuts{justify-content:flex-start}.heading{margin-top:0}.series .switch button{min-width:0}}
-@media(max-width:650px){.wrap{width:94%}#filters:not(:empty){padding:12px}#filters .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#filters .series{grid-column:1/-1}#filters label,#filters select,#filters input{min-width:0;width:100%;font-size:12px}.metrics{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.metrics .metric{min-height:104px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:11px 8px;white-space:normal}.metric strong{font-size:clamp(17px,5vw,25px)}.metric small{font-size:10px;display:block}.metric .pill{font-size:10px}.metrichead .inline{font-size:11px;gap:4px;flex-wrap:nowrap}.metrichead .dot{width:5px;height:5px}#shortcuts{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px;max-width:100%}#shortcuts:has(>.switch){width:100%}#shortcuts .switch{flex-wrap:nowrap;overflow-x:auto;gap:1px}#shortcuts button{font-size:11px;padding:6px}#shortcuts select{grid-column:1/-1}nav{width:100%;height:40px;gap:6px;overflow:auto}.head{column-gap:4px}.brand{font-size:18px}.head #tools button{padding:6px;font-size:11px}.head #tools{gap:2px}nav button{font-size:12px;flex-shrink:0}.heading{gap:10px}.brief{padding:10px}.auditLine{margin:8px 0}.recHead>form{width:100%}.panel{padding:13px}.measure{grid-template-columns:68px 1fr 48px 45px}.grid.main .panel:first-child .chart{min-width:430px}.brief>svg{display:none}.grid.main .panel:last-child .chart{min-width:270px}#view>.panel .chart{min-width:700px}.panelhead h2{font-size:16px}.recordPanel .tablewrap{max-height:60vh}.cap{font-size:11px}.calendar{gap:3px}.calendar button{padding:4px 0}#tools .tool-label{display:none}.splitSeries button{padding:4px}}
+@media(max-width:850px){.grid.main,.grid.two{grid-template-columns:minmax(0,1fr)}.grid.main .panel:first-child .chart{min-width:510px}.filters input[type=date]{min-width:0;width:100%}.filters .series{order:-1;width:100%}.filters .series .switch{display:flex}.metrics .metric .spark{display:none}.metric strong{font-size:25px}.metric small{font-size:11px}.brief{flex-wrap:wrap}.brief>div{min-width:80%}nav{gap:6px}.auditLine{gap:1px}.panelhead{gap:6px}.splitSeries small{display:none}.heading{margin-top:0}.series .switch button{min-width:0}}
+@media(max-width:650px){.wrap{width:94%}#filters:not(:empty){padding:12px}#filters .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#filters .series{grid-column:1/-1}#filters label,#filters select,#filters input{min-width:0;width:100%;font-size:12px}.metrics{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.metrics .metric{min-height:104px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:11px 8px;white-space:normal}.metric strong{font-size:clamp(17px,5vw,25px)}.metric small{font-size:10px;display:block}.metric .pill{font-size:10px}.metrichead .inline{font-size:11px;gap:4px;flex-wrap:nowrap}.metrichead .dot{width:5px;height:5px}nav{width:100%;height:40px;gap:6px;overflow:auto}.head{column-gap:4px}.brand{font-size:18px}.head #tools button{padding:6px;font-size:11px}.head #tools{gap:2px}nav button{font-size:12px;flex-shrink:0}.heading{gap:10px}.brief{padding:10px}.auditLine{margin:8px 0}.recHead>form{width:100%}.panel{padding:13px}.measure{grid-template-columns:68px 1fr 48px 45px}.grid.main .panel:first-child .chart{min-width:430px}.brief>svg{display:none}.grid.main .panel:last-child .chart{min-width:270px}#view>.panel .chart{min-width:700px}.panelhead h2{font-size:16px}.recordPanel .tablewrap{max-height:60vh}.cap{font-size:11px}.calendar{gap:3px}.calendar button{padding:4px 0}#tools .tool-label{display:none}.splitSeries button{padding:4px}}
 @media(max-width:400px){.metrics .metric{padding:9px 5px}.metrichead .inline{font-size:10px;gap:3px}.metrichead .dot{display:none}.metrics .metrichead .inline{font-size:10px}#tools button{font-size:10px}}
 @media print{.chartWrap,.tablewrap,.recordPanel .tablewrap,.grid.main .chartWrap,.grid.two .chartWrap{max-height:none;overflow:visible}.chartWrap .chart,#view>.panel .chart{min-width:0}.brief,.metric,.panel{break-inside:avoid}.textlink,.tools{display:none}}
 @media(max-width:650px){.head #tools .outline svg{display:block}.head #tools .outline{padding:7px}.head #tools{flex-wrap:nowrap}.head:has(#nav:not(:empty)) .brand{margin-right:auto}.head:has(#nav:not(:empty)) nav{min-width:0}.head #tools .primary svg{display:none}}
@@ -320,19 +320,130 @@ footer span{max-width:100%}
  .ts-impact .ic-graph{height:122px}
  .ts-impact .ic-point em{font-size:10px}
 }
+.brand{white-space:nowrap;letter-spacing:-.7px;gap:9px}
+.brand svg{height:auto;flex-shrink:0}
+.brand b{color:#513ed1;font-weight:720}
+.head #tools{gap:9px;flex-wrap:nowrap}
+#tools .accountButton{padding-inline:7px;gap:5px}
+#tools .exportButton{padding:8px 14px}
+.heading{margin:8px 0 18px;gap:14px}
+#syncDetail,.syncMeta span,.syncPick,.lockText,.syncFoot,.menuChoice,.syncIntro{display:flex;align-items:center}
+#syncDetail{gap:20px;flex-wrap:wrap}
+.syncMeta{text-align:right;font-size:13px;font-weight:500;color:#465b77}
+.syncMeta span{gap:6px}
+.syncMeta small{color:#a8491c}
+.syncMeta svg{color:#078473}
+.syncNow{height:50px;min-width:202px;font-size:15px;gap:10px;font-weight:650;border-radius:11px;box-shadow:0 3px 6px #4135af23}
+.syncNow:hover{box-shadow:0 4px 11px #4135af35}
+#eyebrow{letter-spacing:.8px;font-size:11.5px}
+#eyebrow:has(select){text-transform:none;letter-spacing:.1px}
+#eyebrow select{min-height:29px;font-size:12px;padding:2px 6px}
+#filters .filters{gap:14px}
+#filters .filters .series{margin-left:8px}
+#filters .filters label:has(#preset) select{max-width:151px}
+#filters .filters .filterMore{margin-left:auto}
+#filters .filters .filterMore.active{color:var(--purple);background:#f4f3ff;border-color:#c8c0fe}
+.applied{display:flex;flex-flow:row wrap;gap:6px;align-items:center}
+.applied:not(:empty){margin-top:11px}
+.applied .chip{font-size:12px;padding:3px 8px}
+#filters .extraControls{grid-template-columns:repeat(auto-fit,minmax(147px,1fr))}
+.exportList{display:grid;gap:9px;margin:18px 0}
+.menuChoice{width:100%;padding:16px;gap:14px;text-align:left;border-radius:12px;white-space:normal;line-height:1.55}
+.menuChoice>svg{flex-shrink:0;color:var(--purple)}
+.menuChoice span{display:grid;gap:3px;flex:1}
+.menuChoice b{font-size:15px;font-weight:650}
+.menuChoice small{font-weight:400;font-size:13px}
+.syncIntro{flex-wrap:wrap;justify-content:space-between;gap:5px}
+.syncIntro b{font-size:13px;font-weight:600}
+.syncPick{background:#f5f6ff;border:1px solid #dfe1fb;border-radius:13px;margin:18px 0 15px;display:grid;grid-template-columns:auto 1fr;gap:10px 15px;align-items:start;padding:21px}
+.syncPick>svg{color:var(--purple)}
+.syncPick h3{font-weight:680;font-size:16px}
+.syncPick p{font-size:13px;margin:6px 0 11px}
+.syncPick .primary{grid-column:2/3;justify-self:start;padding:11px 20px;margin-top:3px}
+.fileHint{font-size:12px;color:#516078;overflow-wrap:anywhere}
+.fileHint b{font-weight:600;font-size:13px;color:var(--ink)}
+.lockText{font-size:13px;gap:11px;line-height:1.65;padding:0 5px}
+.lockText svg{flex-shrink:0;align-self:start;margin-top:2px;color:#187e70}
+.lockText b{color:#263858}
+.syncFoot{justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.syncFoot .note{font-size:12px}
+#toast{max-width:min(90%,560px);width:max-content;overflow-wrap:anywhere}
+@media(max-width:1110px){
+ .head{gap:12px}#tools .accountButton{gap:3px}.head #tools{gap:6px}
+ #filters .filters{gap:10px}#filters .filters .series{margin-left:0}
+ #filters .filters select#preset{max-width:138px}
+}
+@media(max-width:950px){
+ #syncDetail{align-items:flex-end;flex-direction:column-reverse;gap:7px}
+ #filters .filters{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.08fr)) auto}
+ #filters .filters .series{order:0;grid-column:1/4;max-width:333px;width:100%}
+ #filters .filters label:has(#preset) select,#filters .filters .series>.switch{max-width:none;width:100%}
+ #filters .filters .series .switch button{flex:1}
+ #filters .filters label:has(#b){grid-column:3/5}
+ #filters .filters input[type=date]{min-width:0;width:100%}
+ #filters .filters:has(.series:first-child){display:flex;flex-wrap:wrap}
+ #filters .filters:has(.series:first-child) .series{width:auto}
+ .heading{gap:6px}
+}
+@media(max-width:700px){
+ .heading{gap:11px}
+ #syncDetail{width:100%;align-items:center;justify-content:space-between;flex-direction:row;gap:8px}
+ .syncNow{height:45px;padding:0 15px;min-width:0;font-size:14px;gap:7px}
+ .syncMeta{text-align:left;font-size:12px}
+ .syncMeta span{gap:4px}
+ #filters .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #filters .filters label:has(#b){grid-column:auto}
+ #filters .filters label:has(#preset){grid-column:1/2}
+ #filters .filters .filterMore{grid-column:2/3;grid-row:1;width:100%}
+ #filters .filters .series{grid-column:1/-1;max-width:none;gap:4px}
+ #filters .filters:has(.series:first-child) .series{width:100%}
+ #filters .filters:has(.series:first-child) label{width:100%}
+ #filters .extraControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .head #tools .accountButton svg,.head #tools .exportButton svg{display:block}
+ #tools .accountButton span,#tools .accountButton svg:last-child{display:none}
+ .head #tools .accountButton{padding:7px}
+ #tools .exportButton{padding:6px 10px;font-size:12px}
+ nav{scrollbar-width:none;gap:6px}
+ nav button{padding-inline:5px}
+ .head:has(#nav:not(:empty)){padding-top:8px}
+ .head .brand{gap:6px;font-size:19px}
+ .head .brand svg{width:30px}
+ .syncPick{padding:15px;gap:8px;grid-template-columns:minmax(0,1fr)}
+ .syncPick>svg{display:none}
+ .syncPick .primary{grid-column:1;width:100%;white-space:normal}
+ .syncFoot .outline{width:100%}
+ dialog{padding:18px}
+ .menuChoice{padding:12px;gap:9px}
+ .menuChoice small{font-size:12px}
+ .menuChoice b{font-size:14px}
+ #eyebrow{font-size:10.5px}
+}
+@media(max-width:550px){
+ #syncDetail{flex-direction:column;align-items:flex-start}
+ .syncNow{width:100%;font-size:15px}
+ .heading{gap:5px;margin-bottom:12px}
+ #filters .filters .series>span{display:none}
+ #filters .filters .series>.switch{margin-top:2px}
+ #filters:not(:empty){padding:10px 11px}
+ nav{gap:2px;justify-content:space-between}
+ nav button{font-size:11px;padding:4px 3px 2px}
+ .auditLine{gap:2px}
+}
+@media print{.syncNow{display:none}}
+
 </style></head>
 <body>
 <header><div class="wrap head">
-<b class="brand"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#5842db"/><path d="M7 25h5L18 11h5m-8 14h5l5-12h4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><circle cx="8" cy="12" r="2.6" fill="#a5f8e0"/></svg>TagScope</b>
+<b class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#24215c"/><path d="M12 32l5-6m11 6-5-6" fill="none" stroke="#62efd1" stroke-width="2.4" stroke-linecap="round"/><rect x="9.5" y="6" width="21" height="22" rx="6" fill="white"/><rect x="12.2" y="11.5" width="15.6" height="8" rx="2.6" fill="#4939c6"/><path d="M16.5 9h7" stroke="#26235c" stroke-width="1.7" stroke-linecap="round"/><circle cx="14.6" cy="23.4" r="1.7" fill="#24215c"/><circle cx="25.4" cy="23.4" r="1.7" fill="#24215c"/><path d="M14 16h3.5l1.6-2.4 2.2 4.2 1.6-2.3H26" fill="none" stroke="#86ffdc" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rail<b>Pulse</b></span></b>
 <nav id="nav" aria-label="Dashboard sections"></nav>
 <div class="buttons" id="tools"></div>
 </div></header>
 <main class="wrap">
 <div id="banner"></div>
-<div class="heading" hidden><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1></div><div id="shortcuts" class="buttons"></div></div>
+<div class="heading" hidden><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1></div><div id="syncDetail"></div></div>
 <section id="filters"></section>
 <div id="view"></div>
-<footer><span>TagScope &nbsp; / &nbsp; ATS event analysis</span><span>Hong Kong time (UTC+8) &nbsp; · &nbsp; Alarm counts · Pass totals unavailable</span></footer>
+<footer><span>RailPulse &nbsp; / &nbsp; ATS event analysis</span><span>Hong Kong time (UTC+8) &nbsp; · &nbsp; Alarm counts · Pass totals unavailable</span></footer>
 </main>
 <dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
 <input type="file" id="csv" multiple accept=".csv" hidden>
@@ -347,11 +458,17 @@ const series=n=>isEMU(n)?(+n<=36?'M':'Q'):'';
 const names=['Missed Tag','TOW','Unexpected','Other'];
 const val=(s,re)=>re.exec(s)?.[1]||'';
 function stamp(s=''){
- const m=/^(20\d\d)-?(\d\d)-?(\d\d)[ T](\d\d):(\d\d):(\d\d)(?:[.](\d{1,3}))?$/.exec(s.trim());
+ const m=/^(20\d\d)-?(\d\d)-?(\d\d)[ T](\d\d):(\d\d):(\d\d)(?:[.](\d{1,9}))?\s*(Z|[+-]\d\d:?\d\d)?$/i.exec(s.trim());
  if(!m)return null;
  const d=m[1]+'-'+m[2]+'-'+m[3];
  if(!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d||m[4]>23||m[5]>59||m[6]>59)return null;
- return [d,(+m[4]*3600 + +m[5]*60 + +m[6])*1000 + +((m[7]||'').padEnd(3,'0'))];
+ let ms=(+m[4]*3600 + +m[5]*60 + +m[6])*1000 + +((m[7]||'').slice(0,3).padEnd(3,'0'));
+ if(!m[8])return [d,ms];
+ const z=m[8].replace(':','').toUpperCase();
+ if(z!=='Z'&&(+z.slice(1,3)>14||+z.slice(-2)>59||+z.slice(1,3)===14&&+z.slice(-2)))return null;
+ const offset=z==='Z'?0:(z[0]==='-'?-1:1)*(Number(z.slice(1,3))*60+Number(z.slice(-2)));
+ const t=new Date(Date.parse(d)+ms+(480-offset)*60000);
+ return [t.toISOString().slice(0,10),t.valueOf()%86400000]
 }
 const hms=n=>new Date(n).toISOString().slice(11,23);
 function make(meta){let db={schema:'tagstore-1',meta,templates:[],cols:Object.fromEntries(fields.map(f=>[f,[]])),extra:{}};return db}
@@ -371,6 +488,7 @@ function parse(db,s,arrival='',row=0,source=-1,extra=null){
  if(!tag){tag=val(s,/unexpected positioning tag\s+(\d+)\s+was detected/i);kind=2}
  if(!tag){if(source<0)return false;kind=3}
  const time=val(s,/at time\s*=\s*([^,]+)/i),event=stamp(time),at=event||stamp(arrival),[day,ms]=at||['',0];
+ if(source<0&&!event&&/\b20\d\d/.test(time))throw Error('Unrecognised tag timestamp at row '+row+'. Verify the original event time.');
  const train=val(s,/\btrain\s+(\d+)\b/i),block=val(s,/block:\s*([^\s,]+)/i),mode=val(s,/mode\s*=\s*([^,\s]+)/i);
  const vobc=val(s,/VOBC\s*=\s*(\d+)/i),state=val(s,/VOBCStatus\s*=\s*VOBC\s+(\w+)/i);
  const speed=val(s,/speed\s*=\s*(-?[\d.]+)/i),chain=val(s,/chainage:\s*[^:]+:\s*(-?[\d.]+)/i),current=val(s,/\((?:VOBC\s+)?(\d+)\)/i);
@@ -404,22 +522,31 @@ function csv(text,fn){
  if(field||row.length){row.push(field);fn(row,++count)}
  return count
 }
+function dailyFile(file){
+ const m=file.match(/^ATS_([a-z0-9]{1,10})_(20\d\d-\d\d-\d\d)(?:\s*\(\d+\))?\.csv$/i);
+ if(!m||!stamp(m[2]+' 00:00:00'))throw Error('Expected ATS_LINE_YYYY-MM-DD.csv');
+ return {line:m[1].toUpperCase(),date:m[2]}
+}
 function parseCSV(text,file,sha){
- let cols,first='',last='',date='',count=0,other=0;const m=file.match(/^ATS_([a-z0-9]+)_(\d{4}-\d\d-\d\d)(?:\s*\(\d+\))?\.csv$/i);
- if(!m)throw Error('Expected ATS_LINE_YYYY-MM-DD.csv');
- const line=m[1].toUpperCase(),db=make({type:'daily',line,file,sha});
+ let cols,first='',last='',count=0,other=0,low=86400000,high=-1;
+ const {line,date}=dailyFile(file),db=make({type:'daily',line,file,sha});
  csv(text.replace(/^\uFEFF/,''),(r,n)=>{
-  if(n===1){cols=['datetime','priority','category','event text'].map(k=>r.findIndex(v=>v.trim().toLowerCase()===k));if(cols.includes(-1))throw Error('Missing Mattron columns');return}
-  let dt=r[cols[0]],s=r[cols[3]];
-  if(!s||!dt||!stamp(dt))throw Error('Invalid ATS row '+n);
-  if(dt.slice(0,10)!==m[2])throw Error('CSV date differs from file name at row '+n);
-  date=m[2];if(!first||dt<first)first=dt;if(dt>last)last=dt;
-  count++;
+  if(n===1){
+   const header=r.map(v=>v.trim().toLowerCase());
+   cols=['datetime','priority','category','event text'].map(k=>header.indexOf(k)===header.lastIndexOf(k)?header.indexOf(k):-1);
+   if(cols.includes(-1))throw Error('Expected one each of Datetime, Priority, Category and Event Text.');
+   return
+  }
+  const dt=r[cols[0]],s=r[cols[3]],when=dt&&stamp(dt);
+  if(!s||!when)throw Error('Invalid ATS row '+n);
+  if(when[0]!==date)throw Error('CSV date differs from file name at row '+n+' (Hong Kong time).');
+  low=Math.min(low,when[1]);high=Math.max(high,when[1]);count++;
   if(/\btag\b|transponder/i.test(s)){
    if(!parse(db,s,dt,n,-1,[dt,r[cols[1]],r[cols[2]]]))other++;
   }
  });
  if(!count)throw Error('No ATS events. Check the export.');
+ first=date+' '+hms(low);last=date+' '+hms(high);
  const stem='ATS_'+line+'_'+date+'_'+sha.slice(0,16);
  Object.assign(db.meta,{date,count,other,first,last,stem,full:stamp(first)[1]<=300000&&stamp(last)[1]>=86100000});
  return db;
@@ -500,7 +627,7 @@ function build(list){
  }
  return {days,cov,stats,dates:[...cov.keys()].sort(),h,audit,duplicates}
 }
-return {keys,names,isEMU,series,fields,stamp,hms,make,push,template,parse,original,csv,parseCSV,validate,dayplus,daylist,build}
+return {keys,names,isEMU,series,fields,stamp,hms,make,push,template,parse,original,csv,dailyFile,parseCSV,validate,dayplus,daylist,build}
 })();
 if(typeof module!=='undefined')module.exports=Tags;
 </script><script>'use strict';
@@ -549,13 +676,15 @@ async function unpack(x){
  return new Blob([bytes],{type:'application/gzip'})
 }
 async function upload(file,known){
+ const spec=Tags.dailyFile(file.name);
+ if(!root)throw Error('Refresh the shared archive before importing.');
+ if(spec.line==='EMU')throw Error('EMU is reserved for the historical index.');
+ if(spec.line===root.meta.line&&spec.date<=root.meta.through)throw Error('Excel history is locked through '+root.meta.through+'. The file was left out.');
+ if(spec.date>new Date(Date.now()+28800000).toISOString().slice(0,10))throw Error('The filename is dated in the future in Hong Kong.');
  const bytes=await file.arrayBuffer(),sha=await hash(bytes);
- if(known.some(d=>d.meta.sha===sha))return {skip:true};
+ if(known.some(d=>d.meta.line===spec.line&&d.meta.sha===sha))return {skip:true};
  const db=Tags.parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(bytes),file.name,sha);
  const m=db.meta;
- if(!root)throw Error('Refresh the shared archive before importing.');
- if(m.line==='EMU')throw Error('EMU is reserved for the historical index.');
- if(m.line===root.meta.line&&m.date<=root.meta.through)throw Error('Excel history is locked through '+root.meta.through+'. Import the next date instead.');
  if(known.some(d=>d.meta.stem===m.stem))return {skip:true};
  activeRows(db,root.meta);
  const raw=await zip(file),stem=db.meta.stem;db.meta.bytes=raw.size;
@@ -647,6 +776,7 @@ async function load(progress){
  if(fresh){progress(0,1,true);next.set(rk,(await fetchBatch([primary]))[0][1])}
  else next.set(rk,state.get(rk));
  const first=next.get(rk),base=first.meta;
+ if(new Set(files.map(x=>x.name)).size!==files.length)throw Error('Duplicate archive filenames. Check the copies in Drive before continuing.');
  const related=files.filter(f=>f!==primary&&f.name.endsWith('.tags.gz')).map(f=>classify(f,base)).filter(Boolean);
  if(base.parts.some(p=>!related.some(f=>f.name===p.name)))throw Error('A monthly Excel file is missing. Refresh or contact the owner.');
  const newest=new Map([[base.line,base.through]]);
@@ -673,12 +803,12 @@ async function expand(files){
  state=next;return snapshot()
 }
 function clear(){revision++;remember('');state.clear();root=null;catalog=[]}
-return {request,upload,original,load,clear,pending,expand,signedIn:()=>!!token};
+return {request,upload,original,load,clear,pending,expand,hash,unpack,signedIn:()=>!!token};
 })();
 </script><script>'use strict';
 const $=s=>document.querySelector(s),T=Tags,esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),num=v=>v.toLocaleString('en-US'),dateLabel=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),delta=T.dayplus;
 const colors=['#5842dc','#067f85','#d76a25'],names=['Missed Tag','TOW / OOW','Unexpected'],pages=['Overview','Analysis','Records','Compare','Archive','Insights'];
-const paths={tune:'M3 6h7m4 0h7M3 17h3m4 0h11M10 4h4v4h-4zM6 15h4v4H6z',pulse:'M2 12h5l3-8 4 16 3-8h5',doc:'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6',folder:'M3 19V5h7l2 3h9v11z M3 11h18',upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',save:'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',copy:'M9 9h12v12H9z M15 6V3H3v12h3',full:'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5',close:'M5 5l14 14m0-14L5 19',arrow:'M6 18 18 6M8 6h10v10',next:'m9 6 6 6-6 6',prev:'m15 6-6 6 6 6',clock:'M12 6v6l4 2 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',reset:'M4 4v6h6M4 10a8 8 0 1 1 1 6',help:'M12 16h.1M9 9a3 3 0 1 1 5 2l-2 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'};
+const paths={sync:'M20 6v5h-5 M4 18v-5h5 M4.8 8.5a8 8 0 0 1 14.8 1.2 M19.2 15.5a8 8 0 0 1-14.8-1.2',account:'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18 M12 7a2.7 2.7 0 1 0 .01 0 M6 18a6.5 6.5 0 0 1 12 0',down:'m6 9 6 6 6-6',lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',tune:'M3 6h7m4 0h7M3 17h3m4 0h11M10 4h4v4h-4zM6 15h4v4H6z',pulse:'M2 12h5l3-8 4 16 3-8h5',doc:'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6',folder:'M3 19V5h7l2 3h9v11z M3 11h18',upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',save:'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',copy:'M9 9h12v12H9z M15 6V3H3v12h3',full:'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5',close:'M5 5l14 14m0-14L5 19',arrow:'M6 18 18 6M8 6h10v10',next:'m9 6 6 6-6 6',prev:'m15 6-6 6 6 6',clock:'M12 6v6l4 2 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',reset:'M4 4v6h6M4 10a8 8 0 1 1 1 6',help:'M12 16h.1M9 9a3 3 0 1 1 5 2l-2 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'};
 const icon=(k,s=17)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
 const btn=(a,t,cls='',title='')=>'<button type="button" class="'+cls+'" data-do="'+esc(a)+'" '+(title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':'')+'>'+t+'</button>';
 const sel=(id,opts,v)=>'<select id="'+id+'">'+opts.map(o=>'<option value="'+esc(o[0])+'" '+(String(o[0])===String(v)?'selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
@@ -704,7 +834,7 @@ function lockScreen(note='',code=false,loading=false){
  $('#nav').innerHTML='';$('#tools').innerHTML='';$('#banner').innerHTML='';$('#filters').innerHTML='';
  $('.heading').hidden=true;
  $('#view').innerHTML=wrap('entry',wrap('signin',
-  '<div class="eyebrow"><i class="dot"></i> Shared archive</div><h1>'+(loading?'Loading TagScope':code?'Check your email':adminMode?'Owner sign-in':'Open TagScope')+'</h1>'+
+  '<div class="eyebrow"><i class="dot"></i> Shared archive</div><h1>'+(loading?'Loading RailPulse':code?'Check your email':adminMode?'Owner sign-in':'Open RailPulse')+'</h1>'+
   '<p class="note">'+(loading?'Retrieving the latest data from Google Drive.':code?'If your email has access, you’ll receive an eight-digit code. It expires in 10 minutes.':adminMode?'Enter the archive owner’s email to request a one-time sign-in code.':'Enter the shared PIN to view the latest tag data.')+'</p>'+
   (loading?'<div class="waitline"></div>':Store.signedIn()?btn('retry','Try again','primary')+btn('signout','Sign out','link'):
   !adminMode?'<form id="viewLogin" autocomplete="off">'+field('Viewer PIN','<input id="viewerPIN" aria-label="Viewer PIN" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required autocomplete="off" placeholder="••••">')+'<button type="submit" class="primary" id="viewerOpen">Open dashboard</button></form>'+btn('adminMode','Owner sign-in','link'):
@@ -717,11 +847,12 @@ function lockScreen(note='',code=false,loading=false){
  if(code)$('#pin')?.focus();else if(!adminMode&&!loading)$('#viewerPIN')?.focus()
 }
 function forget(note=''){
+ ownerTask='';archiveFiles=[];syncFailed=false;toast('');
  trail=null;impactLine='';actionId='';searchText='';clearTimeout(expiryTimer);Store.clear();signed=null;data=[];originals.clear();idx=null;openRows=[];adminMode=false;charts=[];issues=[];page=k=pg=0;F=defaultFilter();authMail='';lastUpdate=0;
- modal.innerHTML='';$('#shortcuts').innerHTML='';$('#title').textContent='';$('#eyebrow').innerHTML='';lockScreen(note)
+ modal.innerHTML='';$('#syncDetail').innerHTML='';$('#title').textContent='';$('#eyebrow').innerHTML='';lockScreen(note)
 }
 function endSession(){
- if(saving||busy)return;
+ if(saving||busy||exporting)return;
  Store.request('logout').catch(()=>{});forget('You have signed out.')
 }
 async function openViewer(){
@@ -753,11 +884,303 @@ function seriesSwitch(){
  return '<div class="series"><span>Train type</span><div class="switch" role="group" aria-label="Train type">'+[['all','All EMUs'],['M','M Train'],['Q','Q Train']].map(([value,label])=>'<button type="button" class="'+(F.series===value?'on':'')+'" data-do="series:'+value+'" aria-pressed="'+(F.series===value)+'">'+label+'</button>').join('')+'</div></div>'
 }
 function syncLabel(){return new Date(lastUpdate).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Hong_Kong'})}
-function tools(){
- $('#tools').innerHTML=([0,1,5].includes(page)?btn('summary',icon('doc',15)+'<span class="tool-label">Summary</span>','outline','Report summary'):'')+btn('sync',icon('reset')+'<span class="tool-label">Refresh</span>','outline','Refresh')+(owner()?btn('import',icon('upload')+' Import CSV','primary'):'')+btn('signout','Sign out','plain')
+// The archive write timestamp and the time this browser last checked it are independent.
+let exporting=false,ownerTask='',archiveFiles=[],syncFailed=false;
+const fullDay=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const hktTime=v=>v?new Date(v).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Hong_Kong'})+' HKT':'Unavailable';
+function archiveStamp(){
+ const base=data.find(d=>d.meta.period==='root')?.meta;
+ if(!base)return 0;
+ const names=new Set(data.filter(d=>d.meta.line===line&&d.meta.type==='daily'&&(line!==base.line||d.meta.date>base.through)).map(d=>d.meta.stem+'.tags.gz'));
+ if(line===base.line){names.add('History.tags.gz');for(const p of base.parts)names.add(p.name)}
+ let latest=0;
+ for(const f of archiveFiles){
+  if(!names.has(f.name))continue;
+  const n=Number(f.modified)||Date.parse(f.modified);
+  if(Number.isFinite(n)&&n>=946684800000&&n<4102444800000)latest=Math.max(latest,n)
+ }
+ return latest
 }
+function showSync(){
+ const stamp=archiveStamp();
+ const text=stamp?'Last synced '+hktTime(stamp):'Sync time unavailable';
+ $('#syncDetail').innerHTML=wrap('syncMeta','<span>'+icon('clock',15)+esc(text)+'</span>'+(syncFailed?'<small>Last check failed</small>':''))+
+ btn('syncMenu',icon('sync',21)+' Sync latest data','primary syncNow')
+}
+function tools(){
+ $('#tools').innerHTML=btn('exports',icon('save',16)+' Export','outline exportButton')+btn('account',icon('account',18)+'<span>'+(owner()?'Owner':'Viewer')+'</span>'+icon('down',12),'plain accountButton','Account and help');
+ showSync()
+}
+function accountMenu(){
+ dialog(owner()?'Owner account':'Viewer access',wrap('note',owner()?esc(signed.email):'View reports and export totals. Sign in as owner to add ATS files or export the full archive.')+
+ '<div class="spacer"></div>'+wrap('buttons',(!owner()?btn('switch:home','Owner sign-in','primary'):'')+btn('help','Help')+btn('rules','Counting rules')+btn('signout','Sign out')))
+}
+function exportMenu(){
+ const summaries=[0,1,5].includes(page)&&a&&b;
+ const item=(act,image,title,sub)=>btn(act,icon(image,21)+'<span><b>'+title+'</b><small>'+sub+'</small></span>'+icon('next',16),'menuChoice');
+ dialog('Export data',wrap('exportList',(summaries?item('summary','doc','Report summary &amp; totals','Copy the summary or save daily and tag totals for these filters.'):'')+
+ item(owner()?'exportAll':'switch:exports','save','All tag records · CSV','All dates and lines, including repeats marked for counting. About 345 MB for the Excel history.'+(owner()?'':' Owner sign-in required.'))+
+ item(owner()?'backupAll':'switch:exports','folder','Full archive · ZIP','Compressed tag database, tag lookup, original ATS exports and file checksums.'+(owner()?'':' Owner sign-in required.')))+
+ '<p class="note">Full exports include the protected Excel records and later ATS data. Dashboard filters only affect the report summary and totals.</p>')
+}
+function syncMenu(){
+ const h=idx.h?.meta,yesterday=delta(now(),-1);
+ const pending=T.daylist(h?delta(h.through,1):first,yesterday).find(d=>!idx.cov.get(d)?.full);
+ const next=pending||delta(last,1);
+ const filename='ATS_'+line+'_'+next+'.csv';
+ const protectedPeriod=h?'<p class="lockText">'+icon('lock',17)+'<span><b>Excel history is read-only</b><br>'+esc(fullDay(h.first)+' – '+fullDay(h.through))+'. New '+esc(line)+' imports start on '+esc(fullDay(delta(h.through,1)))+'.</span></p>':'';
+ dialog('Sync latest data','<div class="syncIntro"><b>'+esc(line)+' · Data through '+esc(fullDay(last))+'</b>'+wrap('note','Last synced '+esc(hktTime(archiveStamp())))+'</div>'+
+ '<div class="syncPick">'+icon('upload',25)+'<div><h3>Add daily ATS alarms</h3><p>Choose full CSV exports from the ATS alarm server. New dates are saved automatically. Excel dates are checked locally against the archive. Repeated files are skipped.</p><div class="fileHint">'+(pending?'Next missing or partial day':'Next export')+'<br><b>'+esc(filename)+'</b></div></div>'+
+ (owner()?btn('import','Choose ATS CSV files','primary'):btn('switch:sync','Sign in as owner to upload','primary'))+'</div>'+protectedPeriod+
+ wrap('syncFoot',wrap('note',(syncFailed?'Check failed. ':'')+'Last checked '+esc(hktTime(lastUpdate)))+btn('sync',icon('reset',15)+' Refresh from Drive','outline')))
+}
+function switchOwner(next){
+ if(owner())return;
+ // A shared PIN must never grant the owner operations. Begin a fresh verified session.
+ Store.request('logout').catch(()=>{});forget();
+ adminMode=true;ownerTask=next;lockScreen(next==='sync'?'After verification, choose the daily ATS exports.':next==='exports'?'After verification, select a full export.':'')
+}
+function filterPeriod(){
+ const fixed=presets.find(([n])=>(n==='all'&&a===first&&b===last)||(n==='week'&&a===delta(weekEnd(),-6)&&b===weekEnd())||(!isNaN(n)&&a===delta(last,1-n)&&b===last));
+ return field('Period',sel('preset',[['custom','Custom dates'],...presets,['prev','← Previous period'],['next','Next period →']],fixed?.[0]||'custom'))
+}
+// A file from an Excel date is a local audit. Never send it to the upload endpoint.
+async function checkLockedDay(file,base,spec){
+ const key=spec.date,l=spec.line,session=signed;
+ const bytes=await file.arrayBuffer();
+ const daily=T.parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(bytes),file.name,await Store.hash(bytes));
+ const todo=Store.pending(l,key,key).filter(x=>x.part);
+ const loaded=todo.length?await Store.expand(todo):data;
+ if(!session||session!==signed||!owner())throw Error('Sign in again to check the file.');
+ if(todo.length){data=loaded;idx=T.build(data.filter(db=>db.meta.line===line))}
+ const historic=loaded.filter(d=>d.meta.type==='history'&&d.meta.line===l&&(d.meta.period==='root'||d.cols.day.includes(key)));
+ const from=index=>{
+  const totals=[0,0,0],byTag=totals.map(()=>new Map());
+  for(const [db,ids] of index.days.get(key)||[])for(const i of ids){
+   const j=db.cols.kind[i],id=db.cols.tag[i],map=byTag[j];
+   totals[j]++;map.set(id,(map.get(id)||0)+1)
+  }
+  return {totals,byTag}
+ };
+ const x=from(T.build(historic)),y=from(T.build([daily]));
+ const rows=names.map((name,i)=>{
+  const left=x.byTag[i],right=y.byTag[i],d=y.totals[i]-x.totals[i];
+  const diff=[...new Set([...left.keys(),...right.keys()])].filter(t=>left.get(t)!==right.get(t));
+  const changes=diff.slice(0,5).map(t=>'Tag '+t+' ('+num(left.get(t)||0)+' → '+num(right.get(t)||0)+')').join(', ')+(diff.length>5?' + '+num(diff.length-5)+' more':'');
+  return '<tr>'+td(name)+td(num(x.totals[i]))+td(num(y.totals[i]))+td((d>0?'+':'')+num(d))+td(changes||'All tag totals match','wraptext')+'</tr>'
+ });
+ return '<h3>'+esc(l+' · '+fullDay(key))+' · Read-only check</h3><p>Excel history is locked through '+esc(base.through)+'. '+(daily.meta.full?'':'This CSV covers part of the day. ')+'No records from this file were saved. Counts use all EMUs and exclude exact repeats. Excel coverage for Unexpected Tag is limited.</p>'+table(['Alarm','Excel','ATS','Difference','By tag · Excel → ATS'],rows)
+}
+
+// One complete, owner-only snapshot. No date, line, series or display filters apply.
+async function exportAllData(){
+ if(!owner()||exporting||busy||saving||expanding)return;
+ const session=signed;
+ exporting=true;
+ const check=(role=session)=>{
+  if(signed!==session||!owner()||role?.role!=='owner'||role.email!==session.email||Date.now()>=Math.min(role.expires,session.expires))throw Error('Owner session expired. Sign in again to export.');
+ };
+ const manifest=files=>JSON.stringify(files.filter(f=>f.name.endsWith('.tags.gz')).map(f=>[f.name,f.bytes,f.modified]).sort());
+ const cell=x=>{
+  if(x==null||x==='')return '';
+  if(typeof x==='number')return String(x);
+  let s=String(x);
+  if(/^[\s\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]*[=+@\-＝＋＠－]/u.test(s)||/^[\t\r\n]/.test(s))s="'"+s;
+  return /[",\r\n]|^\s|\s$/.test(s)?'"'+s.replaceAll('"','""')+'"':s
+ };
+ const unverified=()=>{throw Error('Could not verify every tag index. Refresh the archive and try again. No CSV was downloaded.')};
+ const yieldUI=()=>new Promise(resolve=>setTimeout(resolve,0));
+ let result='';
+ try{
+  check();toast('Checking the full archive…',true);
+  const packet=await Store.load((i,n,root)=>toast(root?'Checking Excel history…':'Loading ATS indexes · '+num(i)+' / '+num(n),true));
+  check(packet.session);
+  const signature=manifest(packet.files);
+  const roots=packet.list.filter(db=>db.meta.period==='root');
+  if(roots.length!==1)unverified();
+  const base=roots[0].meta,lines=[...new Set(packet.list.map(db=>db.meta.line))].sort();
+  const syncData=list=>{
+   data=list;originals=new Set(packet.files.filter(f=>f.name.endsWith('.csv.gz')).map(f=>f.name));
+   if(!lines.includes(line))line=base.line;
+   idx=T.build(data.filter(db=>db.meta.line===line));
+   first=idx.dates[0]||first;last=idx.dates.at(-1)||last
+  };
+  archiveFiles=packet.files;lastUpdate=Date.now();syncFailed=false;
+  if(packet.updated)syncData(packet.list);
+  const missing=lines.flatMap(l=>Store.pending(l,'2000-01-01','2099-12-31'));
+  if(missing.length)toast('Loading '+num(missing.length)+' additional archive files…',true);
+  const list=missing.length?await Store.expand(missing):packet.list;
+  check();
+  if(missing.length)syncData(list);
+  if(list.some(db=>db.meta.deferred||!['daily','history'].includes(db.meta.type))||lines.some(l=>Store.pending(l,'2000-01-01','2099-12-31').length))unverified();
+  const history=list.filter(db=>db.meta.type==='history');
+  if(history.length!==base.parts.length+1||history.reduce((s,db)=>s+db.cols.row.length,0)!==base.sources.reduce((s,f)=>s+f.ok,0))unverified();
+  const byTag=new Map(base.tags.map(t=>[String(t.A),t]));
+  const total=list.reduce((s,db)=>s+db.cols.row.length,0);
+  if(!total)throw Error('There are no stored tag records to export.');
+  const parts=['\ufeff','Line,Date HKT,Time HKT,Timestamp UTC+08:00,Time basis,Milliseconds since midnight,Alarm,Tag ID,Tag name,Tag segment,Tag chainage,Train number,Train type,Train code,Reporting VOBC,Header VOBC,VOBC status,Block,Reported chainage,Mode,Speed,Direction or reaction,Count status,Count weight,Source,Source file,Worksheet,Source row,Recorded timestamp HKT,Priority,Category,Original alarm\r\n'];
+  let chunk=[],emitted=0,counted=0,repeated=0;
+  const flush=()=>{parts.push(new Blob([chunk.join('')]));chunk=[]};
+  for(const l of lines){
+   const datasets=list.filter(db=>db.meta.line===l);
+   const report=T.build(datasets);
+   const flags=new Map(datasets.map(db=>[db,new Uint8Array(db.cols.row.length)]));
+   for(const groups of report.days.values())for(const [db,ids] of groups){
+    const mask=flags.get(db);for(const i of ids)mask[i]=1
+   }
+   for(const group of report.duplicates.values())for(const [db,i] of group)flags.get(db)[i]=2;
+   for(const db of datasets){
+    const {cols:c,meta:m}=db,excel=m.type==='history',mask=flags.get(db);
+    const audit=report.audit.get(db);
+    if(!audit||audit.counted.reduce((n,x)=>n+x,0)+audit.dups!==mask.length)unverified();
+    for(let i=0;i<mask.length;i++){
+     if(!mask[i])unverified();
+     const src=excel?base.sources[c.fleet[i]]:m,tag=l===base.line?byTag.get(c.tag[i]):null;
+     if(!src?.file)unverified();
+     const day=c.day[i],flag=c.timeflag[i],clock=flag===3?'':T.hms(c.ms[i]),extra=db.extra?.[i];
+     const duplicate=mask[i]===2;
+     if(duplicate)repeated++;else counted++;
+     chunk.push([l,day,clock,clock?day+'T'+clock+'+08:00':'',flag===3?'Date only':flag?'Recorded':'Event',clock?c.ms[i]:'',names[c.kind[i]],c.tag[i],tag?.B,tag?.C,tag?.F,c.train[i],T.series(c.train[i]),c.code[i],c.vobc[i],c.current[i],c.state[i],c.block[i],c.chain[i],c.mode[i],c.speed[i],c.dir[i],duplicate?'Duplicate':'Counted',duplicate?0:1,excel?'Excel':'ATS',src.file,excel?src.sheet:'',c.row[i],extra?.[0],extra?.[1],extra?.[2],T.original(db,i)].map(cell).join(',')+'\r\n');
+     if(++emitted%4096===0){
+      flush();toast('Preparing CSV · '+num(emitted)+' / '+num(total)+' rows',true);
+      await yieldUI();check()
+     }
+    }
+   }
+  }
+  if(chunk.length)flush();
+  if(emitted!==total||counted+repeated!==total)unverified();
+  toast('Verifying '+num(total)+' rows against Drive…',true);
+  const latest=await Store.request('list');
+  check(latest.session);
+  if(signature!==manifest(latest.files))throw Error('The archive changed during export. Please retry to include the latest records.');
+  const file=new Blob(parts,{type:'text/csv;charset=utf-8'});
+  check();
+  download(file,'RailPulse-all-tags-'+now()+'-HKT.csv');
+  result='CSV download requested · '+num(total)+' rows · '+num(counted)+' counted · '+num(repeated)+' duplicates'+(total>1048575?' · Use Power Query to read all rows.':'')
+ }finally{
+  exporting=false;
+  if(signed===session){render();toast(result)}
+ }
+}
+
+// Store compressed members verbatim. Only one response and one inflated file are verified at a time.
+async function backupAllData(){
+ if(exporting)return;
+ const user=signed,ensure=(ok,msg)=>{if(!ok)throw Error(msg||'Backup verification failed. Refresh the archive and try again.')};
+ const guard=()=>ensure(user&&signed===user&&owner()&&Store.signedIn()&&user.expires>Date.now(),'An active owner session is required for a backup.');
+ const get=async(action,args)=>{guard();const result=await Store.request(action,args);guard();return result};
+ const root='History.tags.gz',pin='ca9b185e29c99a456a7d86afdb5dba3a75a27be940157ffccc99872987f56a81';
+ const limit='This archive is too large for a browser ZIP. Use a direct Drive backup instead.';
+ const list=async()=>{
+  const {session,files}=await get('list');
+  ensure(session?.role==='owner'&&session.email===user.email&&session.expires>Date.now()&&Array.isArray(files));
+  const map=new Map();
+  for(const f of files){
+   if(f.name!==root&&!/^ATS_[A-Z0-9]{1,10}_20\d\d-\d\d-\d\d_[a-f0-9]{16}\.(tags|csv)\.gz$/.test(f.name))continue;
+   ensure(!map.has(f.name)&&Number.isSafeInteger(f.bytes)&&f.bytes>0&&Number.isFinite(f.modified));
+   map.set(f.name,f)
+  }
+  return map
+ };
+ const stamp=new Date(),encode=s=>new TextEncoder().encode(s),body=[],directory=[],entries=[];
+ const stampDate=(stamp.getFullYear()-1980)<<9|(stamp.getMonth()+1)<<5|stamp.getDate(),stampTime=stamp.getHours()<<11|stamp.getMinutes()<<5|stamp.getSeconds()>>1;
+ const crcTable=Array.from({length:256},(_,c)=>{for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);return c});
+ // An array marks an unsigned 32-bit field in the ZIP headers.
+ const header=(...fields)=>{
+  const raw=new Uint8Array(fields.reduce((n,x)=>n+(Array.isArray(x)?4:2),0)),dv=new DataView(raw.buffer);let offset=0;
+  for(const x of fields)if(Array.isArray(x)){dv.setUint32(offset,x[0],true);offset+=4}else{dv.setUint16(offset,x,true);offset+=2}
+  return raw
+ };
+ let offset=0;
+ const append=async(name,blob)=>{
+  const bytes=new Uint8Array(await blob.arrayBuffer()),filename=encode(name);
+  let crc=-1;for(let i=0;i<bytes.length;i++)crc=(crc>>>8)^crcTable[(crc^bytes[i])&255];
+  const common=[20,0x800,0,stampTime,stampDate,[~crc],[bytes.length],[bytes.length],filename.length,0];
+  const local=header([0x04034b50],...common);
+  body.push(local,filename,blob);
+  directory.push(header([0x02014b50],20,...common,0,0,0,[0],[offset]),filename);
+  offset+=local.length+filename.length+blob.size
+ };
+ const inflate=async(blob,max)=>{
+  const reader=blob.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  let size=0;const chunks=[];
+  while(true){
+   const {done,value}=await reader.read();if(done)break;
+   size+=value.length;
+   if(size>max){await reader.cancel();throw Error(limit)}
+   chunks.push(value)
+  }
+  return new Blob(chunks)
+ };
+ guard();exporting=true;
+ try{
+  toast('Checking backup files…',true);
+  const files=await list();
+  const part=async(name,sha,raw=false)=>{
+   const file=files.get(name);ensure(file,'An archive file is missing. Refresh and check the archive.');
+   ensure(file.bytes<=16000000,limit);
+   const {items}=raw?await get('raw',{name}):await get('read',{names:[name]});
+   const x=items?.[0];ensure(items?.length===1&&x?.name===name&&file.bytes===x.bytes&&(!sha||x.sha===sha));
+   const blob=await Store.unpack(x);
+   await append(name,blob);
+   const rec={name,bytes:file.bytes,sha256:x.sha,modifiedUtc:new Date(file.modified).toISOString()};
+   entries.push(rec);
+   const content=await inflate(blob,raw?134217728:33554432);
+   guard();
+   if(raw)return {rec,content};
+   const db=Tags.validate(JSON.parse(await content.text()));
+   return {rec,m:db.meta,rows:db.cols.row.length}
+  };
+  const {rec,m:base,rows}=await part(root,pin);
+  ensure(base.type==='history'&&base.period==='root'&&base.basis==='emu-log-v1');
+  Object.assign(rec,{line:base.line,from:base.recent,to:base.through,indexRows:rows});
+  const archives=map=>{
+   const keys=new Set([root,...base.parts.map(p=>p.name)]);
+   for(const name of map.keys()){
+    const m=/^ATS_([A-Z0-9]+)_(20\d\d-\d\d-\d\d)_[a-f0-9]{16}\.(tags|csv)\.gz$/.exec(name);
+    if(!m||m[1]==='EMU'||m[1]===base.line&&m[2]<=base.through)continue;
+    const stem=name.split('.')[0];
+    keys.add(stem+'.tags.gz');keys.add(stem+'.csv.gz')
+   }
+   const names=[...keys].sort();
+   ensure(names.every(name=>map.has(name)),'A monthly file, ATS index or original CSV is missing. Repair the archive before downloading.');
+   ensure(names.length<65534&&names.reduce((n,name)=>n+map.get(name).bytes,0)<=268435456,limit);
+   return names
+  };
+  const names=archives(files),progress=()=>toast('Verifying backup · '+(entries.length+1)+' of '+names.length,true);
+  for(const p of base.parts){
+   progress();
+   const v=await part(p.name,p.sha);
+   ensure(v.m.type==='history'&&v.m.basis===base.basis&&v.m.line===base.line&&v.m.stem+'.tags.gz'===p.name&&v.rows===p.rows);
+   Object.assign(v.rec,{line:base.line,from:p.from,to:p.to,indexRows:v.rows})
+  }
+  const historyRows=entries.reduce((n,f)=>n+f.indexRows,0);
+  ensure(historyRows===base.sources.reduce((n,x)=>n+x.ok,0));
+  for(const name of names.filter(n=>n.endsWith('.csv.gz'))){
+   const stem=name.slice(0,-7);progress();
+   const v=await part(stem+'.tags.gz'),m=v.m;
+   ensure(m.type==='daily'&&m.line!=='EMU'&&m.stem===stem&&stem==='ATS_'+m.line+'_'+m.date+'_'+m.sha.slice(0,16)&&Number.isSafeInteger(m.count)&&m.count>0);
+   const fields={line:m.line,date:m.date,atsRows:m.count,sourceSha256:m.sha};
+   Object.assign(v.rec,fields,{indexRows:v.rows});
+   progress();const raw=await part(name,null,true);
+   ensure(raw.rec.bytes===m.bytes&&await Store.hash(await raw.content.arrayBuffer())===m.sha,'An original ATS file failed its integrity check. No backup was downloaded.');
+   Object.assign(raw.rec,fields,{sourceBytes:raw.content.size})
+  }
+  toast('Finalising verified backup…',true);
+  const check=await list();
+  ensure(entries.length===names.length&&archives(check).length===names.length&&names.every(n=>check.get(n)?.modified===files.get(n).modified&&check.get(n)?.bytes===files.get(n).bytes),'The archive changed during backup. Refresh and try again.');
+  const manifest={format:'RailPulse archive v1',createdUtc:stamp.toISOString(),dateZone:'Asia/Hong_Kong',historyRows,lockedThrough:base.through,workbooks:base.sources.map(x=>({file:x.file,sheet:x.sheet,sha256:x.hash,sourceRows:x.rows,indexRows:x.ok})),files:entries};
+  await append('manifest.json',new Blob([JSON.stringify(manifest,null,2)]));
+  const count=entries.length+1,size=directory.reduce((n,b)=>n+b.length,0);
+  const zip=new Blob([...body,...directory,header([0x06054b50],0,0,count,count,[size],[offset],0)],{type:'application/zip'});
+  ensure(zip.size===offset+size+22);
+  guard();download(zip,'RailPulse-backup-'+stamp.toISOString().slice(0,19).replace(/:/g,'-')+'Z.zip')
+ }finally{exporting=false;toast('')}
+}
+
 async function synchronize(initial=false,quiet=false,focusLine=''){
- if(busy||expanding||!Store.signedIn())return;
+ if(busy||expanding||exporting||!Store.signedIn())return;
  busy=true;
  if(initial)lockScreen('',false,true);
  else if(!quiet)toast('Checking Google Drive…',true);
@@ -767,7 +1190,7 @@ async function synchronize(initial=false,quiet=false,focusLine=''){
    if(initial)$('#loginStatus').textContent=msg;else if(!quiet)toast(msg,true)
   });
   const previous=last,keepLatest=b===last&&a!==first,numDays=first?days().length:14;
-  data=packet.list;signed=packet.session;lastUpdate=Date.now();
+  data=packet.list;signed=packet.session;lastUpdate=Date.now();archiveFiles=packet.files;syncFailed=false;
   clearTimeout(expiryTimer);expiryTimer=setTimeout(()=>forget('Your session expired. Please sign in again.'),Math.max(1,signed.expires-Date.now()));
   let raw=packet.files.filter(f=>f.name.endsWith('.csv.gz'));originals=new Set(raw.map(f=>f.name));
   issues=[];
@@ -779,32 +1202,43 @@ async function synchronize(initial=false,quiet=false,focusLine=''){
   if(focusLine)line=focusLine;
   if(!data.some(db=>db.meta.line===line))line=data.find(db=>db.meta.type==='history').meta.line;
   $('.heading').hidden=false;
-  if(initial||focusLine){page=0;refresh()}
+  if(initial||focusLine){page=0;k=0;refresh()}
   else if(packet.updated){
    const oldQuery=searchText,allDates=a===first&&b===last;
    refresh(false,false);searchText=oldQuery;
    if(allDates){a=first;b=last;month=b.slice(0,7);pg=0}
    else if(keepLatest&&last!==previous){b=last;a=delta(last,-Math.max(0,numDays-1));month=b.slice(0,7);pg=0}
    render()
-  }else{tools();if(page===4)render()}
-  if(!expanding&&!quiet)toast('Shared archive updated · '+syncLabel()+' HKT');
+  }else{tools();if(page===4)render();else if(!issues.length)$('#banner').innerHTML=''}
+  if(!expanding&&!quiet)toast(initial?'':(packet.updated?'New archive data loaded':'Archive checked · no changes')+' · '+syncLabel()+' HKT');
+  if(initial&&ownerTask){
+   const task=ownerTask;ownerTask='';
+   if(owner()&&task==='sync')syncMenu();
+   if(owner()&&task==='exports')exportMenu()
+  }
   return true
  }catch(e){
   if(e.reason==='auth'){forget(e.message);return false}
+  syncFailed=true;if(!initial&&signed)showSync();
   if(initial)lockScreen(e.message);
   else $('#banner').innerHTML=wrap('alert warn','Refresh failed. Showing the copy loaded at '+esc(syncLabel())+' HKT. '+esc(e.message)+btn('sync','Retry'));
   toast('');return false
  }finally{busy=false;if(!quiet&&!signed)toast('')}
 }
 async function importFiles(files){
- if(!owner()||saving||!files.length)return;
- let added=0,skipped=0,errors=[],details=[],nextLine='';
+ if(!owner()||saving||exporting||!files.length)return;
+ let added=0,skipped=0,errors=[],details=[],nextLine='',checked=[];
  saving=true;
  try{
   const known=[...data];
   for(const file of files){
    try{
     toast('Checking and saving '+file.name+'…',true);
+    const base=known.find(d=>d.meta.period==='root')?.meta,spec=T.dailyFile(file.name);
+    if(base&&spec.line===base.line&&spec.date<=base.through&&spec.date>=base.first){
+     toast('Checking '+file.name+' against protected history…',true);
+     checked.push(await checkLockedDay(file,base,spec));continue
+    }
     const x=await Store.upload(file,known);
     if(x.skip){skipped++;continue}
     const m=x.db.meta;
@@ -824,7 +1258,7 @@ async function importFiles(files){
    const totals=audit?[...audit.counted,audit.dups,(m.skipped||0)+audit.offDate].map(num):Array(5).fill('—');
    return '<tr>'+[m.line+' '+m.date,num(m.count),...totals,m.full?'Day span':'Partial'].map(v=>td(v)).join('')+'</tr>'
   });
-  dialog('Import results',wrap('note',added+' added · '+skipped+' already stored · '+errors.length+' rejected')+'<div class="spacer"></div>'+(rows.length?table(['Line and date','ATS rows','Missed','TOW','Unexpected','Repeats','Excluded','Span'],rows):'')+errors.map(t=>'<p>'+esc(t)+'</p>').join('')+'<p>'+(reloaded?'Unique EMU reports are counted on the export date. Other trains and off-date events remain in the original CSV. Open Archive for any deferred totals shown as a dash.':'Refresh to confirm the saved archive before continuing.')+'</p>'+btn('close','Done','primary'),true)
+  dialog('Sync results',wrap('note',added+' added · '+skipped+' already stored · '+errors.length+' rejected'+(checked.length?' · '+checked.length+' checked without saving':''))+'<div class="spacer"></div>'+(rows.length?table(['Line and date','ATS rows','Missed','TOW','Unexpected','Repeats','Excluded','Span'],rows):'')+errors.map(t=>'<p>'+esc(t)+'</p>').join('')+checked.map(h=>'<div class="spacer"></div>'+h).join('')+'<p>'+(reloaded?(added?'Unique EMU reports are counted on the export date. Other trains and off-date events remain in the original CSV. Open Archive for any deferred totals shown as a dash.':''):'Refresh to confirm the saved archive before continuing.')+'</p>'+btn('close','Done','primary'),true)
  }finally{toast('');saving=false}
 }
 async function restore(j){
@@ -836,7 +1270,7 @@ async function restore(j){
 function refresh(latest=true,draw=true){
  searchText='';openRows=[];
  idx=T.build(data.filter(db=>db.meta.line===line));last=idx.dates.at(-1)||delta(now(),-1);first=idx.dates[0]||last;
- if(latest){trail=null;impactLine='';b=last;a=delta(b,-13);month=b.slice(0,7);pg=0;F=defaultFilter();actionDay=delta(last,-6)}
+ if(latest){more=false;trail=null;impactLine='';b=last;a=delta(b,-13);month=b.slice(0,7);pg=0;F=defaultFilter();actionDay=delta(last,-6)}
  if(draw)render()
 }
 function adjust(start,end){if(!start||!end||start>end||T.daylist(start,end).at(-1)!==end){toast('Choose a valid date range.');render();return}a=start;b=end;pg=0;render()}
@@ -943,7 +1377,7 @@ function subtitle(){
 }
 function chart(title,sub,img,cap='',controls=''){
  const index=charts.push({title,sub,img,cap,context:subtitle()})-1;
- const buttons=img?wrap('tools',btn('copy:'+index,icon('copy'),'','Copy chart')+btn('save:'+index,icon('save'),'','Download PNG')+btn('full:'+index,icon('full'),'','Expand chart')):'';
+ const buttons=img?wrap('tools',btn('full:'+index,icon('full'),'','Expand chart to copy or save')):'';
  return panel(title,sub,wrap('chartWrap',img||blank('No matching alarms'))+wrap('cap','<span>'+esc(cap)+'</span>'+controls),buttons)
 }
 async function picture(i,copy){
@@ -1012,7 +1446,12 @@ function toggleChips(){
 }
 function scopeTools(){
  const x=selectedExtras();
+ const changed=[['rule',rulesList],['source',sources]].filter(([id])=>F[id]!=='all');
+ const active=changed.length+x.length+(F.top!==10&&page!==2?1:0);
+ const extraChips=changed.map(([id,opts])=>btn('clearChoice:'+id,esc(opts.find(o=>o[0]===F[id])[1])+' '+icon('close',13),'chip')).join('')+(F.top!==10&&page!==2?btn('clearChoice:top','Top '+F.top+' '+icon('close',13),'chip'):'');
  const extended=more?'<form id="extraForm" class="extraControls">'+
+ field('Counting rule',sel('rule',rulesList,F.rule))+field('Source',sel('source',sources,F.source))+
+ (page!==2?field('Top N',sel('top',[5,10,15,20,25].map(i=>[i,i]),F.top)):'')+
  field('Include tags',input('tag',F.tag,'IDs, comma separated'))+field('Exclude tags',input('omit',F.omit,'IDs, comma separated'))+
  field('Train',input('train',F.train,'Train number'))+field('VOBC',input('vobc',F.vobc,'VOBC number'))+
  field('Location contains',input('block',F.block,'Block or station'))+
@@ -1021,14 +1460,13 @@ function scopeTools(){
  field('Weekday',sel('weekday',[['','Every day'],...[1,2,3,4,5,6,0].map(x=>[x,dayNames[x]])],F.weekday))+
  field('Hour · HKT',sel('hour',[['','All hours'],...Array.from({length:24},(_,i)=>[i,hourLabel(i)+' – '+hourLabel(i).slice(0,3)+'59'])],F.hour))+
  '<button type="submit" class="primary">Apply filters</button></form>':'';
- return wrap('filters',field('From · HKT',input('a',a,'','date'))+field('To · HKT',input('b',b,'','date'))+seriesSwitch()+
- field('Counting rule',sel('rule',rulesList,F.rule))+field('Source',sel('source',sources,F.source))+
- (page!==2?field('Top N',sel('top',[5,10,15,20,25].map(i=>[i,i]),F.top)):'')+
- '<span class="grow"></span>'+btn('more',icon('tune',16)+(more?'Hide filters':'Filters')+(x.length?' ('+x.length+')':''),'',more?'Hide filters':'More filters')+btn('reset',icon('reset',15)+' Reset','plain','Reset filters'))+extended+
- ((x.length||trail&&page===2)?wrap('activechips inline',(trail&&page===2?btn('return',icon('prev',14)+' Back to '+pages[trail.page],'backview'):'')+toggleChips()+(selectedTag()?btn('compareTag:'+F.tag,'Compare dates '+icon('next',14),'compare-tag'):'')+(page===2&&x.length?btn('page:1','View analysis','plain'):'') ):'')
+ return wrap('filters',filterPeriod()+field('From · HKT',input('a',a,'','date'))+field('To · HKT',input('b',b,'','date'))+seriesSwitch()+
+ btn('more',icon('tune',16)+(more?'Hide filters':'Filters')+(active?' ('+active+')':''),'filterMore'+(active||more?' active':''),more?'Hide filters':'More filters'))+extended+
+ wrap('applied',(trail&&page===2?btn('return',icon('prev',14)+' Back to '+pages[trail.page],'backview'):'')+extraChips+toggleChips()+(selectedTag()?btn('compareTag:'+F.tag,'Compare dates '+icon('next',14),'compare-tag'):'')+(page===2&&x.length?btn('page:1','View analysis','plain'):'')+((active||F.series!=='all'||searchText||granularity!=='auto')?btn('reset',icon('reset',14)+' Reset','plain','Reset filters'):''))
 }
 function applyExtra(){
- const x={...F};for(const key of Object.keys(labels))if(key!=='exactBlock')x[key]=$('#'+key).value.trim();
+ const x={...F,rule:$('#rule').value,source:$('#source').value};if(page!==2)x.top=+$('#top').value;
+ for(const key of Object.keys(labels))if(key!=='exactBlock')x[key]=$('#'+key).value.trim();
  for(const key of ['tag','omit','train','vobc']){
   if(!x[key])continue;
   const ids=x[key].split(/[\s,]+/).filter(Boolean);
@@ -1040,28 +1478,28 @@ function applyExtra(){
  if(x.block)x.exactBlock='';
  F=x;more=false;pg=0;render()
 }
-document.addEventListener('submit',e=>{if(e.target.id==='extraForm'){e.preventDefault();if(!busy&&!saving&&!expanding&&signed)applyExtra()}});
+document.addEventListener('submit',e=>{if(e.target.id==='extraForm'){e.preventDefault();if(!busy&&!saving&&!expanding&&!exporting&&signed)applyExtra()}});
 function profile(id){
  const t=tagMeta(id);
  return '<div class="profileBar"><div><strong>Tag '+esc(id)+'</strong><span>'+esc(t?[t.B,t.C,t.F!=null?'Chainage '+Number(t.F).toLocaleString('en-US',{maximumFractionDigits:3}):''].filter(Boolean).join(' · '):'No tag table entry')+'</span></div>'+wrap('buttons',btn('compareTag:'+id,'Compare dates')+btn('records','Open records '+icon('next',14),'primary'))+'</div>'
 }
 function quality(h){
  const {q,ds,n,mix,ok,p,prev}=h,parts=[];
- if(mix)parts.push('Excel and ATS dates cross the archive boundary. Changes are hidden.');
+ if(mix)parts.push('This period spans Excel and ATS data. Changes are hidden.');
  if(q.ne[k]<n||q.partial[k])parts.push(q.ne[k]+' of '+n+' days with coverage'+(q.partial[k]?', including partial exports.':'.'));
  if(!parts.length&&ds.length!==days().length)parts.push(num(n)+' dates included after filters.');
  if(q.repeats)parts.push(num(q.repeats)+' repeated reports excluded.');
  if(q.fallback)parts.push(num(q.fallback)+' of '+num(q.totals[k])+' use a recorded time or date ('+pc(q.fallback,q.totals[k])+').');
  if(!parts.length&&ok[k])parts.push('Compared with '+shortRange(prev)+' HKT.');
  const htm=parts.map(esc).join(' ');
- return '<div class="auditLine"><span>'+htm+'</span>'+wrap('buttons',(q.fallback&&F.rule==='all'?btn('eventOnly','Event time only','textlink'):'')+btn('audit','Check counts '+icon('next',14),'textlink'))+'</div>'
+ return '<div class="auditLine"><span>'+htm+'</span>'+wrap('buttons',btn('audit','Check counts '+icon('next',14),'textlink'))+'</div>'
 }
 function auditCounts(){
  const h=periodSummary();if(!h)return;
  const q=h.q,sum=q.totals[k],dates=h.ds,stats=breakdown(dates);
  const rows=[['Source rows matching filters',sum+q.repeats],['Timestamped repeats removed',q.repeats],['Unique reports displayed',sum],['With an event timestamp',sum-q.fallback],['With a recorded time',q.fallback-stats.unknown],['With only a date',stats.unknown]];
  dialog('Check '+names[k]+' counts',wrap('note',esc(subtitle()))+'<div class="spacer"></div>'+table(['Counting step','Reports'],rows.map(([t,v])=>'<tr>'+td(t)+td(num(v))+'</tr>'))+
- '<p>Excel and ATS dates are kept separate. The counts above start after the EMU and dashboard filters. Train numbers 1–36 are M, 37–299 are Q. IDs of 300 and above are excluded.</p><p>For a Power BI cross-check, use the same dates, train numbers and event timestamps. The preset resets other filters, selects all EMUs and uses Excel logs. It does not change the stored records.</p>'+wrap('buttons',btn('biScope','Use Excel event times','primary')+btn('rules','Counting rules')))
+ '<p>Excel and ATS dates are kept separate. The counts above start after the EMU and dashboard filters. Train numbers 1–36 are M, 37–299 are Q. IDs of 300 and above are excluded.</p><p>For a Power BI cross-check, use the same dates, train numbers and event timestamps. The preset resets other filters, selects all EMUs and uses Excel logs. It does not change the stored records.</p>'+wrap('buttons',(F.rule!=='event'?btn('eventOnly','Event time only'):'')+btn('biScope','Use Excel event times','primary')+btn('rules','Counting rules')))
 }
 function breakdown(ds){
  const hours=Array.from({length:7},()=>Array(24).fill(0)),totalHours=Array(24).fill(0),vobcs=new Map(),mode=new Map(),states=new Map(),fleets=[0,0],byTag=new Map();
@@ -1109,7 +1547,7 @@ function reviewMetrics(h){
  const {q,p,n,ok}=h;
  return wrap('grid metrics',names.map((label,j)=>{
   const v=q.totals[j],u=p.totals[j],change=v-u;
-  const comparison=ok[j]?(u?pill((change>0?'↑ ':change<0?'↓ ':'')+pc(Math.abs(change),u),change>0?'up':change<0?'good':'')+' <small>vs '+num(u)+' prior</small>':'<small>Prior count was zero</small>'):'<small>'+(!q.ne[j]?'No coverage for these dates':q.ne[j]<n||q.partial[j]?q.ne[j]+' / '+n+' days · limited coverage':h.mix?'Source change':'Prior period unavailable')+'</small>';
+  const comparison=ok[j]?(u?pill((change>0?'↑ ':change<0?'↓ ':'')+pc(Math.abs(change),u),change>0?'up':change<0?'good':'')+' <small>vs '+num(u)+' prior</small>':'<small>Prior count was zero</small>'):'<small>'+(!q.ne[j]?'No coverage for these dates':q.ne[j]<n||q.partial[j]?q.ne[j]+' / '+n+' days · limited coverage':h.mix?'Excel + ATS':'Prior period unavailable')+'</small>';
   return '<button class="metric '+(k===j?'sel':'')+'" aria-pressed="'+(k===j)+'" data-do="kind:'+j+'" style="--color:'+colors[j]+'">'+wrap('metrichead','<span class="inline"><i class="dot"></i>'+label+'</span>'+icon('arrow',15))+'<strong>'+(q.ne[j]?num(v):'—')+'</strong>'+(q.ne[j]?trend(h.ds,q.daily.map(r=>r[j]),j,true):'')+comparison+'</button>'
  }).join(''))
 }
@@ -1219,7 +1657,7 @@ function records(){
  const msg=covered?'No matching reports. Check filters or clear your search.':'No coverage for this event type on the selected dates.';
  return wrap('spread recHead',switches()+controls)+wrap('recordPanel',panel((covered?num(count):'—')+' '+names[k]+' reports','Open a timestamp for the source row or select a tag for analysis.',rows.length?table(['HKT date and time','Time basis','Tag','Train','Type','VOBC','Location','Mode','Speed','Status','Direction / reaction','Source'],rows):blank(msg),pager))
 }
-document.addEventListener('submit',e=>{if(e.target.id!=='searchForm')return;e.preventDefault();if(!signed||busy||saving||expanding)return;searchText=$('#query').value.trim();pg=0;render()});
+document.addEventListener('submit',e=>{if(e.target.id!=='searchForm')return;e.preventDefault();if(!signed||busy||saving||expanding||exporting)return;searchText=$('#query').value.trim();pg=0;render()});
 function handleReview(op,v,z){
  if(op==='summary'){matchedSummary();return true}
  if(op==='audit'){auditCounts();return true}
@@ -1526,21 +1964,21 @@ function archive(){
  const q=missing.length?'Missing Missed Tag coverage through yesterday · '+missing.slice(0,8).join(', ')+(missing.length>8?' and '+(missing.length-8)+' more':''):'No day gaps detected for Missed Tag in the observed period through yesterday.';
  const info=panel('Coverage · '+new Date(start).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}),'Select a day to inspect it.',wrap('calendar',cal)+wrap('note','CSV spans the day’s start and end within five minutes. This check cannot rule out gaps inside a file. Excel dates are protected. New CSVs can extend the history after the last Excel date.')+'<div class="spacer"></div>'+wrap('note',esc(q)),wrap('buttons',prev+next));
  const drive=panel('Shared Google Drive archive',owner()?'Owner · '+signed.email:'Viewer · read only',
-  wrap('buttons',btn('sync',icon('reset')+' Refresh')+btn('help','Help'))+'<div class="spacer"></div>'+
-  wrap('note','Last checked at '+esc(syncLabel())+' HKT. The dashboard checks for changes every five minutes while open. '+(owner()?'Import a full daily export to save the compressed CSV and its tag index.':'Only the owner can import and restore full CSV files.'))+
+  
+  wrap('note','Last checked at '+esc(syncLabel())+' HKT. The dashboard checks for changes every five minutes while open. '+(owner()?'Choose Sync latest data to add daily ATS exports.':'Only the owner can import and restore full CSV files.'))+
   '<div class="spacer"></div>'+table(['Current line',line],[['History begins',first],['Latest date',last],['EMU source rows',num(stats.all)],...(h?[['Excel history locked through',h.through],['First permitted ATS date',delta(h.through,1)],['M Train · Excel rows',num(h.counts.M.reduce((x,y)=>x+y,0))],['Q Train · Excel rows',num(h.counts.Q.reduce((x,y)=>x+y,0))],['Date only · Excel',num(h.dateOnly)]]:[]),['ATS repeats excluded',num(stats.repeatedATS)],['Unique ATS reports',num(stats.ats)]].map(r=>'<tr>'+td(r[0])+td(r[1])+'</tr>'))+
   '<div class="spacer"></div>'+wrap('buttons',btn('rules','Counting rules','link')+(owner()&&(stats.bad||stats.other)?btn('exceptions','Export exceptions','link'):'')));
  const listing=entries.map(db=>{
   const m=db.meta,j=data.indexOf(db),raw=originals.has(m.stem+'.csv.gz'),audit=idx.audit.get(db);
-  return '<tr>'+td(m.date)+td(num(m.count))+td(num(audit.counted.reduce((sum,n)=>sum+n,0)))+td(num(audit.dups+audit.offDate+(m.skipped||0)))+td(m.first.slice(11,19)+' – '+m.last.slice(11,19))+td((m.bytes/1e6).toFixed(2)+' MB')+'<td>'+pill(m.full?'Day span':'Partial',m.full?'good':'up')+'</td><td>'+(raw?btn('raw:'+j,'Restore CSV','link'):owner()?'Index only':'Owner only')+'</td></tr>'
+  return '<tr>'+td(m.date)+td(num(m.count))+td(num(audit.counted.reduce((sum,n)=>sum+n,0)))+td(num(audit.dups+audit.offDate+(m.skipped||0)))+td(m.first.slice(11,19)+' – '+m.last.slice(11,19))+td((m.bytes/1e6).toFixed(2)+' MB')+'<td>'+pill(m.full?'Day span':'Partial',m.full?'good':'up')+'</td><td>'+(owner()&&raw?btn('raw:'+j,'Download CSV','link'):owner()?'Index only':'Owner only')+'</td></tr>'
  });
- return (issues.length?wrap('alert warn',issues.map(esc).join('<br>')):'')+(!sample&&recent.length?wrap('alert warn',icon('clock')+'<b>'+recent.length+(recent.length===1?' date needs a full CSV.':' dates need full CSVs.')+'</b> '+(recent.length===1?'Missing export for ':'Oldest missing export for ')+esc(recent[0])+'. Excel dates are excluded from this checklist.'+btn('gaps','Show dates')):'')+wrap('grid two',info+drive)+(h?panel('Excel sources','Log row counts include repeats. Charts and Records count exact timestamped repeats once. Other alarms and undated records are excluded. Train numbers 1–36 are M Trains. Numbers 37–299 are Q Trains.',table(['Workbook','Log rows','Non-EMU','Other alarms','No valid date','Imported'],h.sources.map(x=>'<tr>'+td(x.file)+[x.rows,x.nonEmu,x.other,x.invalid,x.ok].map(n=>td(num(n))).join('')+'</tr>'))):'')+panel('Daily ATS exports','Full CSVs can be restored byte for byte. Historical workbooks contain tag data only.',listing.length?table(['Date','ATS events','Counted','Excluded','HKT range','Gzip','Coverage','Original'],listing):blank('Excel history is locked. No later CSVs have been imported.'),owner()?btn('import','Import CSV','primary'):'')
+ return (issues.length?wrap('alert warn',issues.map(esc).join('<br>')):'')+(!sample&&recent.length?wrap('alert warn',icon('clock')+'<b>'+recent.length+(recent.length===1?' date needs a full CSV.':' dates need full CSVs.')+'</b> '+(recent.length===1?'Missing export for ':'Oldest missing export for ')+esc(recent[0])+'. Excel dates are excluded from this checklist.'+btn('gaps','Show dates')):'')+wrap('grid two',info+drive)+(h?panel('Excel sources','Log row counts include repeats. Charts and Records count exact timestamped repeats once. Other alarms and undated records are excluded. Train numbers 1–36 are M Trains. Numbers 37–299 are Q Trains.',table(['Workbook','Log rows','Non-EMU','Other alarms','No valid date','Imported'],h.sources.map(x=>'<tr>'+td(x.file)+[x.rows,x.nonEmu,x.other,x.invalid,x.ok].map(n=>td(num(n))).join('')+'</tr>'))):'')+panel('Daily ATS exports','Full CSVs can be restored byte for byte. Historical workbooks contain tag data only.',listing.length?table(['Date','ATS events','Counted','Excluded','HKT range','Gzip','Coverage','Original'],listing):blank('Excel history is locked. No later CSVs have been imported.'))
 }
 let expanding=false;
 async function loadRange(files){
  const session=signed;
  expanding=true;
- $('#banner').innerHTML='';$('#filters').innerHTML='';$('#shortcuts').innerHTML='';
+ $('#banner').innerHTML='';$('#filters').innerHTML='';$('#syncDetail').innerHTML='';
  $('#title').textContent='Loading selected dates';
  $('#view').innerHTML=wrap('panel','<p>Retrieving '+num(files.length)+' more '+(files.length===1?'file':'files')+' from Drive…</p><div class="waitline"></div>');
  try{
@@ -1573,16 +2011,16 @@ function render(){
  tools();
  $('#banner').innerHTML=issues.length&&page!==4?wrap('alert warn','Some archive files need attention.'+btn('page:4','Review')):'';
  $('#title').textContent=['Tag performance','Train and tag analysis','Alarm records','Before and after','Data archive','Tag insights'][page];
- $('#eyebrow').innerHTML='<i class="dot" style="background:'+(sample?'#b68c30':'#07977c')+'"></i>'+esc([line,'Shared archive','Latest '+dateLabel(last)+' '+last.slice(0,4)].join('  /  '));
  const lines=[...new Set(data.map(db=>db.meta.line))];
- $('#shortcuts').innerHTML=(lines.length>1?sel('line',lines.map(l=>[l,l]),line):'')+(normal?btn('shift:-1',icon('prev'),'','Previous period')+wrap('switch',presets.map(([n,t])=>btn('range:'+n,t,((n==='all'&&a===first&&b===last)||(n==='week'&&a===delta(weekEnd(),-6)&&b===weekEnd())||(!isNaN(n)&&a===delta(last,1-n)&&b===last))?'on':'')).join(''))+btn('shift:1',icon('next'),'','Next period'):btn('help',icon('help')+' Help'));
+ const lineChoice=lines.length>1?sel('line',lines.map(l=>[l,l]),line).replace('<select ','<select aria-label="Rail line" '):esc(line);
+ $('#eyebrow').innerHTML='<i class="dot" style="background:'+(syncFailed?'#b68c30':'#07977c')+'"></i>'+lineChoice+' · Data through '+esc(fullDay(last))+(idx.cov.get(last)?.csv&&!idx.cov.get(last)?.full?' · Partial day':'');
  $('#filters').innerHTML=normal?scopeTools():page===3?wrap('filters',seriesSwitch()+field('Counting rule',sel('rule',rulesList,F.rule))):'';
  $('#view').innerHTML=page===5?insights():page===4?archive():page===3?actions():page===2?records():dashboard()
 
 }
 function download(blob,name){const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)}
 function help(){
- dialog('Shared archive','<p><b>Overview</b> shows counts, the previous period and the M/Q split. <b>Insights</b> ranks recurring tags, increases and reports concentrated on one train.</p><p><b>Analysis</b> shows hour, train, VOBC and block patterns. Select a heatmap cell to open its records. <b>Compare</b> checks a tag either side of a date you choose.</p><p><b>Check counts</b> explains timestamps and duplicate removal. Summary downloads contain grouped counts. Everyone sees the same Google Drive archive. Filters change only your own view.</p><p>Use Refresh to check for changes now. While open, TagScope checks automatically every five minutes.</p>'+(owner()?'<p>Only share the viewer PIN with people who should see the tag records. The PIN does not provide access to the full ATS exports.</p><p>Choose <b>Import CSV</b> and select one or more full daily Mattron exports named ATS_LINE_YYYY-MM-DD.csv. Wait for the upload confirmation. Keep original files in Drive alongside the compressed tag indexes.</p>':'')+'<p>Sign out on shared devices.</p>'+btn('close','Done','primary'))
+ dialog('Shared archive','<p><b>Overview</b> shows counts, the previous period and the M/Q split. <b>Insights</b> ranks recurring tags, increases and reports concentrated on one train.</p><p><b>Analysis</b> shows hour, train, VOBC and block patterns. Select a heatmap cell to open its records. <b>Compare</b> checks a tag either side of a date you choose.</p><p><b>Check counts</b> explains timestamps and duplicate removal. Summary downloads contain grouped counts. Everyone sees the same Google Drive archive. Filters change only your own view.</p><p>Use <b>Sync latest data</b> to upload CSV files as owner or to refresh from Drive. The archive is checked every five minutes while open. Last synced shows the most recent saved data change in Hong Kong time. Use <b>Export</b> for summaries or owner downloads.</p>'+(owner()?'<p>Only share the viewer PIN with people who should see the tag records. The PIN does not provide access to the full ATS exports.</p><p>Choose <b>Sync latest data</b> and select one or more full daily Mattron exports named ATS_LINE_YYYY-MM-DD.csv. Wait for the upload confirmation. Keep original files in Drive alongside the compressed tag indexes.</p>':'')+'<p>Sign out on shared devices.</p>'+btn('close','Done','primary'))
 }
 function rules(){
  dialog('How reports are counted','<p><b>Excel history.</b> Only the two supplied Log sheets provide historical events. The tag table supplies lookup details. Each valid EMU alarm keeps its source row. Unrelated alarms and rows without a valid date are excluded.</p><p><b>Train type.</b> M Train covers 1–36. Q Train covers 37 and above after excluding locomotive IDs (300 and above). Select All EMUs for both.</p><p><b>Times.</b> The event timestamp takes priority, followed by the recorded datetime or workbook date. Date-only records show “time unknown”. Unique reports includes passive and RMF events. A date-only record is retained because its exact time is unknown. The counting rule can narrow this.</p><p><b>Coverage.</b> The workbooks cover Missed Tag and TOW. Unexpected Tag counts only appear when recorded. A dash indicates missing coverage. Raw counts are not failure rates.</p><p><b>Updates.</b> Daily imports for TWL begin after the last Excel date. Reports dated within the protected history are excluded from later CSVs. Repeated files are skipped. Exact repeats with the same timestamp, source type, tag, train, VOBC, location and alarm text count once within and across exports. Events dated outside the file day stay in the original CSV and cannot affect other dates.</p>'+btn('close','Done','primary'))
@@ -1598,7 +2036,7 @@ async function handle(s){
  if(op==='save'||op==='copy')return picture(j,op==='copy');
  if(op==='event')return detail(j);
  if(modal.open)modal.close();
- if(op==='adminMode'||op==='viewMode'){adminMode=op==='adminMode';lockScreen();return}
+ if(op==='adminMode'||op==='viewMode'){adminMode=op==='adminMode';if(!adminMode)ownerTask='';lockScreen();return}
  if(op==='address'){lockScreen();return}
  if(op==='resend')return authenticate(true);
  if(op==='retry')return synchronize(true);
@@ -1608,6 +2046,12 @@ async function handle(s){
  if(handleReview(op,v,z)||handleImpact(op,v,z)||handleInsight(op,v,z))return;
  if(op==='latest'){page=0;return adjust(delta(last,-13),last)}
  if(op==='loadRange')return render();
+ if(op==='syncMenu')return syncMenu();
+ if(op==='exports')return exportMenu();
+ if(op==='account')return accountMenu();
+ if(op==='switch')return switchOwner(v);
+ if(op==='exportAll'&&owner())return exportAllData();
+ if(op==='backupAll'&&owner())return backupAllData();
  if(op==='sync')return synchronize(false);
  if(op==='import'){if(owner())$('#csv').click();return}
  if(op==='gaps'){
@@ -1640,7 +2084,8 @@ async function handle(s){
  }
  if(op==='kind'){k=j;searchText=''}
  if(op==='page'&&j===3&&selectedTag()){setImpactTag(F.tag);return}
- if(op==='page'||op==='records'){if(op==='page'){trail=null;searchText=''}page=op==='page'?j:2;if(op==='records')searchText='';window.scrollTo(0,0)}
+ if(op==='page'||op==='records'){if(op==='page'){trail=null;searchText='';more=false}page=op==='page'?j:2;if(op==='records')searchText='';window.scrollTo(0,0)}
+ if(op==='clearChoice'&&['rule','source','top'].includes(v))F[v]=defaultFilter()[v];
  if(op==='more')more=!more;
  if(op==='reset'){F=defaultFilter();searchText='';more=false;granularity='auto'}
  if(op==='remove')F[v]='';
@@ -1654,17 +2099,22 @@ async function handle(s){
  render()
 }
 document.addEventListener('click',e=>{
- if(busy||saving||expanding)return;
+ if(busy||saving||expanding||exporting)return;
  const target=e.target.closest('[data-do],[data-pick],[data-open]');if(!target)return;
  handle(target.dataset.do||target.dataset.pick||'event:'+target.dataset.open).catch(fail)
 });
 document.addEventListener('change',e=>{
  const id=e.target.id,v=e.target.value;
- if(!signed||busy||saving||expanding)return;
+ if(!signed||busy||saving||expanding||exporting)return;
  if(id==='csv'){const arr=[...e.target.files];e.target.value='';importFiles(arr).catch(fail);return}
  if(changeImpact(id,v))return;
  if(Object.keys(labels).includes(id)||id==='query'||id==='icDate'||id==='icTag'||id==='icSpan')return;
  if(id==='order')recordOrder=v;
+ if(id==='preset'){
+  if(v==='custom'){$('#a').focus();return}
+  return handle(v==='prev'?'shift:-1':v==='next'?'shift:1':'range:'+v).catch(fail)
+ }
+ if(page!==3&&['top','rule','source'].includes(id))return;
  if(id==='a'||id==='b'){let x=$('#a').value,y=$('#b').value;if(x>y){if(id==='a')y=x;else x=y}return adjust(x,y)}
  if(id==='line'){line=v;return refresh()}
  if(id==='granularity')granularity=v;
@@ -1675,18 +2125,18 @@ document.addEventListener('change',e=>{
  pg=0;render()
 });
 document.addEventListener('keydown',e=>{
- if(busy||saving||expanding||!signed||!['Enter',' '].includes(e.key))return;
+ if(busy||saving||expanding||exporting||!signed||!['Enter',' '].includes(e.key))return;
  const mark=e.target.closest('[data-pick]');if(!mark)return;
  e.preventDefault();handle(mark.dataset.pick).catch(fail)
 });
-window.addEventListener('beforeunload',e=>{if(saving){e.preventDefault();e.returnValue=true}});
+window.addEventListener('beforeunload',e=>{if(saving||exporting){e.preventDefault();e.returnValue=true}});
 document.addEventListener('submit',e=>{
- e.preventDefault();if(busy||saving||expanding)return;
+ e.preventDefault();if(busy||saving||expanding||exporting)return;
  if(e.target.id==='auth')authenticate().catch(fail);
  if(e.target.id==='viewLogin')openViewer().catch(fail);
 });
 function checkForUpdates(){
- if(!expanding&&signed&&document.visibilityState==='visible'&&!busy&&!saving&&!modal.open&&Date.now()-lastUpdate>=290000)synchronize(false,true).catch(fail)
+ if(!expanding&&!exporting&&signed&&document.visibilityState==='visible'&&!busy&&!saving&&!modal.open&&Date.now()-lastUpdate>=290000)synchronize(false,true).catch(fail)
 }
 setInterval(checkForUpdates,300000);document.addEventListener('visibilitychange',checkForUpdates);
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
