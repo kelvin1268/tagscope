@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uVB0JAODP1HT4TPD4eCw6zuum44NCGmOUIYVusY80js=' 'sha256-DaOqL0Gd589lVvT40CL7ioYhSXdyhrHuzsa88o9++g8=' 'sha256-rbWmWRE9cc0orfNBonO4j1Hxp2l7YJloCUaIFo0cHU0='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uVB0JAODP1HT4TPD4eCw6zuum44NCGmOUIYVusY80js=' 'sha256-DaOqL0Gd589lVvT40CL7ioYhSXdyhrHuzsa88o9++g8=' 'sha256-QUodoNpcoWgf9kDH7qYJG5Y3DpMjagLCvx2b14Gd7Qo='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>TagScope · Performance dashboard</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#17243c;--muted:#62718a;--line:#dfe4ed;--bg:#f4f6fb;--purple:#5842d9;--pale:#eeebff;--green:#047c71;--active:#5945df}
@@ -139,6 +139,7 @@ dialog .chart{max-height:68vh}
 .metric.unavailable{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;cursor:default;background:#fafbff;color:var(--muted);box-shadow:none}.metric.unavailable span{font-size:18px;color:#425069;font-weight:600}.metric.unavailable small{font-size:12px}
 @media(max-width:850px){.series{width:100%}.series button{flex:1}.splitSeries{gap:7px;flex-wrap:wrap;justify-content:space-between;padding:10px}.splitSeries b{width:100%}.meter{order:5;flex:1 0 100%}.splitSeries button{font-size:11px}.splitSeries strong{font-size:12px;margin-left:4px}.metric.unavailable span{font-size:14px}.metric.unavailable small{display:none}}
 .grid.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:875px) and (max-width:1070px){.filters{gap:7px}.filters button,.filters input,.filters select{padding-left:7px;padding-right:7px}.series .switch button{padding-left:7px;padding-right:7px}.filters input[type=date]{max-width:134px}.filters #rule{max-width:130px}}
 </style></head>
 <body>
 <header><div class="wrap head">
@@ -758,7 +759,7 @@ function dashboard(){
  let cards=names.map((label,j)=>{
   if(j===2&&!q.ne[j]&&k!==2)return '';
   let v=q.totals[j],prior=p.totals[j],ok=q.ne[j]===n&&p.ne[j]===n&&!p.partial[j]&&!q.partial[j];
-  let comparison=!ok?pill(q.ne[j]+' / '+n+' days')+' <small>Partial coverage</small>':!prior?'<small>Previous period had 0</small>':pill((v>prior?'↑ ':v<prior?'↓ ':'')+(Math.abs(100*(v-prior)/prior)).toFixed(1)+'%',v>prior?'up':v<prior?'good':'')+' <small>vs prior '+n+'d</small>';
+  let comparison=!ok?pill(q.ne[j]+' / '+n+' days')+(q.ne[j]<n||q.partial[j]?' <small>Partial coverage</small>':' <small>No prior comparison</small>'):!prior?'<small>Previous period had 0</small>':pill((v>prior?'↑ ':v<prior?'↓ ':'')+(Math.abs(100*(v-prior)/prior)).toFixed(1)+'%',v>prior?'up':v<prior?'good':'')+' <small>vs prior '+n+'d</small>';
   return '<button class="metric '+(k===j?'sel':'')+'" data-do="kind:'+j+'" style="--color:'+colors[j]+'">'+wrap('metrichead','<span class="inline"><i class="dot"></i>'+label+'</span>'+icon('arrow',16))+'<strong>'+(q.ne[j]?num(v):'—')+'</strong>'+trend(ds,q.daily.map(r=>r[j]),j,true)+comparison+'</button>'
  }).join('');
  const hint=q.ne[k]<n||q.partial[k]?'Gaps or partial days · averages and comparisons withheld':(q.totals[k]/n).toLocaleString('en-US',{maximumFractionDigits:2})+' / day   ·   '+num(q.trains.size)+' trains   ·   '+num(q.tags.size)+' tags';
@@ -772,7 +773,7 @@ function dashboard(){
   html+=wrap('splitSeries','<b>'+esc(name)+'</b>'+btn('series:M','M Train · 1–36 <strong>'+num(m)+'</strong>')+'<span class="meter"><i style="width:'+(100*m/(m+qCount))+'%"></i></span>'+btn('series:Q','Q Train · 37+ <strong>'+num(qCount)+'</strong>'))
  }
  if(n===7)html+=chart('Seven-day review','Daily reports and change from the previous seven days',weekChart(q,p,ds),'Totals include available reports. A dash indicates missing coverage or an unavailable comparison.')+'<div class="spacer"></div>';
- if(q.fallback)html+=wrap('note',num(q.fallback)+' '+esc(name)+' rows use a source date or time fallback. Choose Event time only to exclude them.');
+ if(q.fallback)html+=wrap('note',num(q.fallback)+' '+esc(name)+' reports use the recorded date or time because the event timestamp was unavailable. Select Event time only to exclude them.');
  html+=page===1?'<div class="spacer"></div>'+matrix+extra+wrap('grid main',graph+tagGraph):wrap('grid main',graph+tagGraph)+matrix+extra;
  return html+wrap('note','Select a card to change the alarm type. A dash means no coverage. Historical dates reflect workbook entries and may be incomplete. '+btn('rules','Counting rules','link'))
 }
@@ -802,7 +803,7 @@ function records(){
   const c=db.cols;
   return '<tr data-open="'+j+'"><td>'+btn('event:'+j,esc(c.day[i])+' '+displayTime(c,i)+(c.timeflag[i]?' *':''),'link')+'</td>'+[c.tag[i],c.train[i],T.series(c.train[i]),c.vobc[i],c.block[i],c.mode[i],c.speed[i],c.state[i],c.dir[i]].map(v=>td(v||'—')).join('')+'</tr>'
  });
- return wrap('spread',switches()+input('query',searchText,'Search event text'))+'<div class="spacer"></div>'+panel(num(count)+' '+names[k]+' reports','Select a timestamp to read the event. An asterisk marks a fallback time.',rows.length?table(['Date and time · HKT','Tag ID','Train','Type','VOBC','Location','Mode','Speed','Status','Direction / reaction'],rows):blank('No matching reports'),wrap('buttons',btn('back',icon('prev'),'','Previous page')+pill((pg+1)+' / '+Math.max(1,Math.ceil(count/40)))+(count>(pg+1)*40?btn('next',icon('next'),'','Next page'):'')))
+ return wrap('spread',switches()+input('query',searchText,'Search event text'))+'<div class="spacer"></div>'+panel(num(count)+' '+names[k]+' reports','Select a timestamp to read the event. An asterisk marks a date or time taken from the source record.',rows.length?table(['Date and time · HKT','Tag ID','Train','Type','VOBC','Location','Mode','Speed','Status','Direction / reaction'],rows):blank('No matching reports'),wrap('buttons',btn('back',icon('prev'),'','Previous page')+pill((pg+1)+' / '+Math.max(1,Math.ceil(count/40)))+(count>(pg+1)*40?btn('next',icon('next'),'','Next page'):'')))
 }
 function detail(j){
  const [db,i]=openRows[j],c=db.cols,x=db.extra[i],tag=idx.h?.meta.tags.find(t=>t.A===c.tag[i]);
@@ -843,7 +844,7 @@ function archive(){
   const m=db.meta,j=data.indexOf(db),raw=originals.has(m.stem+'.csv.gz');
   return '<tr>'+td(m.date)+td(num(m.count))+td(num(db.cols.day.length))+td(m.first.slice(11,19)+' – '+m.last.slice(11,19))+td((m.bytes/1e6).toFixed(2)+' MB')+'<td>'+pill(m.full?'Day span':'Partial',m.full?'good':'up')+'</td><td>'+(raw?btn('raw:'+j,'Restore CSV','link'):owner()?'Index only':'Owner only')+'</td></tr>'
  });
- return (issues.length?wrap('alert warn',issues.map(esc).join('<br>')):'')+(!sample&&recent.length?wrap('alert warn',icon('clock')+'<b>'+recent.length+' recent dates need full CSVs.</b> First outstanding date '+esc(recent[0])+'. Excel dates are excluded from this checklist.'+btn('gaps','Show dates')):'')+wrap('grid two',info+drive)+(h?panel('Excel sources','Only the Log sheets supply historical events. Other alarms and undated records are excluded. Train numbers 1–36 are M Trains and 37+ are Q Trains after locomotive exclusion.',table(['Workbook','Log rows','Non-EMU','Other alarms','No valid date','Imported'],h.sources.map(x=>'<tr>'+td(x.file)+[x.rows,x.nonEmu,x.other,x.invalid,x.ok].map(n=>td(num(n))).join('')+'</tr>'))):'')+panel('Daily ATS exports','Full CSVs can be restored byte for byte. Historical workbooks contain tag data only.',listing.length?table(['Date','ATS events','Tag rows','HKT range','Gzip','Coverage','Original'],listing):blank('The Excel history is ready. No later CSVs have been imported.'),owner()?btn('import','Import CSV','primary'):'')
+ return (issues.length?wrap('alert warn',issues.map(esc).join('<br>')):'')+(!sample&&recent.length?wrap('alert warn',icon('clock')+'<b>'+recent.length+(recent.length===1?' date needs a full CSV.':' dates need full CSVs.')+'</b> '+(recent.length===1?'Missing export for ':'Oldest missing export for ')+esc(recent[0])+'. Excel dates are excluded from this checklist.'+btn('gaps','Show dates')):'')+wrap('grid two',info+drive)+(h?panel('Excel sources','Only the Log sheets supply historical events. Other alarms and undated records are excluded. Train numbers 1–36 are M Trains and 37+ are Q Trains after locomotive exclusion.',table(['Workbook','Log rows','Non-EMU','Other alarms','No valid date','Imported'],h.sources.map(x=>'<tr>'+td(x.file)+[x.rows,x.nonEmu,x.other,x.invalid,x.ok].map(n=>td(num(n))).join('')+'</tr>'))):'')+panel('Daily ATS exports','Full CSVs can be restored byte for byte. Historical workbooks contain tag data only.',listing.length?table(['Date','ATS events','Tag rows','HKT range','Gzip','Coverage','Original'],listing):blank('The Excel history is ready. No later CSVs have been imported.'),owner()?btn('import','Import CSV','primary'):'')
 }
 let expanding=false;
 async function loadRange(files){
