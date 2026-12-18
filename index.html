@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dq+rXio6Tz22eyraYFyvTvkSmnRDD1EbCA94d9+xPUQ=' 'sha256-sTWgoi/vjbtCvyPK8kvMM3ApA5o2WEv0wmeJEDPlHhU=' 'sha256-9D6qeu7MRf2M5Ni3gQGZ1njUrB1GcHo4MEf3BoV+Hjw='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dq+rXio6Tz22eyraYFyvTvkSmnRDD1EbCA94d9+xPUQ=' 'sha256-sTWgoi/vjbtCvyPK8kvMM3ApA5o2WEv0wmeJEDPlHhU=' 'sha256-gY+HK2JoKJg5nXuzPb9979bErZa/2VfvzlWvBMA8ljM='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>TagScope · Performance dashboard</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#17243c;--muted:#62718a;--line:#dfe4ed;--bg:#f4f6fb;--purple:#5842d9;--pale:#eeebff;--green:#047c71;--active:#5945df}
@@ -140,11 +140,191 @@ dialog .chart{max-height:68vh}
 @media(max-width:850px){.series{width:100%}.series button{flex:1}.splitSeries{gap:7px;flex-wrap:wrap;justify-content:space-between;padding:10px}.splitSeries b{width:100%}.meter{order:5;flex:1 0 100%}.splitSeries button{font-size:11px}.splitSeries strong{font-size:12px;margin-left:4px}.metric.unavailable span{font-size:14px}.metric.unavailable small{display:none}}
 .grid.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:875px) and (max-width:1070px){.filters{gap:7px}.filters button,.filters input,.filters select{padding-left:7px;padding-right:7px}.series .switch button{padding-left:7px;padding-right:7px}.filters input[type=date]{max-width:134px}.filters #rule{max-width:130px}}
+:root{--ink:#172641;--muted:#576b86;--line:#dce4ef;--bg:#f4f7fb;--purple:#523eda}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif}
+header{background:#fff;box-shadow:0 1px 5px #18264a04}
+.head{min-height:65px;gap:32px}
+.heading{margin:8px 0 18px}
+nav{gap:14px}
+nav button{font-size:13px;font-weight:600;letter-spacing:-.08px}
+nav button.on{color:var(--purple)}
+button:focus-visible,select:focus-visible,input:focus-visible,[data-pick]:focus-visible{outline:2px solid #5548d3;outline-offset:2px}
+button,input,select{border-radius:8px}
+button:active:not(:disabled){transform:translateY(1px)}
+#filters:not(:empty){border-radius:13px;border:1px solid var(--line);background:#fff;padding:13px 16px}
+#filters .filters{gap:10px}
+.filters .switch button{height:31px}
+.activechips{margin-top:12px}
+.backview,.compare-tag,.textlink{border:0;background:transparent;color:var(--purple);padding:3px 6px}
+.extraControls{padding-top:12px;margin-top:12px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(123px,1fr));align-items:end;gap:10px}
+.extraControls input[type=search],.extraControls select{width:100%;min-width:0}
+.metrics{margin:14px 0 6px}
+.panel,.metric{border-radius:14px;box-shadow:0 2px 6px #19305104}
+.panel{padding:20px}
+.metric{padding:15px 19px;min-height:118px}
+.metric.sel{background:linear-gradient(112deg,#fff 56%,color-mix(in srgb,var(--color) 6%,white));box-shadow:0 0 0 .4px var(--color)}
+.metric small{font-size:12px}
+.metric .spark{width:30%;height:44px;top:44px}
+.metric strong{font-size:31px;font-weight:685}
+.metrichead{font-size:13px}
+.metrichead .dot{border-radius:50%}
+.metrics .metric:last-child .spark{right:11px}
+.auditLine,.brief,.profileBar{display:flex;align-items:center;justify-content:space-between;gap:12px;line-height:1.55}
+.auditLine{font-size:12px;color:var(--muted);margin:7px 2px;flex-wrap:wrap;gap:4px}
+.auditLine .buttons{gap:6px}
+.auditLine button{font-size:12px}
+.auditLine:has(>span:empty){justify-content:end}
+.auditLine>span:empty{display:none}
+.brief,.profileBar{padding:12px 17px;border-radius:12px;margin:9px 0;background:#edeefd;border:1px solid #dcdefb;color:#38406c;font-size:13px}
+.brief>svg{flex-shrink:0;color:#5341d2}
+.brief>div{flex:1}
+.brief .textlink{gap:6px;color:#4332ba}
+.profileBar{background:white;border-color:var(--line);margin-top:14px;flex-wrap:wrap}
+.profileBar strong{font-size:17px;margin-right:14px}
+.profileBar span{color:var(--muted)}
+.spread,.panelhead{flex-wrap:wrap}
+.tools{flex-wrap:nowrap}
+.grid.main{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:stretch}
+.grid.main>.panel{display:flex;flex-direction:column}
+.grid.main>.panel>.cap{margin-top:auto}
+.grid.main .chartWrap{max-height:380px}
+.grid.main .panel:first-child .chartWrap{margin:auto 0}
+.grid.two .chartWrap{max-height:440px}
+.grid.two .panel{min-width:0}
+.chartWrap .chart{min-width:min(100%,340px)}
+.grid.main .panel:first-child .chart{min-width:555px}
+.grid.two .chart{max-height:600px}
+#view>.panel .chart{min-width:760px}
+.chart [data-pick]:focus-visible{outline:1.5px solid var(--active);outline-offset:0}
+.chart [data-pick]:hover text{fill:#15173e;font-weight:700}
+.measure{display:grid;align-items:center;grid-template-columns:76px 1fr 54px 58px;gap:9px;width:100%;font-size:13px;font-weight:500;color:#3b4a65;text-align:left;background:transparent;border:none;padding:9px 2px}
+.measure span:last-child,.measure strong{text-align:right}
+.measure span:last-child{color:var(--muted)}
+.measure .track{border-radius:3px;overflow:hidden;height:9px;background:#eef1f7}
+.measure .track i{display:block;background:var(--active);height:100%}
+.measure+h3,.panel h3{margin:19px 0 6px;font-size:14px}
+.hours{display:grid;grid-template-columns:42px repeat(24,minmax(33px,1fr));align-items:center;gap:4px;min-width:940px;padding:4px 2px;font-size:11.5px;text-align:center}
+.hours>b{color:#4b5c77;text-align:left}
+.hours button,.hours .none,.hours .na{min-width:0;width:100%;border:0;padding:0;line-height:34px;border-radius:5px;font-weight:550;font-size:clamp(10px,.8vw,12px)}
+.hours button{background:color-mix(in srgb,var(--active) calc(var(--level)*100%),#f1f3fc)}
+.hours button:hover{outline:2px solid #192948}
+.hours .none{background:#f0f3f9;color:#56667c}.hours .na{background:repeating-linear-gradient(45deg,#f8f9fc,#f8f9fc 3px,#eef0f6 3px,#eef0f6 5px);color:#8290a4}
+.recHead{margin:10px 0 14px;gap:12px}
+.recordPanel .tablewrap{max-height:68vh}
+.tablewrap thead th{position:sticky;top:0;z-index:1}
+.recordPanel td{padding:9px 10px}
+.recordPanel td .link{text-decoration:none}
+.recordPanel td .link:hover{text-decoration:underline}
+#query{width:min(230px,58vw)}
+#view>.panel+.panel,#view>.alert+.panel{margin-top:16px}
+#view>.alert.warn{margin-bottom:14px}
+#shortcuts{justify-content:flex-end}
+#tools:empty,#nav:empty{display:none}
+.head:has(#nav:empty){justify-content:flex-start}
+.entry{margin:clamp(30px,7vh,90px) auto}
+footer span{max-width:100%}
+#view,#filters,.tablewrap,.chartWrap,.ts-impact,.ts-insights{min-width:0}
+@media(min-width:1200px){.grid.main .panel:first-child .chart{max-height:360px}.grid.main .panel:last-child .chart{max-height:750px}}
+@media(max-width:1190px){.head{gap:14px}nav{gap:8px}.grid.main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.filters .grow{display:none}.filters .series{width:auto}.panel{padding:16px}}
+@media(max-width:1050px){.head{gap:6px}nav{justify-content:flex-start;overflow:auto;gap:12px}.grid.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.grid.main .panel:first-child .chart{min-width:450px}}
+@media(max-width:850px){.grid.main,.grid.two{grid-template-columns:minmax(0,1fr)}.grid.main .panel:first-child .chart{min-width:510px}.filters input[type=date]{min-width:0;width:100%}.filters .series{order:-1;width:100%}.filters .series .switch{display:flex}.metrics .metric .spark{display:none}.metric strong{font-size:25px}.metric small{font-size:11px}.brief{flex-wrap:wrap}.brief>div{min-width:80%}nav{gap:6px}.auditLine{gap:1px}.panelhead{gap:6px}.splitSeries small{display:none}#shortcuts{justify-content:flex-start}.heading{margin-top:0}.series .switch button{min-width:0}}
+@media(max-width:650px){.wrap{width:94%}#filters:not(:empty){padding:12px}#filters .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#filters .series{grid-column:1/-1}#filters label,#filters select,#filters input{min-width:0;width:100%;font-size:12px}.metrics{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.metrics .metric{min-height:104px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:11px 8px;white-space:normal}.metric strong{font-size:clamp(17px,5vw,25px)}.metric small{font-size:10px;display:block}.metric .pill{font-size:10px}.metrichead .inline{font-size:11px;gap:4px;flex-wrap:nowrap}.metrichead .dot{width:5px;height:5px}#shortcuts{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px;max-width:100%}#shortcuts:has(>.switch){width:100%}#shortcuts .switch{flex-wrap:nowrap;overflow-x:auto;gap:1px}#shortcuts button{font-size:11px;padding:6px}#shortcuts select{grid-column:1/-1}nav{width:100%;height:40px;gap:6px;overflow:auto}.head{column-gap:4px}.brand{font-size:18px}.head #tools button{padding:6px;font-size:11px}.head #tools{gap:2px}nav button{font-size:12px;flex-shrink:0}.heading{gap:10px}.brief{padding:10px}.auditLine{margin:8px 0}.recHead>form{width:100%}.panel{padding:13px}.measure{grid-template-columns:68px 1fr 48px 45px}.grid.main .panel:first-child .chart{min-width:430px}.brief>svg{display:none}.grid.main .panel:last-child .chart{min-width:270px}#view>.panel .chart{min-width:700px}.panelhead h2{font-size:16px}.recordPanel .tablewrap{max-height:60vh}.cap{font-size:11px}.calendar{gap:3px}.calendar button{padding:4px 0}#tools .tool-label{display:none}.splitSeries button{padding:4px}}
+@media(max-width:400px){.metrics .metric{padding:9px 5px}.metrichead .inline{font-size:10px;gap:3px}.metrichead .dot{display:none}.metrics .metrichead .inline{font-size:10px}#tools button{font-size:10px}}
+@media print{.chartWrap,.tablewrap,.recordPanel .tablewrap,.grid.main .chartWrap,.grid.two .chartWrap{max-height:none;overflow:visible}.chartWrap .chart,#view>.panel .chart{min-width:0}.brief,.metric,.panel{break-inside:avoid}.textlink,.tools{display:none}}
+@media(max-width:650px){.head #tools .outline svg{display:block}.head #tools .outline{padding:7px}.head #tools{flex-wrap:nowrap}.head:has(#nav:not(:empty)) .brand{margin-right:auto}.head:has(#nav:not(:empty)) nav{min-width:0}.head #tools .primary svg{display:none}}
+@media(max-width:450px){.head #tools .primary{padding:5px 3px}.head #tools .plain{padding:5px 2px}.head .brand{gap:4px}.head .brand svg{width:24px}.extraControls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#view>.grid.main .panel .chartWrap:focus-within{outline:2px solid #e6e1ff}
+#modal .event{max-height:54vh;overflow:auto}
+.ts-insights{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;--is-ink:var(--ink,#17243c);--is-muted:var(--muted,#5f7188);--is-line:var(--line,#dfe4ed);--is-color:var(--active,#5842dc)}
+.ts-insights .is-header,.ts-insights .is-label,.ts-insights .is-series,.ts-insights .is-keyline,.ts-insights .is-keyline span{display:flex;align-items:center;gap:12px}
+.ts-insights .is-header,.ts-insights .is-label{justify-content:space-between;flex-wrap:wrap}
+.ts-insights .is-coverage{padding:10px 14px;font-size:13px;border:1px solid #efdcb5;background:#fff9ed;color:#79531b;border-radius:9px}
+.ts-insights .is-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+.ts-insights .is-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:#fff;text-align:left;white-space:normal;border-radius:14px;gap:6px;padding:17px 20px;font-size:13px;line-height:1.55;border:1px solid var(--is-line);color:var(--is-muted);font-weight:400;min-width:0}
+.ts-insights .is-card strong{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:23px;line-height:1.35;color:var(--is-ink);font-weight:660;letter-spacing:-.6px}
+.ts-insights .is-label{font-size:12px;font-weight:600;letter-spacing:.1px}
+.ts-insights .is-card em{font-size:15px;color:var(--is-color);font-style:normal;font-weight:650;letter-spacing:0}
+.ts-insights button.is-card:hover{border-color:var(--is-color);background:#fbfbff}
+.ts-insights .is-up em,.ts-insights .is-rise{color:#aa461a}
+.ts-insights .is-down em,.ts-insights .is-train em,.ts-insights .is-fall{color:#04766a}
+.ts-insights .is-rise,.ts-insights .is-fall{font-weight:660}
+.ts-insights .is-ranking{min-width:0}
+.ts-insights .is-ranking .is-header{margin-bottom:15px}
+.ts-insights table{font-variant-numeric:tabular-nums}
+.ts-insights .is-ranking th,.ts-insights .is-ranking td{font-size:13px;padding:9px 10px;text-align:right}
+.ts-insights .is-ranking tbody th{background:white}
+.ts-insights .is-ranking tr>*:first-child{text-align:left;position:sticky;left:0;z-index:1}
+.ts-insights .is-ranking tbody tr:hover>*{background:#f8f9ff}
+.ts-insights .is-link,.ts-insights .is-key{padding:4px 2px;background:transparent;border:none;min-height:30px;font-size:13px;color:#425475}
+.ts-insights .is-key{color:var(--is-color)}
+.ts-insights .is-link:hover,.ts-insights .is-key:hover{color:var(--is-color);text-decoration:underline;text-underline-offset:3px}
+.ts-insights .is-series{justify-content:flex-end;min-width:160px}
+.ts-insights .is-series span:last-child{min-width:54px}
+.ts-insights .is-strip{display:flex;gap:2px;max-width:145px;flex:1;height:18px}
+.ts-insights .is-strip i,.ts-insights .is-keyline i{background:#e5eaf2;border-radius:2px;flex:1;max-width:17px}
+.ts-insights .is-strip .is-seen,.ts-insights .is-keyline span:first-child i{background:var(--is-color);opacity:var(--opacity,1)}
+.ts-insights .is-strip .is-gap,.ts-insights .is-keyline .is-gap{background:repeating-linear-gradient(130deg,#bf8f4e 0 1px,#fff5df 1px 4px);opacity:1}
+.ts-insights .is-keyline{font-size:12px;color:var(--is-muted);flex-wrap:wrap;margin-top:14px;gap:7px 18px}
+.ts-insights .is-keyline span{gap:6px}
+.ts-insights .is-keyline i{width:10px;height:10px;flex:none}
+.ts-insights .is-keyline span:last-child{margin-left:auto}
+.ts-insights button:focus-visible,.ts-insights [tabindex]:focus-visible{outline:2px solid var(--is-color);outline-offset:2px}
+@media(min-width:950px){.ts-insights .is-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.ts-insights,.ts-insights .is-cards{gap:10px}.ts-insights .is-card{padding:12px 15px;gap:4px}.ts-insights .is-card strong{font-size:19px}.ts-insights .is-keyline span:last-child{margin-left:0}.ts-insights .is-ranking th,.ts-insights .is-ranking td{padding:8px}.ts-insights .is-ranking tr>*:first-child{border-right:1px solid #e8ecf3}.ts-insights .is-ranking .is-header{gap:10px}}
+.ts-impact{display:grid;grid-template-columns:1fr;gap:16px;min-width:0;font-variant-numeric:tabular-nums}
+.ts-impact .ic-controls{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:white}
+.ts-impact .ic-controls input[type=text]{width:118px}
+.ts-impact .ic-controls button{min-height:37px}
+.ts-impact .ic-context,.ts-impact .ic-caption,.ts-impact .ic-plot p{font-size:12px;line-height:1.55;color:var(--muted)}
+.ts-impact .ic-context{flex:1 1 270px;align-self:center;max-width:620px;margin-left:12px;padding-left:22px;border-left:1px solid var(--line)}
+.ts-impact .ic-caption{margin-top:14px}
+.ts-impact .ic-counts td,.ts-impact .ic-counts th{white-space:normal;text-align:right;width:25%;vertical-align:middle;padding:11px 15px}
+.ts-impact .ic-counts th:first-child{text-align:left}
+.ts-impact .ic-counts th[scope=row]{background:none;color:var(--ink);font-weight:600}
+.ts-impact .ic-counts th i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:8px}
+.ts-impact .ic-counts small{display:block;color:var(--muted);font-size:12px;font-weight:450;margin-top:3px}
+.ts-impact .ic-counts td b,.ts-impact .ic-link{font-size:16px;font-weight:660;letter-spacing:-.3px}
+.ts-impact .ic-link{background:none;color:var(--purple);padding:2px 0;gap:4px;border:none}
+.ts-impact .ic-link:hover{text-decoration:underline;text-underline-offset:3px}
+.ts-impact .ic-muted{color:var(--muted);font-weight:500}
+.ts-impact .ic-up{color:#a4451e}
+.ts-impact .ic-down{color:#007662}
+.ts-impact .ic-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:12px}
+.ts-impact .ic-plot{--bar:#7866dc;min-width:0}
+.ts-impact .ic-side1{--bar:#07858b}
+.ts-impact .ic-row{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:var(--muted)}
+.ts-impact .ic-row b{color:var(--ink);font-size:14px;font-weight:650}
+.ts-impact .ic-row b:before{display:inline-block;content:"";width:9px;height:9px;background:var(--bar);border-radius:3px;margin-right:7px}
+.ts-impact .ic-axis{font-size:11px;padding:4px 0 8px}
+.ts-impact .ic-graph{display:flex;align-items:stretch;height:146px;gap:clamp(2px,.3vw,6px);border-bottom:1px solid #cbd4e4;background:repeating-linear-gradient(0deg,#edf0f7 0 1px,transparent 1px 40%)}
+.ts-impact .ic-point{min-width:0;flex:1;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:2px;border-radius:4px 4px 0 0;background:none;color:var(--ink);border:0;padding:0}
+.ts-impact .ic-point em{font-size:11.5px;font-weight:600;font-style:normal}
+.ts-impact .ic-point i{background:var(--bar);width:85%;max-width:44px;border-radius:4px 4px 0 0}
+.ts-impact button.ic-point:hover,.ts-impact button.ic-point:focus-visible{background:var(--pale)}
+.ts-impact button.ic-point:hover i{filter:brightness(.86)}
+.ts-impact .ic-point.ic-empty{background:repeating-linear-gradient(-45deg,#f6f7fb 0 4px,#e6eaf2 4px 6px)}
+.ts-impact .ic-point.ic-partial{outline:1px solid #bd7508;outline-offset:-1px}
+@media(max-width:980px){
+ .ts-impact .ic-context{flex-basis:100%;margin:0;padding:0;border-left:0;max-width:none}
+}
+@media(max-width:760px){
+ .ts-impact .ic-charts{grid-template-columns:minmax(0,1fr);gap:22px}
+ .ts-impact .ic-controls{padding:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .ts-impact .ic-controls input,.ts-impact .ic-controls select,.ts-impact .ic-controls input[type=text]{width:100%;min-width:0;padding:7px}
+ .ts-impact .ic-context{grid-column:1/-1}
+ .ts-impact .ic-counts th,.ts-impact .ic-counts td{padding:10px 5px;font-size:12px}
+ .ts-impact .ic-counts td b,.ts-impact .ic-link{font-size:14px}
+ .ts-impact .ic-counts small{font-size:11px}
+ .ts-impact .ic-counts th i{display:none}
+ .ts-impact .panelhead{flex-wrap:wrap}
+ .ts-impact .ic-graph{height:122px}
+ .ts-impact .ic-point em{font-size:10px}
+}
 </style></head>
 <body>
 <header><div class="wrap head">
 <b class="brand"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#5842db"/><path d="M7 25h5L18 11h5m-8 14h5l5-12h4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><circle cx="8" cy="12" r="2.6" fill="#a5f8e0"/></svg>TagScope</b>
-<nav id="nav"></nav>
+<nav id="nav" aria-label="Dashboard sections"></nav>
 <div class="buttons" id="tools"></div>
 </div></header>
 <main class="wrap">
@@ -152,7 +332,7 @@ dialog .chart{max-height:68vh}
 <div class="heading" hidden><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1></div><div id="shortcuts" class="buttons"></div></div>
 <section id="filters"></section>
 <div id="view"></div>
-<footer><span>TagScope &nbsp; / &nbsp; ATS event analysis</span><span>Hong Kong time (UTC+8) &nbsp; · &nbsp; Counts are reports, not failure rates</span></footer>
+<footer><span>TagScope &nbsp; / &nbsp; ATS event analysis</span><span>Hong Kong time (UTC+8) &nbsp; · &nbsp; Alarm counts · Pass totals unavailable</span></footer>
 </main>
 <dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
 <input type="file" id="csv" multiple accept=".csv" hidden>
@@ -497,8 +677,8 @@ return {request,upload,original,load,clear,pending,expand,signedIn:()=>!!token};
 })();
 </script><script>'use strict';
 const $=s=>document.querySelector(s),T=Tags,esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),num=v=>v.toLocaleString('en-US'),dateLabel=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),delta=T.dayplus;
-const colors=['#5842dc','#067f85','#d76a25'],names=['Missed Tag','TOW / OOW','Unexpected'],pages=['Overview','Analysis','Records','Actions','Archive'];
-const paths={folder:'M3 19V5h7l2 3h9v11z M3 11h18',upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',save:'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',copy:'M9 9h12v12H9z M15 6V3H3v12h3',full:'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5',close:'M5 5l14 14m0-14L5 19',arrow:'M6 18 18 6M8 6h10v10',next:'m9 6 6 6-6 6',prev:'m15 6-6 6 6 6',clock:'M12 6v6l4 2 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',reset:'M4 4v6h6M4 10a8 8 0 1 1 1 6',help:'M12 16h.1M9 9a3 3 0 1 1 5 2l-2 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'};
+const colors=['#5842dc','#067f85','#d76a25'],names=['Missed Tag','TOW / OOW','Unexpected'],pages=['Overview','Analysis','Records','Compare','Archive','Insights'];
+const paths={tune:'M3 6h7m4 0h7M3 17h3m4 0h11M10 4h4v4h-4zM6 15h4v4H6z',pulse:'M2 12h5l3-8 4 16 3-8h5',doc:'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6',folder:'M3 19V5h7l2 3h9v11z M3 11h18',upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',save:'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',copy:'M9 9h12v12H9z M15 6V3H3v12h3',full:'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5',close:'M5 5l14 14m0-14L5 19',arrow:'M6 18 18 6M8 6h10v10',next:'m9 6 6 6-6 6',prev:'m15 6-6 6 6 6',clock:'M12 6v6l4 2 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',reset:'M4 4v6h6M4 10a8 8 0 1 1 1 6',help:'M12 16h.1M9 9a3 3 0 1 1 5 2l-2 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'};
 const icon=(k,s=17)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
 const btn=(a,t,cls='',title='')=>'<button type="button" class="'+cls+'" data-do="'+esc(a)+'" '+(title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':'')+'>'+t+'</button>';
 const sel=(id,opts,v)=>'<select id="'+id+'">'+opts.map(o=>'<option value="'+esc(o[0])+'" '+(String(o[0])===String(v)?'selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
@@ -514,7 +694,7 @@ function err(e){if(e.name!=='AbortError')dialog('Could not complete the request'
 const now=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
 const startWeek=d=>delta(d,-((new Date(d).getUTCDay()+6)%7));
 const weekEnd=()=>new Date(last).getUTCDay()===0?last:delta(startWeek(last),-1);
-const defaultFilter=()=>({series:'all',rule:'all',source:'all',tag:'',train:'',block:'',omit:'',top:10});
+const defaultFilter=()=>({series:'all',rule:'all',source:'all',vobc:'',mode:'',state:'',exactBlock:'',hour:'',weekday:'',tag:'',train:'',block:'',omit:'',top:10});
 let data=[],originals=new Set(),issues=[],line='TWL',idx,first,last,a,b,month,page=0,k=0,F=defaultFilter(),pg=0,charts=[],openRows=[],busy=false,sample=false,actionDay='',actionId='',searchText='',more=false,granularity='auto';
 const range=()=>a+' – '+b,days=()=>T.daylist(a,b);
 let signed=null,lastUpdate=0,expiryTimer,authMail='',sending=false,adminMode=false,saving=false;
@@ -533,11 +713,11 @@ function lockScreen(note='',code=false,loading=false){
   '<button class="primary" type="submit" id="authenticate">'+(code?'Verify and open':'Send sign-in code')+'</button></form>'+
   (code?wrap('inline',btn('address','Change email','link')+btn('resend','Resend code','link')):btn('viewMode','Back to viewer PIN','link')))+
   '<div role="status" id="loginStatus" class="note">'+esc(note)+'</div>')+
-  wrap('entryart','<svg viewBox="0 0 430 470" aria-hidden="true"><defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#6d67a9"/></pattern></defs><rect width="430" height="470" fill="url(#grid)"/><g stroke-width="10" stroke-linecap="round" fill="none"><path d="M-20 312H67Q91 312 103 291L231 80Q243 60 265 60H475" stroke="#9585ff"/><path d="M-30 70H60Q83 70 95 90L203 265Q215 285 239 285H464" stroke="#65e0cb"/><path d="M-20 183H103Q128 183 144 211L199 306Q212 330 242 330H470" stroke="#6470ff"/><path d="M277 -20V173Q277 202 303 202H479" stroke="#e6c6ff"/></g><g stroke="#ebedff" stroke-width="5" fill="#222450">'+[[44,312],[124,257],[150,180],[205,122],[277,60],[350,60],[70,72],[186,237],[262,285],[362,285],[277,146],[380,202],[77,183],[229,330],[323,330]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="9"/>').join('')+'</g></svg><div class="artcaption"><b>Tag performance</b><span>Trends, heatmaps and alarm records</span></div>'));
+  wrap('entryart','<svg viewBox="0 0 430 470" aria-hidden="true"><defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#6d67a9"/></pattern></defs><rect width="430" height="470" fill="url(#grid)"/><g stroke-width="10" stroke-linecap="round" fill="none"><path d="M-20 312H67Q91 312 103 291L231 80Q243 60 265 60H475" stroke="#9585ff"/><path d="M-30 70H60Q83 70 95 90L203 265Q215 285 239 285H464" stroke="#65e0cb"/><path d="M-20 183H103Q128 183 144 211L199 306Q212 330 242 330H470" stroke="#6470ff"/><path d="M277 -20V173Q277 202 303 202H479" stroke="#e6c6ff"/></g><g stroke="#ebedff" stroke-width="5" fill="#222450">'+[[44,312],[124,257],[150,180],[205,122],[277,60],[350,60],[70,72],[186,237],[262,285],[362,285],[277,146],[380,202],[77,183],[229,330],[323,330]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="9"/>').join('')+'</g></svg><div class="artcaption"><b>Tag performance</b><span>Daily trends, train patterns and tag investigations</span></div>'));
  if(code)$('#pin')?.focus();else if(!adminMode&&!loading)$('#viewerPIN')?.focus()
 }
 function forget(note=''){
- clearTimeout(expiryTimer);Store.clear();signed=null;data=[];originals.clear();idx=null;openRows=[];adminMode=false;charts=[];issues=[];page=k=pg=0;F=defaultFilter();authMail='';lastUpdate=0;
+ trail=null;impactLine='';actionId='';searchText='';clearTimeout(expiryTimer);Store.clear();signed=null;data=[];originals.clear();idx=null;openRows=[];adminMode=false;charts=[];issues=[];page=k=pg=0;F=defaultFilter();authMail='';lastUpdate=0;
  modal.innerHTML='';$('#shortcuts').innerHTML='';$('#title').textContent='';$('#eyebrow').innerHTML='';lockScreen(note)
 }
 function endSession(){
@@ -574,7 +754,7 @@ function seriesSwitch(){
 }
 function syncLabel(){return new Date(lastUpdate).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Hong_Kong'})}
 function tools(){
- $('#tools').innerHTML=btn('sync',icon('reset')+' Refresh','outline')+(owner()?btn('import',icon('upload')+' Import CSV','primary'):'')+btn('signout','Sign out','plain')
+ $('#tools').innerHTML=([0,1,5].includes(page)?btn('summary',icon('doc',15)+'<span class="tool-label">Summary</span>','outline','Report summary'):'')+btn('sync',icon('reset')+'<span class="tool-label">Refresh</span>','outline','Refresh')+(owner()?btn('import',icon('upload')+' Import CSV','primary'):'')+btn('signout','Sign out','plain')
 }
 async function synchronize(initial=false,quiet=false,focusLine=''){
  if(busy||expanding||!Store.signedIn())return;
@@ -586,7 +766,7 @@ async function synchronize(initial=false,quiet=false,focusLine=''){
    const msg=history?'Loading recent EMU records from Drive…':'Loading daily records · '+(done+1)+' of '+total+' files';
    if(initial)$('#loginStatus').textContent=msg;else if(!quiet)toast(msg,true)
   });
-  const previous=last,keepLatest=b===last,numDays=first?days().length:14;
+  const previous=last,keepLatest=b===last&&a!==first,numDays=first?days().length:14;
   data=packet.list;signed=packet.session;lastUpdate=Date.now();
   clearTimeout(expiryTimer);expiryTimer=setTimeout(()=>forget('Your session expired. Please sign in again.'),Math.max(1,signed.expires-Date.now()));
   let raw=packet.files.filter(f=>f.name.endsWith('.csv.gz'));originals=new Set(raw.map(f=>f.name));
@@ -601,9 +781,10 @@ async function synchronize(initial=false,quiet=false,focusLine=''){
   $('.heading').hidden=false;
   if(initial||focusLine){page=0;refresh()}
   else if(packet.updated){
-   const oldQuery=searchText;
+   const oldQuery=searchText,allDates=a===first&&b===last;
    refresh(false,false);searchText=oldQuery;
-   if(keepLatest&&last!==previous){b=last;a=delta(last,-Math.max(0,numDays-1));month=b.slice(0,7);pg=0}
+   if(allDates){a=first;b=last;month=b.slice(0,7);pg=0}
+   else if(keepLatest&&last!==previous){b=last;a=delta(last,-Math.max(0,numDays-1));month=b.slice(0,7);pg=0}
    render()
   }else{tools();if(page===4)render()}
   if(!expanding&&!quiet)toast('Shared archive updated · '+syncLabel()+' HKT');
@@ -655,14 +836,16 @@ async function restore(j){
 function refresh(latest=true,draw=true){
  searchText='';openRows=[];
  idx=T.build(data.filter(db=>db.meta.line===line));last=idx.dates.at(-1)||delta(now(),-1);first=idx.dates[0]||last;
- if(latest){b=last;a=delta(b,-13);month=b.slice(0,7);pg=0;F=defaultFilter();actionDay=delta(last,-6)}
+ if(latest){trail=null;impactLine='';b=last;a=delta(b,-13);month=b.slice(0,7);pg=0;F=defaultFilter();actionDay=delta(last,-6)}
  if(draw)render()
 }
 function adjust(start,end){if(!start||!end||start>end||T.daylist(start,end).at(-1)!==end){toast('Choose a valid date range.');render();return}a=start;b=end;pg=0;render()}
 const meets=(c,i)=>{
  if(F.series!=='all'&&F.series!==(Number(c.train[i])<=36?'M':'Q'))return false;
- if(F.rule==='active'&&(c.state[i]!=='Active'||c.mode[i]==='RMF')||F.rule==='am'&&c.mode[i]!=='AM'||F.rule==='event'&&c.timeflag[i]!==0||F.rule==='norm'&&c.mode[i]==='RMF')return false;
- if(F.tag&&!includeSet.has(c.tag[i])||F.train&&F.train!==c.train[i]||F.block&&!c.block[i].toUpperCase().includes(F.block.toUpperCase()))return false;
+ if(F.hour!==''&&(c.timeflag[i]===3||Math.floor(c.ms[i]/3600000)!==+F.hour))return false;
+ if(F.vobc&&F.vobc!==(c.vobc[i]||'Unknown')||F.mode&&F.mode!==(c.mode[i]||'Unknown')||F.state&&F.state!==(c.state[i]||'Unknown')||F.exactBlock&&F.exactBlock!==(c.block[i]||'Unknown'))return false;
+ if(F.rule==='fallback'&&!c.timeflag[i]||F.rule==='active'&&(c.state[i]!=='Active'||c.mode[i]==='RMF')||F.rule==='am'&&c.mode[i]!=='AM'||F.rule==='event'&&c.timeflag[i]!==0||F.rule==='norm'&&c.mode[i]==='RMF')return false;
+ if(F.tag&&!includeSet.has(c.tag[i])||F.train&&F.train!==c.train[i]||F.block&&!(c.block[i]||'Unknown').toUpperCase().includes(F.block.toUpperCase()))return false;
  return !F.omit||!omitSet.has(c.tag[i])
 }
 let omitSet=new Set(),includeSet=new Set();
@@ -671,7 +854,7 @@ function aggregate(ds,detail=true){
  const inc=(m,v)=>m.set(v,(m.get(v)||0)+1);
  for(const d of ds){
   const v=[0,0,0],coverage=idx.cov.get(d);
-  if(!inSource(d)){daily.push([null,null,null]);continue}
+  if(!inSource(d)||!weekdayMatches(d)){daily.push([null,null,null]);continue}
   if(detail)for(const [db,i] of idx.duplicates.get(d)||[])if(db.cols.kind[i]===k&&meets(db.cols,i))repeats++;
   for(const [db,ids] of idx.days.get(d)||[]){
    const c=db.cols;
@@ -696,8 +879,8 @@ const rank=(map,n=F.top)=>[...map].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0
 const svg=(w,h,body,cl='chart')=>'<svg class="'+cl+'" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">'+body+'</svg>';
 const rect=(x,y,w,h,fill,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>';
 const tx=(x,y,t,anchor='start',color='#596984',size=12,bold=400)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'" font-weight="'+bold+'">'+esc(t)+'</text>';
-const pick=(a,t,h)=>'<g data-pick="'+esc(a)+'"><title>'+esc(t)+'</title>'+h+'</g>';
-function trend(ds,values,j,mini=false){
+const pick=(a,t,h)=>'<g tabindex="0" role="button" aria-label="'+esc(t)+'" data-pick="'+esc(a)+'"><title>'+esc(t)+'</title>'+h+'</g>';
+function trend(ds,values,j,mini=false,prior=null){
  const color=colors[j];let incomplete=[];let grouped=granularity==='auto'?(ds.length>185?'month':ds.length>35?'week':'day'):granularity;
  if(!mini&&grouped!=='day'){
   const groups=new Map();
@@ -706,13 +889,14 @@ function trend(ds,values,j,mini=false){
   values=[...groups.values()].map(o=>o.n?o.sum:null)
  }
  const w=mini?110:800,h=mini?45:282,L=mini?4:57,R=mini?4:27,U=mini?5:24,B=mini?5:41,y0=h-B;
- const vMax=Math.max(...values,1),step=Math.max(1,Math.ceil(vMax/4/Math.pow(10,Math.max(0,Math.floor(Math.log10(vMax))-1)))*Math.pow(10,Math.max(0,Math.floor(Math.log10(vMax))-1))),max=step*4;
+ const vMax=Math.max(...values,...(prior||[]),1),step=Math.max(1,Math.ceil(vMax/4/Math.pow(10,Math.max(0,Math.floor(Math.log10(vMax))-1)))*Math.pow(10,Math.max(0,Math.floor(Math.log10(vMax))-1))),max=step*4;
  const minV=mini?Math.min(...values.filter(v=>v!=null),vMax)*.92:0;
  const x=i=>ds.length===1?w/2:L+i*(w-L-R)/(ds.length-1),y=v=>y0-(v-minV)*(y0-U)/((mini?vMax:max)-minV||1);
  const id='fill'+j+(mini?'s':'b');
  let html='<defs><linearGradient id="'+id+'" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="'+color+'" stop-opacity=".2"/><stop offset="100%" stop-color="'+color+'" stop-opacity=".015"/></linearGradient></defs>';
  if(!mini)for(let i=0;i<=4;i++)html+='<path d="M'+L+' '+y(step*i)+' H'+(w-R)+'" stroke="#dbe1ec" stroke-dasharray="4 4"/>'+tx(L-10,y(step*i)+4,num(step*i),'end');
  let points=[],labels='';
+ if(prior)html+='<polyline points="'+prior.map((v,i)=>x(i)+','+y(v)).join(' ')+'" fill="none" stroke="#8a97b8" stroke-dasharray="6 5" stroke-width="2.1"/>';
  function flush(){if(!points.length)return;const path='M'+points.map(i=>x(i)+' '+y(values[i])).join(' L');html+='<path d="'+path+' V'+y0+' H'+x(points[0])+' Z" fill="url(#'+id+')"/><path d="'+path+'" stroke="'+color+'" stroke-width="'+(mini?2:2.8)+'" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';points=[]}
  ds.forEach((d,i)=>{
   const v=values[i],xx=x(i),s=Math.max(1,Math.ceil(ds.length/8));
@@ -721,16 +905,16 @@ function trend(ds,values,j,mini=false){
   if(i%s===0&&ds.length-i>Math.floor(s/2)||i===ds.length-1)labels+=tx(xx,h-13,grouped==='month'?d.slice(0,7):dateLabel(d),'middle');
   if(v===null){if(ds.length<=31)labels+=tx(xx,y0-10,'–','middle','#a2600d',15);return}
   const yy=y(v);
-  labels+=pick('day:'+d+':'+grouped,d+' · '+num(v)+' '+names[j]+(incomplete[i]?' · partial period':''),'<circle cx="'+xx+'" cy="'+yy+'" r="'+(ds.length>45?2:4.7)+'" fill="'+color+'" stroke="#fff" stroke-width="1.8"/>'+(ds.length<=15?tx(xx,yy-12,num(v)+(incomplete[i]?'*':''),'middle','#24334a',12,600):'')+'<rect class="hit" x="'+(xx-8)+'" y="'+(yy-10)+'" width="16" height="20" fill="#ffffff" fill-opacity="0"/>')
+  labels+=pick('day:'+d+':'+grouped,d+' · '+num(v)+' '+names[j]+(prior?' · prior '+num(prior[i]):'')+(incomplete[i]?' · partial period':''),'<circle cx="'+xx+'" cy="'+yy+'" r="'+(ds.length>45?2:4.7)+'" fill="'+color+'" stroke="#fff" stroke-width="1.8"/>'+(ds.length<=15?tx(xx,yy-12,num(v)+(incomplete[i]?'*':''),'middle','#24334a',12,600):'')+'<rect class="hit" x="'+(xx-8)+'" y="'+(yy-10)+'" width="16" height="20" fill="#ffffff" fill-opacity="0"/>')
  });
  flush();return svg(w,h,html+labels,mini?'spark':'chart')
 }
 function bars(map,key,limit=F.top){
- let rows=rank(map,limit),h=Math.max(180,rows.length*33+12),w=418,base=key==='block'?108:80;
+ let rows=rank(map,limit),h=Math.max(180,rows.length*33+12),w=418,base=key==='block'?113:key==='vobc'?96:80;
  if(!rows.length)return '';
  let html='';
  rows.forEach(([label,n],i)=>{
-  let yy=6+i*(h-6)/rows.length,mid=yy+(h-6)/rows.length/2,txt=(key==='tag'?'Tag ':key==='train'?'Train ':'')+label;
+  let yy=6+i*(h-6)/rows.length,mid=yy+(h-6)/rows.length/2,txt=(key==='tag'?'Tag ':key==='train'?'Train ':key==='vobc'&&label!=='Unknown'?'VOBC ':'')+label;
   html+=pick(key+':'+label,txt+' · '+num(n),tx(0,mid+4,txt,'start','#394862',13,500)+rect(base,mid-7,w-base-61,14,'#f1f3f9',4)+rect(base,mid-7,Math.max(2,(w-base-61)*n/rows[0][1]),14,colors[k],4)+tx(w-2,mid+4,num(n),'end','#24334a',13,600))
  });return svg(w,h,html)
 }
@@ -755,7 +939,7 @@ function heat(q){
  return svg(w,h,out)
 }
 function subtitle(){
- return [line,range()+' HKT',seriesLabel(),document.querySelector('#rule')?.selectedOptions[0]?.text,sources.find(s=>s[0]===F.source)?.[1],F.tag&&'Tag '+F.tag,F.train&&'Train '+F.train,F.block,F.omit&&'Excl. '+F.omit,sample&&'Sample'].filter(Boolean).join('  ·  ')
+ return [line,range()+' HKT',seriesLabel(),rulesList.find(x=>x[0]===F.rule)?.[1],sources.find(s=>s[0]===F.source)?.[1],...selectedExtras().map(filterText),sample&&'Sample'].filter(Boolean).join('  ·  ')
 }
 function chart(title,sub,img,cap='',controls=''){
  const index=charts.push({title,sub,img,cap,context:subtitle()})-1;
@@ -778,54 +962,543 @@ function inSource(d){
  const end=idx.h?.meta.through||'';
  return F.source==='all'||(F.source==='ats'?d>end:d>=first&&d<=end)
 }
-function filters(){
- return wrap('filters',field('From · HKT',input('a',a,'','date'))+field('To · HKT',input('b',b,'','date'))+
- seriesSwitch()+
- field('Counting rule',sel('rule',[['all','Unique reports'],['active','Active, no RMF'],['norm','Exclude RMF'],['am','AM only'],['event','Event time only']],F.rule))+
- field('Source',sel('source',sources,F.source))+field('Top N',sel('top',[5,10,15,20,25].map(i=>[i,i]),F.top))+
- '<span class="grow"></span>'+btn('more',(more?'Less':'More filters')+(F.tag||F.train||F.omit||F.block?' •':''))+btn('reset',icon('reset')+' Reset'))+
- (more?'<div class="spacer"></div>'+wrap('filters',field('Include tag IDs',input('tag',F.tag,'IDs, comma separated'))+field('Train number',input('train',F.train,'All trains'))+field('Location contains',input('block',F.block,'Block or station'))+field('Exclude tag IDs',input('omit',F.omit,'IDs, comma separated'))+btn('apply','Apply','primary')):'')+
- (['tag','train','block','omit'].some(n=>F[n])?'<div class="inline" style="margin-top:10px">'+['tag','train','block','omit'].map((n,i)=>F[n]?btn('remove:'+n,['Tag','Train','Block','Excluded'][i]+' '+esc(F[n])+' '+icon('close',13),'chip'):'').join('')+'</div>':'')
-}
-function weekChart(q,p,ds){
+function weekChart(q,p,ds,blocked=false){
  const w=1020,h=209,dx=83,nd=ds.length;
  let result=rect(0,0,w,37,'#f1f4fa',6)+tx(12,24,'Alarm type','start','#54627b',13,600);
  ds.forEach((d,i)=>result+=tx(200+i*dx,24,dateLabel(d),'middle','#54627b',13,600));
  [ ['Total',774],['Per day',860],['vs prior 7d',957] ].forEach(([t,x])=>result+=tx(x,24,t,'middle','#54627b',13,600));
  names.forEach((t,j)=>{
-  let yy=69+j*54,complete=q.ne[j]===nd&&!q.partial[j],ok=complete&&p.ne[j]===nd&&!p.partial[j],v=q.totals[j],u=p.totals[j],pct=ok&&u?(v-u)/u*100:null;
+  let yy=69+j*54,complete=q.ne[j]===nd&&!q.partial[j],ok=!blocked&&complete&&p.ne[j]===nd&&!p.partial[j],v=q.totals[j],u=p.totals[j],pct=ok&&u?(v-u)/u*100:null;
   result+=rect(0,yy+22,w,1,'#e1e6f0')+rect(12,yy-10,9,9,colors[j],3)+tx(31,yy,t,'start','#263653',15,600);
   ds.forEach((d,i)=>{const amount=q.daily[i][j];result+=pick('daily:'+d+':'+j,d+' · '+t+' · '+(amount??'No coverage'),tx(200+i*dx,yy,amount==null?'—':num(amount),'middle','#364866',15,500))});
   result+=tx(774,yy,q.ne[j]?num(v):'—','middle','#17243c',15,700)+tx(860,yy,complete?(v/nd).toFixed(2):'—','middle','#354665',15,500)+tx(957,yy,pct===null?'—':(pct>0?'+':'')+pct.toFixed(1)+'%','middle',pct===null?'#74849b':pct>0?'#ab4228':'#027469',15,600)
  });
  return svg(w,h,result)
 }
-function dashboard(){
- const ds=days().filter(inSource),n=ds.length;
- if(!n)return blank('No dates in this period for the selected source. Choose All sources or change the date range.');
- const q=aggregate(ds),p=aggregate(T.daylist(delta(ds[0],-n),delta(ds[0],-1)),false),name=names[k];
- let cards=names.map((label,j)=>{
-  if(j===2&&!q.ne[j]&&k!==2)return '';
-  let v=q.totals[j],prior=p.totals[j],ok=q.ne[j]===n&&p.ne[j]===n&&!p.partial[j]&&!q.partial[j];
-  let comparison=!ok?pill(q.ne[j]+' / '+n+' days')+(q.ne[j]<n||q.partial[j]?' <small>Partial coverage</small>':' <small>No prior comparison</small>'):!prior?'<small>Previous period had 0</small>':pill((v>prior?'↑ ':v<prior?'↓ ':'')+(Math.abs(100*(v-prior)/prior)).toFixed(1)+'%',v>prior?'up':v<prior?'good':'')+' <small>vs prior '+n+'d</small>';
-  return '<button class="metric '+(k===j?'sel':'')+'" data-do="kind:'+j+'" style="--color:'+colors[j]+'">'+wrap('metrichead','<span class="inline"><i class="dot"></i>'+label+'</span>'+icon('arrow',16))+'<strong>'+(q.ne[j]?num(v):'—')+'</strong>'+trend(ds,q.daily.map(r=>r[j]),j,true)+comparison+'</button>'
- }).join('');
- const hint=q.ne[k]<n||q.partial[k]?'Available reports only · * marks a period with missing days':(q.totals[k]/n).toLocaleString('en-US',{maximumFractionDigits:2})+' / day   ·   '+num(q.trains.size)+' trains   ·   '+num(q.tags.size)+' tags';
- const graph=chart(name+' trend',dateLabel(ds[0])+' – '+dateLabel(ds.at(-1))+'   ·   '+line+'   /   HKT   ·   '+seriesLabel(),trend(ds,q.daily.map(v=>v[k]),k),hint,sel('granularity',[['auto','Auto'],['day','Daily'],['week','Weekly'],['month','Monthly']],granularity));
- const tagGraph=chart(name+' by tag','Ranked by alarm count',bars(q.tags,'tag',F.top),'Select a bar to filter all charts');
- const matrix=chart(name+' heatmap','Train number × Tag ID   ·   Top '+F.top,heat(q),'Totals sum the visible cells. Rankings count all matching reports.',btn('records','View records '+icon('next',14),'link'));
- const extra=wrap('grid two',chart(name+' by train','Top '+F.top+' trains',bars(q.trains,'train'),'Select a train to filter')+chart(name+' by location','Reported track block',bars(q.blocks,'block'),'Select a location to filter'));
- let html=wrap(q.ne[2]||k===2?'grid':'grid pair',cards);
- if(F.series==='all'&&q.trains.size){
-  let m=0,qCount=0;for(const [train,count] of q.trains)if(+train<=36)m+=count;else qCount+=count;
-  html+=wrap('splitSeries','<b>'+esc(name)+'</b>'+btn('series:M','M Train · 1–36 <strong>'+num(m)+'</strong>')+'<span class="meter"><i style="width:'+(100*m/(m+qCount))+'%"></i></span>'+btn('series:Q','Q Train · 37+ <strong>'+num(qCount)+'</strong>'))
- }
- if(n===7)html+=chart('Seven-day review','Daily reports and change from the previous seven days',weekChart(q,p,ds),'Totals include available reports. A dash indicates missing coverage or an unavailable comparison.')+'<div class="spacer"></div>';
- if(q.repeats)html+=wrap('note',num(q.totals[k]+q.repeats)+' '+esc(name)+' rows · '+num(q.repeats)+' exact repeats excluded · '+num(q.totals[k])+' counted.');
- if(q.fallback)html+=wrap('note',num(q.fallback)+' '+esc(name)+' reports use the recorded date or time because the event timestamp was unavailable. Select Event time only to exclude them.');
- html+=page===1?'<div class="spacer"></div>'+matrix+extra+wrap('grid main',graph+tagGraph):wrap('grid main',graph+tagGraph)+matrix+extra;
- return html+wrap('note','Select a card to change the alarm type. A dash means no coverage. Excel history is locked. The Archive tab shows the source dates. '+btn('rules','Counting rules','link'))
+const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const hourLabel=h=>String(h).padStart(2,'0')+':00';
+const weekdayMatches=d=>F.weekday===''||String(new Date(d).getUTCDay())===F.weekday;
+const scopeDays=ds=>ds.filter(d=>inSource(d)&&weekdayMatches(d));
+const mixedSources=ds=>ds.some(d=>idx.cov.get(d)?.csv)&&ds.some(d=>idx.cov.get(d)?.excel);
+const labels={tag:'Tags',train:'Train',vobc:'VOBC',block:'Location',exactBlock:'Block',mode:'Mode',state:'VOBC status',hour:'Hour',weekday:'Weekday',omit:'Excluded'};
+const rulesList=[['all','Unique reports'],['active','Active, no RMF'],['norm','Exclude RMF'],['am','AM only'],['event','Event time only'],['fallback','Fallback time only']];
+const selectedExtras=()=>Object.keys(labels).filter(n=>F[n]!=='');
+const filterText=n=>labels[n]+' '+(n==='weekday'?dayNames[+F[n]]:n==='hour'?hourLabel(F[n])+' HKT':F[n]);
+const pc=(n,d)=>!d?'—':n===d?'100%':n>0&&n/d<.0005?'under 0.1%':(100*n/d).toFixed(1)+'%';
+const shortRange=ds=>ds.length?(ds.length===1?dateLabel(ds[0]):dateLabel(ds[0])+' – '+dateLabel(ds.at(-1))):'No dates';
+const shiftCount=n=>(n>0?'+':n<0?'−':'')+num(Math.abs(n));
+const selectedTag=()=>/^\d+$/.test(F.tag)?F.tag:'';
+const tagMeta=id=>idx.h?.meta.tags?.find(t=>String(t.A)===String(id));
+let trail=null,recordOrder='recent',priorLine=true;
+function rememberView(){
+ trail={a,b,k,page,F:{...F},more,granularity,scroll:window.scrollY||0};
+ searchText='';pg=0
 }
+function goBack(){
+ const x=trail;if(!x)return;
+ trail=null;a=x.a;b=x.b;k=x.k;page=x.page;F=x.F;more=x.more;granularity=x.granularity;
+ pg=0;searchText='';render();window.scrollTo(0,x.scroll)
+}
+function periodSummary(){
+ const windowDays=days().filter(inSource),ds=scopeDays(windowDays),n=ds.length;
+ if(!n)return null;
+ const prev=scopeDays(T.daylist(delta(windowDays[0],-windowDays.length),delta(windowDays[0],-1)));
+ const q=aggregate(ds),p=aggregate(prev),mix=mixedSources([...ds,...prev]);
+ const ok=names.map((_,j)=>!mix&&prev.length===n&&q.ne[j]===n&&p.ne[j]===n&&!p.partial[j]&&!q.partial[j]);
+ return {ds,prev,n,q,p,mix,ok,windowDays}
+}
+function toggleChips(){
+ return selectedExtras().map(n=>btn('remove:'+n,esc(filterText(n))+' '+icon('close',13),'chip','Remove '+filterText(n))).join('')
+}
+function scopeTools(){
+ const x=selectedExtras();
+ const extended=more?'<form id="extraForm" class="extraControls">'+
+ field('Include tags',input('tag',F.tag,'IDs, comma separated'))+field('Exclude tags',input('omit',F.omit,'IDs, comma separated'))+
+ field('Train',input('train',F.train,'Train number'))+field('VOBC',input('vobc',F.vobc,'VOBC number'))+
+ field('Location contains',input('block',F.block,'Block or station'))+
+ field('Mode',sel('mode',[['','All modes'],...['AM','ATP','RMF','Shadow'].map(x=>[x,x])],F.mode))+
+ field('VOBC status',sel('state',[['','All statuses'],['Active','Active'],['Passive','Passive']],F.state))+
+ field('Weekday',sel('weekday',[['','Every day'],...[1,2,3,4,5,6,0].map(x=>[x,dayNames[x]])],F.weekday))+
+ field('Hour · HKT',sel('hour',[['','All hours'],...Array.from({length:24},(_,i)=>[i,hourLabel(i)+' – '+hourLabel(i).slice(0,3)+'59'])],F.hour))+
+ '<button type="submit" class="primary">Apply filters</button></form>':'';
+ return wrap('filters',field('From · HKT',input('a',a,'','date'))+field('To · HKT',input('b',b,'','date'))+seriesSwitch()+
+ field('Counting rule',sel('rule',rulesList,F.rule))+field('Source',sel('source',sources,F.source))+
+ (page!==2?field('Top N',sel('top',[5,10,15,20,25].map(i=>[i,i]),F.top)):'')+
+ '<span class="grow"></span>'+btn('more',icon('tune',16)+(more?'Hide filters':'Filters')+(x.length?' ('+x.length+')':''),'',more?'Hide filters':'More filters')+btn('reset',icon('reset',15)+' Reset','plain','Reset filters'))+extended+
+ ((x.length||trail&&page===2)?wrap('activechips inline',(trail&&page===2?btn('return',icon('prev',14)+' Back to '+pages[trail.page],'backview'):'')+toggleChips()+(selectedTag()?btn('compareTag:'+F.tag,'Compare dates '+icon('next',14),'compare-tag'):'')+(page===2&&x.length?btn('page:1','View analysis','plain'):'') ):'')
+}
+function applyExtra(){
+ const x={...F};for(const key of Object.keys(labels))if(key!=='exactBlock')x[key]=$('#'+key).value.trim();
+ for(const key of ['tag','omit','train','vobc']){
+  if(!x[key])continue;
+  const ids=x[key].split(/[\s,]+/).filter(Boolean);
+  if(!ids.length||ids.some(y=>!/^\d{1,10}$/.test(y))||(['train','vobc'].includes(key)&&ids.length!==1)){
+   toast('Enter a numeric '+labels[key].toLowerCase()+' value. Only tag lists accept multiple IDs.');return
+  }
+  x[key]=[...new Set(ids.map(y=>String(+y)))].join(', ')
+ }
+ if(x.block)x.exactBlock='';
+ F=x;more=false;pg=0;render()
+}
+document.addEventListener('submit',e=>{if(e.target.id==='extraForm'){e.preventDefault();if(!busy&&!saving&&!expanding&&signed)applyExtra()}});
+function profile(id){
+ const t=tagMeta(id);
+ return '<div class="profileBar"><div><strong>Tag '+esc(id)+'</strong><span>'+esc(t?[t.B,t.C,t.F!=null?'Chainage '+Number(t.F).toLocaleString('en-US',{maximumFractionDigits:3}):''].filter(Boolean).join(' · '):'No tag table entry')+'</span></div>'+wrap('buttons',btn('compareTag:'+id,'Compare dates')+btn('records','Open records '+icon('next',14),'primary'))+'</div>'
+}
+function quality(h){
+ const {q,ds,n,mix,ok,p,prev}=h,parts=[];
+ if(mix)parts.push('Excel and ATS dates cross the archive boundary. Changes are hidden.');
+ if(q.ne[k]<n||q.partial[k])parts.push(q.ne[k]+' of '+n+' days with coverage'+(q.partial[k]?', including partial exports.':'.'));
+ if(!parts.length&&ds.length!==days().length)parts.push(num(n)+' dates included after filters.');
+ if(q.repeats)parts.push(num(q.repeats)+' repeated reports excluded.');
+ if(q.fallback)parts.push(num(q.fallback)+' of '+num(q.totals[k])+' use a recorded time or date ('+pc(q.fallback,q.totals[k])+').');
+ if(!parts.length&&ok[k])parts.push('Compared with '+shortRange(prev)+' HKT.');
+ const htm=parts.map(esc).join(' ');
+ return '<div class="auditLine"><span>'+htm+'</span>'+wrap('buttons',(q.fallback&&F.rule==='all'?btn('eventOnly','Event time only','textlink'):'')+btn('audit','Check counts '+icon('next',14),'textlink'))+'</div>'
+}
+function auditCounts(){
+ const h=periodSummary();if(!h)return;
+ const q=h.q,sum=q.totals[k],dates=h.ds,stats=breakdown(dates);
+ const rows=[['Source rows matching filters',sum+q.repeats],['Timestamped repeats removed',q.repeats],['Unique reports displayed',sum],['With an event timestamp',sum-q.fallback],['With a recorded time',q.fallback-stats.unknown],['With only a date',stats.unknown]];
+ dialog('Check '+names[k]+' counts',wrap('note',esc(subtitle()))+'<div class="spacer"></div>'+table(['Counting step','Reports'],rows.map(([t,v])=>'<tr>'+td(t)+td(num(v))+'</tr>'))+
+ '<p>Excel and ATS dates are kept separate. The counts above start after the EMU and dashboard filters. Train numbers 1–36 are M, 37–299 are Q. IDs of 300 and above are excluded.</p><p>For a Power BI cross-check, use the same dates, train numbers and event timestamps. The preset resets other filters, selects all EMUs and uses Excel logs. It does not change the stored records.</p>'+wrap('buttons',btn('biScope','Use Excel event times','primary')+btn('rules','Counting rules')))
+}
+function breakdown(ds){
+ const hours=Array.from({length:7},()=>Array(24).fill(0)),totalHours=Array(24).fill(0),vobcs=new Map(),mode=new Map(),states=new Map(),fleets=[0,0],byTag=new Map();
+ let unknown=0,fallback=0;
+ const inc=(m,key)=>m.set(key,(m.get(key)||0)+1);
+ for(const d of ds){
+  const w=new Date(d).getUTCDay();
+  for(const [db,ids] of idx.days.get(d)||[]){
+   const c=db.cols;
+   for(const i of ids){
+    if(c.kind[i]!==k||!meets(c,i))continue;
+    const train=c.train[i],id=c.tag[i];fleets[+train<=36?0:1]++;
+    inc(vobcs,c.vobc[i]||'Unknown');inc(mode,c.mode[i]||'Unknown');inc(states,c.state[i]||'Unknown');
+    if(!byTag.has(id))byTag.set(id,{trains:new Set(),dates:new Set(),fallback:0});
+    const item=byTag.get(id);item.trains.add(train);item.dates.add(d);
+    if(c.timeflag[i])item.fallback++;
+    if(c.timeflag[i]===3){unknown++;continue}
+    const h=Math.floor(c.ms[i]/3600000);
+    if(c.timeflag[i])fallback++;
+    hours[w][h]++;totalHours[h]++
+   }
+  }
+ }
+ return {hours,totalHours,vobcs,mode,states,fleets,unknown,fallback,byTag}
+}
+function timeGrid(h,info){
+ const {hours,totalHours,fallback,unknown}=info,high=Math.max(1,...hours.flat()),peak=totalHours.indexOf(Math.max(...totalHours)),total=totalHours.reduce((a,b)=>a+b,0);
+ const dates=[1,2,3,4,5,6,0].map(w=>h.ds.filter((d,i)=>new Date(d).getUTCDay()===w&&h.q.daily[i][k]!=null).length);
+ const fmt=h=>String(h).padStart(2,'0');
+ let html='<div class="hours" role="group" aria-label="Reports by weekday and hour"><b>HKT</b>'+totalHours.map((n,i)=>'<span>'+fmt(i)+'</span>').join('');
+ [1,2,3,4,5,6,0].forEach((w,j)=>{
+  html+='<b title="'+dates[j]+' covered days">'+dayNames[w]+'</b>';
+  hours[w].forEach((n,i)=>{
+   const available=dates[j]&&(F.hour===''||+F.hour===i);
+   const v=n?Math.sqrt(n/high):0,t=dayNames[w]+' '+hourLabel(i)+' · '+(available?num(n)+' reports across '+dates[j]+' dates':'Outside selection or no coverage');
+   html+=n?'<button data-do="clock:'+w+':'+i+'" title="'+esc(t)+'" aria-label="'+esc(t)+'" style="--level:'+(v*.84+.16).toFixed(3)+';color:'+(v>.6?'white':'#182641')+'">'+num(n)+'</button>':'<span class="'+(available?'none':'na')+'" title="'+esc(t)+'">'+(available?'·':'–')+'</span>'
+  })
+ });
+ html+='</div>';
+ const cap=(fallback?num(fallback)+' use recorded times. ':'')+(unknown?num(unknown)+' date-only reports excluded. ':'')+'Each cell sums reports across matching weekdays. Select a count for records.';
+ return panel('When reports occur',total?'Peak hour '+hourLabel(peak)+'–'+fmt(peak)+':59 HKT · '+num(totalHours[peak])+' of '+num(total)+' timed reports':'No timed reports in this selection',
+ wrap('tablewrap',html)+wrap('cap',esc(cap)),btn('timeHelp','Reading guide','plain'))
+}
+function reviewMetrics(h){
+ const {q,p,n,ok}=h;
+ return wrap('grid metrics',names.map((label,j)=>{
+  const v=q.totals[j],u=p.totals[j],change=v-u;
+  const comparison=ok[j]?(u?pill((change>0?'↑ ':change<0?'↓ ':'')+pc(Math.abs(change),u),change>0?'up':change<0?'good':'')+' <small>vs '+num(u)+' prior</small>':'<small>Prior count was zero</small>'):'<small>'+(!q.ne[j]?'No coverage for these dates':q.ne[j]<n||q.partial[j]?q.ne[j]+' / '+n+' days · limited coverage':h.mix?'Source change':'Prior period unavailable')+'</small>';
+  return '<button class="metric '+(k===j?'sel':'')+'" aria-pressed="'+(k===j)+'" data-do="kind:'+j+'" style="--color:'+colors[j]+'">'+wrap('metrichead','<span class="inline"><i class="dot"></i>'+label+'</span>'+icon('arrow',15))+'<strong>'+(q.ne[j]?num(v):'—')+'</strong>'+(q.ne[j]?trend(h.ds,q.daily.map(r=>r[j]),j,true):'')+comparison+'</button>'
+ }).join(''))
+}
+function fleetBlock(q){
+ if(F.series!=='all'||!q.trains.size)return '';
+ let m=0,qn=0;for(const [train,count] of q.trains)if(+train<=36)m+=count;else qn+=count;
+ return wrap('splitSeries','<b>'+esc(names[k])+' by train type</b>'+btn('series:M','M Train · 1–36 <strong>'+num(m)+'</strong>')+'<span class="meter"><i style="width:'+(100*m/(m+qn))+'%"></i></span>'+btn('series:Q','Q Train · 37+ <strong>'+num(qn)+'</strong>')+'<small>Share of reports</small>')
+}
+function analystNote(h){
+ const {q,p,ok}=h,top=rank(q.tags,3),total=q.totals[k],count=top.reduce((n,x)=>n+x[1],0);
+ if(!total)return '';
+ const changes=[...q.tags].map(([id,v])=>[id,v-(p.tags.get(id)||0)]).sort((a,b)=>b[1]-a[1]);
+ const [id,delta]=changes[0]||[];
+ const detail=ok[k]&&delta>0&&q.tags.size>1?'Tag '+esc(id)+' rose by <b>'+num(delta)+'</b> reports, the largest increase.':num(q.trains.size)+' trains reported across '+num(q.blocks.size)+' locations.';
+ return '<div class="brief">'+icon('pulse',21)+'<div>'+(q.tags.size>3?'<b>Tags '+top.map(([t])=>esc(t)).join(', ')+'</b> account for <b>'+pc(count,total)+'</b> of '+esc(names[k])+' reports. ':'')+detail+'</div>'+btn('page:5','Explore insights '+icon('next',14),'textlink')+'</div>'
+}
+function dashboard(){
+ const h=periodSummary();
+ if(!h)return switches()+blank('No dates match this source or weekday. Change the range or clear filters.');
+ const {ds,n,q,p,ok}=h,name=names[k],total=q.totals[k],selected=selectedTag();
+ let head=reviewMetrics(h)+(selected?profile(selected):'')+quality(h);
+ if(!total)return head+blank(q.ne[k]?'No matching reports on the available dates. Clear filters or change the alarm type.':'No recorded coverage for this alarm and date range. A missing day cannot be counted as zero.');
+ if(page===1){
+  const info=breakdown(ds);
+  const matrix=chart(name+' heatmap','Train × tag · Top '+F.top+' by report count',heat(q),'Totals sum the visible cells. Select a cell to inspect its records.',btn('records','View records '+icon('next',14),'textlink'));
+  const byV=chart('Reports by VOBC','Reporting controller ID',bars(info.vobcs,'vobc'),'Select a VOBC to filter this view.');
+  const byTrain=chart('Reports by train','Train number · '+seriesLabel(),bars(q.trains,'train'),'Select a train to filter this view.');
+  const byBlock=chart('Reports by location','Reported track block',bars(q.blocks,'block'),'Select a block to filter this view.');
+  const list=(map,key)=>rank(map,30).map(([v,n])=>'<button class="measure" data-do="'+key+':'+esc(v)+'"><span>'+esc(v)+'</span><span class="track"><i style="width:'+100*n/total+'%"></i></span><strong>'+num(n)+'</strong><span>'+pc(n,total)+'</span></button>').join('');
+  const mode=panel('Operating context','Select a mode or VOBC status to filter reports.','<h3>Train mode</h3>'+list(info.mode,'mode')+'<h3>VOBC status</h3>'+list(info.states,'state'));
+  return head+fleetBlock(q)+matrix+'<div class="spacer"></div>'+timeGrid(h,info)+wrap('grid two',byTrain+byV+byBlock+mode)
+ }
+ const prev=ok[k]&&ds.length>1&&(granularity==='day'||granularity==='auto'&&ds.length<=35)&&ds.length<=60;
+ const overlay=prev&&priorLine?p.daily.map(row=>row[k]):null;
+ const hint=q.ne[k]<n||q.partial[k]?'Available reports only · * marks missing days':num(q.trains.size)+' trains · '+num(q.tags.size)+' tags · '+(total/n).toLocaleString('en-US',{maximumFractionDigits:1})+' reports/day';
+ const controls=(prev?btn('prior',(overlay?'Hide':'Show')+' prior','plain'):'')+sel('granularity',[['auto','Auto'],['day','Daily'],['week','Weekly'],['month','Monthly']],granularity);
+ const graph=chart(name+' trend',shortRange(ds)+' · '+seriesLabel()+(overlay?'   /   Dashed line · '+shortRange(h.prev):''),trend(ds,q.daily.map(v=>v[k]),k,false,overlay),hint,wrap('inline',controls));
+ const tagGraph=chart('Top tags','Ranked by '+name+' reports',bars(q.tags,'tag',F.top),'Select a tag to filter the dashboard.');
+ const extra=wrap('grid two',chart(name+' by train','Top '+F.top+' trains',bars(q.trains,'train'),'Select a train to filter')+chart(name+' by location','Reported track block',bars(q.blocks,'block'),'Select a location to filter'));
+ let out=head+analystNote(h)+wrap('grid main',graph+tagGraph)+fleetBlock(q);
+ if(n===7&&!F.weekday)out+=chart('Seven-day review','Daily reports and change from the previous seven days',weekChart(q,p,ds,h.mix||h.prev.length!==7),'A dash indicates missing coverage or an unavailable comparison.')+'<div class="spacer"></div>';
+ return out+extra
+}
+
+function matchedSummary(){
+ const h=periodSummary();
+ if(!h)return toast('No dates in this selection.');
+ const {q,p,ok,n,ds,prev}=h;
+ const lines=[line+' · '+ds[0]+' – '+ds.at(-1)+' HKT',seriesLabel()+' · '+rulesList.find(x=>x[0]===F.rule)[1]+' · '+sources.find(x=>x[0]===F.source)[1],selectedExtras().map(filterText).join(' · '),''];
+ if(ok.some(Boolean))lines.push('Compared with '+prev[0]+' – '+prev.at(-1)+' HKT');
+ names.forEach((name,j)=>{
+  const change=ok[j]?' ('+shiftCount(q.totals[j]-p.totals[j])+' vs '+num(p.totals[j])+')':'';
+  lines.push(name+' · '+(q.ne[j]?num(q.totals[j])+change+' · '+q.ne[j]+'/'+n+' dates'+(q.partial[j]?' with partial exports':''):'no coverage'))
+ });
+ if(q.tags.size){
+  lines.push('','Top '+nameForReport()+' tags');
+  for(const [id,v] of rank(q.tags,5))lines.push('Tag '+id+' · '+num(v)+' · '+pc(v,q.totals[k])+(ok[k]?' · '+shiftCount(v-(p.tags.get(id)||0))+' vs prior':''));
+  lines.push('',num(q.trains.size)+' trains · '+num(q.blocks.size)+' locations · '+num(q.fallback)+' fallback timestamps · '+num(q.repeats)+' repeats removed')
+ }
+ lines.push('Counts are alarm reports. Train and tag pass totals are unavailable.');
+ dialog('Report summary','<p>Ready to copy into your inspection notes. Only aggregate counts and the selected filters are included.</p>'+wrap('event','<span id="summaryText">'+esc(lines.join('\n'))+'</span>')+'<div class="spacer"></div>'+wrap('buttons',btn('copyNote','Copy summary','primary')+btn('exportSummary','Tag totals CSV')+btn('exportDays','Daily totals CSV')),true)
+}
+const nameForReport=()=>names[k];
+function exportTotals(daily){
+ const h=periodSummary();if(!h)return;
+ const {q,p,ok,ds,prev}=h,rows=[];
+ if(daily){
+  rows.push(['Date HKT','Source',...names,'Coverage','Filters']);
+  ds.forEach((d,i)=>{const cv=idx.cov.get(d);rows.push([d,cv?.csv?'ATS':cv?.excel?'Excel':'',...q.daily[i].map(x=>x??''),!cv?'Missing':cv.csv?cv.full?'Day span':'Partial':'Excel log',subtitle()])})
+ }else{
+  const info=breakdown(ds);
+  rows.push(['Tag ID','Alarm','Reports','Days with reports','Trains reporting','Fallback timestamps','Prior start','Prior end','Prior reports','Change','Filters']);
+  const tags=new Set([...q.tags.keys(),...(ok[k]?p.tags.keys():[])]);
+  for(const id of [...tags].sort((a,b)=>(q.tags.get(b)||0)-(q.tags.get(a)||0))){
+   const x=info.byTag.get(id),v=q.tags.get(id)||0,u=p.tags.get(id)||0;
+   rows.push([id,names[k],v,x?.dates.size||0,x?.trains.size||0,x?.fallback||0,...(ok[k]?[prev[0],prev.at(-1),u,v-u]:['','','','']),subtitle()])
+  }
+ }
+ const safe=v=>{let s=String(v??'');if(typeof v==='string'&&/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ download(new Blob(['\ufeff'+rows.map(row=>row.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),line+'-'+(daily?'daily':T.keys[k]+'-by-tag')+'-'+ds[0]+'-'+ds.at(-1)+'.csv')
+}
+function records(){
+ let count=0;openRows=[];
+ const ds=scopeDays(days()),recent=recordOrder==='recent',query=searchText.toLowerCase();
+ if(recent)ds.reverse();
+ for(const d of ds){
+  let day=[];
+  for(const [db,ids] of idx.days.get(d)||[]){
+   const c=db.cols;
+   for(const i of ids)if(c.kind[i]===k&&meets(c,i)&&(!query||T.original(db,i).toLowerCase().includes(query)))day.push([db,i])
+  }
+  if(count+day.length>pg*40&&count<(pg+1)*40){
+   day.sort(([x,i],[y,j])=>Number(x.cols.timeflag[i]===3)-Number(y.cols.timeflag[j]===3)||(recent?-1:1)*(x.cols.ms[i]-y.cols.ms[j]));
+   openRows.push(...day.slice(Math.max(0,pg*40-count),(pg+1)*40-count))
+  }
+  count+=day.length
+ }
+ const pagesCount=Math.max(1,Math.ceil(count/40));
+ if(pg>=pagesCount){pg=0;return records()}
+ const rows=openRows.map(([db,i],j)=>{
+  const c=db.cols,flag=c.timeflag[i],originName=db.meta.type==='daily'?'ATS':'Excel';
+  return '<tr data-open="'+j+'"><td>'+btn('event:'+j,esc(c.day[i])+' '+displayTime(c,i),'link')+'</td><td>'+pill(flag===3?'Date only':flag?'Recorded':'Event',flag?'up':'good')+'</td><td>'+btn('tag:'+c.tag[i],esc(c.tag[i]),'link','Analyse tag '+c.tag[i])+'</td>'+[c.train[i],T.series(c.train[i]),c.vobc[i],c.block[i]||'Unknown',c.mode[i],c.speed[i],c.state[i],c.dir[i],originName].map(v=>td(v||'—')).join('')+'</tr>'
+ });
+ const pager=wrap('buttons','<button data-do="back" aria-label="Previous page" '+(pg?'':'disabled')+'>'+icon('prev')+'</button>'+pill((pg+1)+' / '+pagesCount)+'<button data-do="next" aria-label="Next page" '+(pg+1<pagesCount?'':'disabled')+'>'+icon('next')+'</button>');
+ const controls='<form id="searchForm" class="inline"><input aria-label="Search event text" id="query" type="search" placeholder="Search event text" value="'+esc(searchText)+'"><button type="submit">Search</button>'+(searchText?btn('clearSearch','Clear','plain'):'')+sel('order',[['recent','Newest first'],['oldest','Oldest first']],recordOrder)+'</form>';
+ const covered=ds.some(d=>(idx.cov.get(d)?.mask||0)&(1<<k));
+ const msg=covered?'No matching reports. Check filters or clear your search.':'No coverage for this event type on the selected dates.';
+ return wrap('spread recHead',switches()+controls)+wrap('recordPanel',panel((covered?num(count):'—')+' '+names[k]+' reports','Open a timestamp for the source row or select a tag for analysis.',rows.length?table(['HKT date and time','Time basis','Tag','Train','Type','VOBC','Location','Mode','Speed','Status','Direction / reaction','Source'],rows):blank(msg),pager))
+}
+document.addEventListener('submit',e=>{if(e.target.id!=='searchForm')return;e.preventDefault();if(!signed||busy||saving||expanding)return;searchText=$('#query').value.trim();pg=0;render()});
+function handleReview(op,v,z){
+ if(op==='summary'){matchedSummary();return true}
+ if(op==='audit'){auditCounts();return true}
+ if(op==='copyNote'){
+  const note=$('#summaryText')?.textContent;
+  if(note)navigator.clipboard.writeText(note).then(()=>{modal.close();toast('Summary copied')}).catch(()=>toast('Select and copy the summary text.'));
+  return true
+ }
+ if(op==='exportSummary'||op==='exportDays'){exportTotals(op==='exportDays');return true}
+ if(op==='return'){goBack();return true}
+ if(op==='prior'){priorLine=!priorLine;render();return true}
+ if(op==='compareTag'){setImpactTag(v);return true}
+ if(op==='timeHelp'){dialog('Weekday and hour','<p>Rows show weekdays and columns show Hong Kong hours. Each cell counts the selected reports in one hour across all matching dates. Weekdays can occur different numbers of times.</p><p>Recorded timestamps are included unless you select Event time only. Records without an hour are omitted. Dashes indicate no coverage or a filtered hour. Dots show zero matching reports.</p>'+btn('close','Done','primary'));return true}
+ if(op==='eventOnly'||op==='biScope'){
+  if(op==='biScope'){F={...defaultFilter(),source:'excel'};more=false}
+  F.rule='event';pg=0;render();return true
+ }
+ if(op==='clock'){
+  rememberView();F.weekday=v;F.hour=z;page=2;render();window.scrollTo(0,0);return true
+ }
+ if(['vobc','mode','state'].includes(op)){F[op]=v;pg=0;render();window.scrollTo(0,0);return true}
+ if(op==='clearSearch'){searchText='';pg=0;render();return true}
+ return false
+}
+
+// One row per tag across two equally long windows, with the same scope as Records.
+let insightSort='days';
+function insightData(){
+ const windowDays=days().filter(inSource),ds=scopeDays(windowDays),n=ds.length;
+ if(!n)return null;
+ const prevWindow=T.daylist(delta(windowDays[0],-windowDays.length),delta(windowDays[0],-1)),prev=scopeDays(prevWindow);
+ const coverage=dates=>dates.filter(d=>{
+  const cv=idx.cov.get(d);
+  return inSource(d)&&!!(cv?.mask&(1<<k))&&(!cv.csv||!!cv.full)
+ }).length;
+ const full=coverage(ds),priorFull=coverage(prev),mixed=typeof mixedSources==='function'&&mixedSources([...prev,...ds].filter(inSource)),ok=full===n&&priorFull===n&&prev.length===n&&!mixed;
+ const rows=new Map(),add=(map,key)=>map.set(key,(map.get(key)||0)+1);
+ let total=0;
+ function scan(dates,prior){
+  for(const d of dates){
+   if(!inSource(d))continue;
+   for(const [db,ids] of idx.days.get(d)||[]){
+    const c=db.cols;
+    for(const i of ids){
+     if(c.kind[i]!==k||!meets(c,i))continue;
+     const id=c.tag[i];let r=rows.get(id);
+     if(!r){r={id,n:0,p:0,log:new Map(),trains:new Map(),blocks:new Map(),fallback:0};rows.set(id,r)}
+     if(prior){r.p++;continue}
+     total++;r.n++;if(c.timeflag[i])r.fallback++;
+     add(r.log,d);add(r.trains,c.train[i]);add(r.blocks,c.block[i]||'Unknown')
+    }
+   }
+  }
+ }
+ scan(ds,false);if(ok)scan(prev,true);
+ const list=Array.from(rows.values());
+ for(const r of list){
+  r.diff=ok?r.n-r.p:null;
+  r.train=rank(r.trains,1)[0]||['',0];
+  r.block=rank(r.blocks,1)[0]?.[0]||'—';
+  r.share=r.n?r.train[1]/r.n:0
+ }
+ return {ds,n,prev,prevWindow,ok,full,priorFull,mixed,list,total}
+}
+function handleInsight(op,v,z){
+ if(op==='iSort'){
+  insightSort=v;render();
+  document.querySelector('.ts-insights [aria-pressed="true"][data-do^="iSort:"]')?.focus({preventScroll:true});
+  return true
+ }
+ if(op!=='iNow'&&op!=='iPast')return false;
+ const ds=days().filter(inSource);
+ if(!ds.length||!/^\d+$/.test(v))return true;
+ const previous=op==='iPast';
+ F.tag=v;if(z&&/^\d+$/.test(z))F.train=z;
+ page=2;searchText='';pg=0;
+ adjust(previous?delta(ds[0],-ds.length):ds[0],previous?delta(ds[0],-1):ds.at(-1));
+ window.scrollTo(0,0);
+ return true
+}
+function insights(){
+ const data=insightData();
+ const shell=body=>'<div class="ts-insights">'+body+'</div>';
+ if(!data)return shell(switches()+blank('No dates match this selection. Check the date range, source and weekday.'));
+ const {ds,n,prev,prevWindow,ok,full,priorFull,mixed,list,total}=data;
+ const span=xs=>xs.length===1?dateLabel(xs[0]):dateLabel(xs[0])+' – '+dateLabel(xs.at(-1));
+ const current=list.filter(r=>r.n),byCount=(x,y)=>y.n-x.n||String(x.id).localeCompare(String(y.id),'en',{numeric:true});
+ const frequent=current.slice().sort((x,y)=>y.log.size-x.log.size||byCount(x,y));
+ const up=ok?list.filter(r=>r.diff>0).sort((x,y)=>y.diff-x.diff||byCount(x,y)):[];
+ const down=ok?list.filter(r=>r.diff<0).sort((x,y)=>x.diff-y.diff||byCount(x,y)):[];
+ const fresh=up.filter(r=>!r.p);
+ const byShare=F.train||F.vobc?[]:current.filter(r=>r.n>=5&&r.log.size>=2).sort((x,y)=>y.share-x.share||byCount(x,y));
+ const abs=x=>(x>0?'+':x<0?'−':'')+num(Math.abs(x));
+ const pct=x=>x===1?'100%':x===0?'0%':x<.001?'<0.1%':x>.999?'>99.9%':(x*100).toFixed(1)+'%';
+ const noun=(x,word)=>num(x)+' '+word+(x===1?'':'s');
+ const id=r=>'Tag '+esc(r.id);
+ const action=(r,past=false,train=false)=>(past?'iPast:':'iNow:')+r.id+(train?':'+r.train[0]:'');
+ const head='<div class="is-header">'+switches()+'<span class="sub">'+esc(span(ds))+' · '+num(full)+' of '+num(n)+(n===1?' day':' days')+' covered'+(ok?' &nbsp; / &nbsp; Prior '+esc(span(prev)):'')+'</span></div>';
+ const explain=prev.length!==n?'The prior period ('+esc(span(prevWindow))+') has '+noun(prev.length,'matching date')+' vs '+num(n)+' in the current selection. Choose periods with equal coverage.':mixed?'This comparison crosses the Excel and ATS boundary. Select one source and two complete periods.':'Comparisons need two complete '+num(n)+'-day periods. Coverage is '+num(full)+'/'+num(n)+' for '+esc(span(ds))+' and '+num(priorFull)+'/'+num(n)+' for '+esc(span(prev))+'.';
+ const tip=ok?'':'<p class="is-coverage">'+explain+' Only observed counts are shown.</p>';
+ if(!current.length&&(!ok||!list.length)){
+  const msg=full===n?'No matching reports in this period.':'No matching reports on the available dates. Missing days cannot be counted as zero.';
+  return shell(head+tip+blank(msg))
+ }
+ const card=(label,headline,description,op,tone='')=>'<'+(op?'button type="button" data-do="'+esc(op)+'"':'div')+' class="is-card '+tone+'"><span class="is-label">'+label+(op?icon('arrow',15):'')+'</span><strong>'+headline+'</strong><span>'+description+'</span></'+(op?'button':'div')+'>';
+ const lead=frequent[0],grow=up[0],fall=down[0],focus=byShare[0];
+ let cards='';
+ if(lead)cards+=card(n===1?'Most reports':'Most days with reports',id(lead)+' <em>'+num(lead.log.size)+' / '+num(n)+(n===1?' day':' days')+'</em>',noun(lead.n,'report')+' across '+noun(lead.trains.size,'train')+' in the selection.',action(lead));
+ if(ok&&(grow||fall)){
+  const r=grow||fall;
+  cards+=card(grow?'Largest increase':'Largest decrease',id(r)+' <em>'+abs(r.diff)+'</em>',num(r.p)+' prior → '+num(r.n)+' now'+(r.n?' across '+noun(r.log.size,'day')+'.':'. View the prior records.'),action(r,!r.n),grow?'is-up':'is-down')
+ }else if(lead){
+  const top=current.slice().sort(byCount).slice(0,3),share=top.reduce((s,r)=>s+r.n,0)/total;
+  cards+=card('Share of reports',esc(pct(share))+' <em>Top '+top.length+'</em>',(top.length===1?'Tag '+esc(top[0].id)+' accounts for ':'Tags '+top.map(r=>esc(r.id)).join(', ')+' account for ')+num(top.reduce((s,r)=>s+r.n,0))+' of '+noun(total,'report')+'.','')
+ }
+ if(focus){
+  cards+=card('Highest single-train share',id(focus)+' <em>'+esc(pct(focus.share))+'</em>','Train '+esc(focus.train[0])+' accounts for '+num(focus.train[1])+' of '+num(focus.n)+' reports. View this pair.',action(focus,false,true),'is-train')
+ }else if(lead){
+  const r=current.slice().sort((x,y)=>y.trains.size-x.trains.size||byCount(x,y))[0];
+  cards+=card('Most reported block · '+id(r),esc(r.block),noun(r.blocks.get(r.block),'report')+' out of '+num(r.n)+' for this tag.',action(r),'is-train')
+ }
+ const options=[['days','Days seen',frequent],['volume','Volume',current.slice().sort(byCount)]];
+ if(ok)options.push(['up','Rising',up],['down','Falling',down],['fresh','Newly seen',fresh]);
+ const choice=options.find(o=>o[0]===insightSort&&o[2].length)||options.find(o=>o[2].length);
+ const optionsHtml='<div role="group" aria-label="Rank tags by" class="switch">'+options.map(([key,label,rows])=>'<button type="button" data-do="iSort:'+key+'" class="'+(choice[0]===key?'on':'')+'" aria-pressed="'+(choice[0]===key)+'" '+(!rows.length?'disabled':'')+'>'+label+' · '+num(rows.length)+'</button>').join('')+'</div>';
+ const top=choice[2].slice(0,F.top),bins=Math.min(n,28);
+ const strip=r=>{
+  let out='';
+  for(let j=0;j<bins;j++){
+   const dates=ds.slice(Math.floor(j*n/bins),Math.floor((j+1)*n/bins));
+   let count=0,seen=0,missing=false;
+   for(const d of dates){
+    const hits=r.log.get(d);if(hits){count+=hits;seen++}
+    const cv=idx.cov.get(d);if(!(cv?.mask&(1<<k))||cv.csv&&!cv.full)missing=true
+   }
+   out+='<i class="'+(missing?'is-gap ':'')+(seen?'is-seen':'')+'" style="--opacity:'+(0.24+0.76*seen/dates.length).toFixed(2)+'" title="'+esc(span(dates)+' · '+noun(count,'report')+(missing?' · incomplete coverage':''))+'"></i>'
+  }
+  return '<span class="is-strip" aria-hidden="true">'+out+'</span>'
+ };
+ const tr=r=>{
+  const prior=ok?'<td>'+(r.p?btn(action(r,true),num(r.p),'is-link','Prior records for Tag '+r.id+' · '+num(r.p)):'0')+'</td><td><span class="'+(r.diff>0?'is-rise':r.diff<0?'is-fall':'')+'">'+abs(r.diff)+'</span></td>':'';
+  const train=r.n&&!F.train?btn(action(r,false,true),'Train '+esc(r.train[0])+' · '+esc(pct(r.share)),'is-link','Train '+r.train[0]+' · '+num(r.train[1])+' of '+num(r.n)+' reports for Tag '+r.id):'—';
+  return '<tr><th scope="row">'+btn(action(r,!r.n),id(r),'is-key','Open '+(r.n?'current':'prior')+' records for Tag '+r.id)+'</th><td><strong>'+num(r.n)+'</strong></td>'+prior+'<td><div class="is-series">'+strip(r)+'<span>'+num(r.log.size)+' / '+num(n)+'</span></div></td><td>'+num(r.trains.size)+'</td>'+(!F.train?'<td>'+train+'</td>':'')+'<td>'+esc(r.block)+'</td><td>'+(r.n?num(r.fallback):'—')+'</td></tr>'
+ };
+ const columns=['Tag','Now',...(ok?['Prior','Change']:[]),'Days seen','Trains',...(!F.train?['Top train share']:[]),'Top block','Fallback times'];
+ const caption=choice[0]==='fresh'?'These tags had zero matching reports in the prior period.':choice[0]==='days'?'Ranked by days with reports, then by volume.':choice[0]==='volume'?'Ranked by matching reports.':'Ranked by absolute change in report count.';
+ const block='<section class="panel is-ranking"><div class="is-header"><div><h2>Tag patterns</h2><p class="sub">'+caption+' Showing '+num(top.length)+' of '+num(choice[2].length)+'.</p></div>'+optionsHtml+'</div><div class="tablewrap" role="region" aria-label="Tag rankings" tabindex="0"><table><thead><tr>'+columns.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+top.map(tr).join('')+'</tbody></table></div><div class="is-keyline"><span><i></i>'+(n>28?'Darker bands show more days with reports per interval':'Day with reports')+'</span><span><i></i>No reports</span>'+(!full||full<n?'<span><i class="is-gap"></i>Missing or partial</span>':'')+'<span>Oldest to newest</span></div></section>';
+ return shell(head+tip+'<div class="is-cards">'+cards+'</div>'+block+'<p class="note">'+(focus?'Highest single-train share considers tags with at least five reports on at least two days. ':'')+'Fallback times use a recorded time or date because the event time was unavailable. Counts describe the filtered reports. Comparing reliability also requires the number of passes per train and tag.</p>')
+}
+
+// Compare two equal calendar windows. The chosen date is only a reference.
+let impactSpan=7,impactLine='',impactKind=0;
+function impactAnchor(){
+ const d=delta(last,-impactSpan);
+ return d<first?first:d
+}
+function impactRange(){
+ if(impactLine!==line){
+  impactLine=line;actionId='';impactKind=k;actionDay=impactAnchor()
+ }
+ if(!actionDay||actionDay<first||actionDay>last)actionDay=impactAnchor();
+ return [delta(actionDay,-impactSpan),delta(actionDay,impactSpan)]
+}
+function setImpactTag(id){
+ impactRange();
+ actionId=String(id);impactKind=k;page=3;pg=0;render();window.scrollTo(0,0)
+}
+const impactPeriods=()=>[T.daylist(delta(actionDay,-impactSpan),delta(actionDay,-1)),T.daylist(delta(actionDay,1),delta(actionDay,impactSpan))];
+function impactApply(){
+ const tag=$('#icTag').value.trim(),day=$('#icDate').value,n=Number($('#icSpan').value);
+ if(!/^\d{1,10}$/.test(tag)||+tag<1){toast('Enter a numeric tag ID.');return}
+ if(!day||day<first||day>last||![7,14,28].includes(n)){toast('Choose a reference date inside the archive.');return}
+ actionId=String(+tag);actionDay=day;impactSpan=n;render()
+}
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='icForm')return;
+ e.preventDefault();
+ if(signed&&page===3&&!busy&&!saving&&!expanding)impactApply()
+});
+function changeImpact(id,v){
+ if(id!=='icKind'||page!==3)return false;
+ if(names[+v])impactKind=+v;
+ render();return true
+}
+function handleImpact(op,v,z){
+ if(op!=='icOpen'||page!==3)return false;
+ const j=+v,[side,offset]=z.split('.').map(Number),ds=impactPeriods()[side];
+ if(!ds||!names[j]||(offset!==undefined&&!ds[offset]))return true;
+ const day=ds[offset];
+ F={...defaultFilter(),tag:actionId,series:F.series,rule:F.rule};
+ searchText='';pg=0;k=j;page=2;more=false;
+ adjust(day||ds[0],day||ds.at(-1));window.scrollTo(0,0);
+ return true
+}
+function impactResults(periods){
+ // Restrict only by the visible comparison controls, sharing the normal record predicate.
+ const saved=F,inc=includeSet,omit=omitSet;
+ try{
+  F={...defaultFilter(),series:saved.series,rule:saved.rule,tag:actionId};
+  includeSet=new Set([actionId]);omitSet=new Set();
+  return periods.map(ds=>{
+   const agg=aggregate(ds,false),trains=new Set(),split={M:0,Q:0};
+   let fallback=0;
+   for(const d of ds)for(const [db,ids] of idx.days.get(d)||[]){
+    const c=db.cols;
+    for(const i of ids)if(c.kind[i]===impactKind&&c.tag[i]===actionId&&meets(c,i)){
+     const train=c.train[i];trains.add(train);split[T.series(train)]++;
+     if(c.timeflag[i])fallback++
+    }
+   }
+   return {ds,agg,trains:trains.size,split,fallback}
+  })
+ }finally{F=saved;includeSet=inc;omitSet=omit}
+}
+function impactChange(before,after,j,mixed){
+ if(mixed)return '<span class="ic-muted">Mixed sources</span>';
+ if([before,after].some(x=>x.ne[j]!==impactSpan||x.partial[j]))return '<span class="ic-muted">Incomplete</span>';
+ const base=before.totals[j],diff=after.totals[j]-base;
+ if(!diff)return '<span class="ic-muted">No change</span>';
+ const sign=diff>0?'+':'−';
+ return '<b class="ic-delta '+(diff>0?'ic-up':'ic-down')+'">'+sign+num(Math.abs(diff))+'</b><small>'+(base?sign+(Math.abs(diff)*100/base).toFixed(1)+'%':'From zero')+'</small>'
+}
+function impactCount(result,j,i){
+ const n=result.ne[j],total=result.totals[j],label=n+' / '+impactSpan+' days'+(result.partial[j]?' · partial':'');
+ const title=(i?'After':'Before')+' · '+names[j]+' · '+num(total)+' reports';
+ return '<td>'+(total?btn('icOpen:'+j+':'+i,num(total)+' '+icon('arrow',13),'ic-link',title):n?'<b>0</b>':'—')+'<small>'+label+'</small></td>'
+}
+function impactPlot(p,i,max){
+ const j=impactKind,daily=p.agg.daily.map(r=>r[j]);
+ const rangeLabel=dateLabel(p.ds[0])+' – '+dateLabel(p.ds.at(-1));
+ const marks=p.ds.map((d,x)=>{
+  const v=daily[x],cv=idx.cov.get(d),partial=cv?.csv&&!cv.full;
+  const title=d+' · '+(v==null?'No coverage':num(v)+' '+names[j]+(partial?' · partial CSV':''));
+  const bars=v==null?'':(impactSpan===7?'<em>'+num(v)+'</em>':'')+'<i style="height:'+(v?Math.max(1.5,v/max*80):0)+'%"></i>';
+  const attr='class="ic-point'+(v==null?' ic-empty':partial?' ic-partial':'')+'" title="'+esc(title)+'" aria-label="'+esc(title)+'"';
+  return v?'<button type="button" data-do="icOpen:'+j+':'+i+'.'+x+'" '+attr+'>'+bars+'</button>':'<span role="img" '+attr+'>'+bars+'</span>'
+ }).join('');
+ const split=F.series==='all'?'M Train '+num(p.split.M)+' &nbsp;·&nbsp; Q Train '+num(p.split.Q):esc(seriesLabel())+' '+num(p.agg.totals[j]);
+ const foot=p.agg.ne[j]?split+' &nbsp;·&nbsp; '+num(p.trains)+' reporting train'+(p.trains===1?'':'s'):'No coverage for this alarm';
+ return '<section class="ic-plot ic-side'+i+'"><div class="ic-row"><b>'+(i?'After':'Before')+'</b><span>'+rangeLabel+'</span></div><div class="ic-graph">'+marks+'</div><div class="ic-row ic-axis"><span>'+dateLabel(p.ds[0])+'</span><span>'+dateLabel(p.ds.at(-1))+'</span></div><p>'+foot+'</p></section>'
+}
+function actions(){
+ const periods=impactPeriods(),tags=idx.h?.meta.tags||[];
+ const choices=new Map(tags.filter(t=>t.A).map(t=>[String(t.A),t]));
+ if(!choices.size)for(const db of data)if(db.meta.line===line)for(const tag of new Set(db.cols.tag))if(tag)choices.set(tag,{A:tag});
+ if(!actionId&&/^\d+$/.test(F.tag))actionId=F.tag;
+ if(!actionId){
+  const count=new Map();
+  for(const d of periods.flat())for(const [db,ids] of idx.days.get(d)||[])for(const i of ids)if(db.cols.kind[i]===impactKind){
+   const t=db.cols.tag[i];count.set(t,(count.get(t)||0)+1)
+  }
+  actionId=rank(count,1)[0]?.[0]||choices.keys().next().value||''
+ }
+ const list=[...choices.values()].sort((a,b)=>a.A-b.A).map(t=>'<option value="'+esc(t.A)+'">'+esc(t.B||'Tag '+t.A)+'</option>').join('');
+ const current=choices.get(actionId);
+ const fields='<form id="icForm" class="ic-controls">'+
+  field('Tag ID','<input id="icTag" type="text" inputmode="numeric" pattern="[0-9]{1,10}" required autocomplete="off" list="icList" value="'+esc(actionId)+'"><datalist id="icList">'+list+'</datalist>')+
+  field('Reference date · HKT','<input id="icDate" type="date" min="'+esc(first)+'" max="'+esc(last)+'" required value="'+esc(actionDay)+'">')+
+  field('Days each side',sel('icSpan',[[7,'7 days'],[14,'14 days'],[28,'28 days']],impactSpan))+
+  '<button class="primary" type="submit">Compare</button><div class="ic-context">Choose a work date or explore a date of interest. The reference day is excluded. No maintenance history is assumed.</div></form>';
+ const dataSets=impactResults(periods),j=impactKind,mixed=mixedSources(periods.flat());
+ const rows=names.map((name,t)=>'<tr><th scope="row"><i style="background:'+colors[t]+'"></i>'+esc(name)+'</th>'+dataSets.map((p,i)=>impactCount(p.agg,t,i)).join('')+'<td>'+impactChange(dataSets[0].agg,dataSets[1].agg,t,mixed)+'</td></tr>').join('');
+ const dates=periods.map((ds,i)=>'<th scope="col">'+(i?'After':'Before')+'<small>'+dateLabel(ds[0])+' – '+dateLabel(ds.at(-1))+'</small></th>').join('');
+ const title='Tag '+actionId+(current?.B?' · '+current.B:'');
+ const reference=new Date(actionDay).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ const results=panel(title,'Excluding '+reference+' · '+seriesLabel()+' · All sources',
+  '<div class="tablewrap"><table class="ic-counts"><thead><tr><th scope="col">Alarm</th>'+dates+'<th scope="col">Change</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<p class="ic-caption">Select a count to inspect its records. A dash means no coverage. '+(mixed?'Changes are hidden because these dates cross the Excel and ATS source boundary.':'Changes require both periods to be fully covered.')+'</p>');
+ const top=Math.max(1,...dataSets.flatMap(p=>p.agg.daily.map(r=>r[j]||0)));
+ const fallback=dataSets.reduce((s,p)=>s+p.fallback,0);
+ const legend=field('Alarm',sel('icKind',names.map((t,x)=>[x,t]),j));
+ const chartBody=dataSets.some(p=>p.agg.ne[j])?'<div class="ic-charts">'+dataSets.map((p,i)=>impactPlot(p,i,top)).join('')+'</div>':blank('No coverage for this alarm in either period.');
+ const partial=dataSets.some(p=>p.agg.partial[j]),gap=dataSets.some(p=>p.agg.ne[j]<impactSpan);
+ const note=(gap?'Grey stripes show missing days. ':'')+(partial?'Amber outlines show partial CSV days. ':'')+(fallback?num(fallback)+' reports use a fallback date or time. ':'');
+ const plot=panel('Daily reports','Tag '+actionId+' · '+names[j]+' · Same scale on both sides',chartBody+
+  '<p class="ic-caption">'+(dataSets.some(p=>p.agg.ne[j])?note:'')+'Traffic and train mix can change. Counts alone cannot establish the effect of maintenance.</p>',legend);
+ return '<div class="ts-impact">'+fields+(actionId?results+plot:blank('Choose a tag ID to compare two periods.'))+'</div>'
+}
+
 function switches(){return wrap('switch',names.map((t,i)=>btn('kind:'+i,t,k===i?'on':'')).join(''))}
 function origin(db,i){
  const m=db.meta,c=db.cols;
@@ -834,42 +1507,9 @@ function origin(db,i){
  return (idx.h.meta.sources[c.fleet[i]]?.file||'Workbook')+' · Log · row '+c.row[i]
 }
 const displayTime=(c,i)=>c.timeflag[i]===3?'time unknown':T.hms(c.ms[i]);
-function records(){
- let count=0;openRows=[];
- for(const d of days().reverse()){
-  if(!inSource(d))continue;
-  let day=[];
-  for(const [db,ids] of idx.days.get(d)||[]){
-   const c=db.cols;
-   for(const i of ids)if(c.kind[i]===k&&meets(c,i)&&(!searchText||T.original(db,i).toLowerCase().includes(searchText.toLowerCase())))day.push([db,i])
-  }
-  if(count+day.length>pg*40&&count<(pg+1)*40){
-   day.sort(([x,i],[y,j])=>y.cols.ms[j]-x.cols.ms[i]);
-   openRows.push(...day.slice(Math.max(0,pg*40-count),(pg+1)*40-count))
-  }
-  count+=day.length
- }
- const rows=openRows.map(([db,i],j)=>{
-  const c=db.cols;
-  return '<tr data-open="'+j+'"><td>'+btn('event:'+j,esc(c.day[i])+' '+displayTime(c,i)+(c.timeflag[i]?' *':''),'link')+'</td>'+[c.tag[i],c.train[i],T.series(c.train[i]),c.vobc[i],c.block[i],c.mode[i],c.speed[i],c.state[i],c.dir[i]].map(v=>td(v||'—')).join('')+'</tr>'
- });
- return wrap('spread',switches()+input('query',searchText,'Search event text'))+'<div class="spacer"></div>'+panel(num(count)+' '+names[k]+' reports','Select a timestamp to read the event. An asterisk marks a date or time taken from the source record.',rows.length?table(['Date and time · HKT','Tag ID','Train','Type','VOBC','Location','Mode','Speed','Status','Direction / reaction'],rows):blank('No matching reports'),wrap('buttons',btn('back',icon('prev'),'','Previous page')+pill((pg+1)+' / '+Math.max(1,Math.ceil(count/40)))+(count>(pg+1)*40?btn('next',icon('next'),'','Next page'):'')))
-}
 function detail(j){
  const [db,i]=openRows[j],c=db.cols,x=db.extra[i],tag=idx.h?.meta.tags.find(t=>t.A===c.tag[i]);
  dialog(T.names[c.kind[i]]+' · Tag '+c.tag[i],'<p>'+esc(c.day[i]+' '+displayTime(c,i)+' HKT · '+origin(db,i))+'</p>'+wrap('event',esc(T.original(db,i)))+'<p>'+esc([tag?.B,tag?.C,tag?.F?'Chainage '+Number(tag.F).toFixed(3):'',c.timeflag[i]===3?'Workbook date only':c.timeflag[i]?'Source timestamp':(T.series(c.train[i])+' Train')].filter(Boolean).join(' · '))+'</p>'+(x?'<details><summary>Additional source fields</summary>'+wrap('event',esc(JSON.stringify(x,null,2)))+'</details>':'')+'<div class="spacer"></div>'+btn('tag:'+c.tag[i],'Analyse tag '+esc(c.tag[i]),'primary'))
-}
-function actions(){
- const tags=idx.h?.meta.tags||[];
- const choices=[...new Set(tags.map(x=>x.A).filter(Boolean))].sort((a,b)=>a-b);
- if(!choices.includes(actionId))actionId=choices.includes(F.tag)?F.tag:choices[0]||'';
- if(!actionId)return blank('No tag table is available for this line.');
- const old=F;F={...defaultFilter(),tag:actionId,series:old.series,rule:old.rule};includeSet=new Set([actionId]);omitSet.clear();
- const before=aggregate(T.daylist(delta(actionDay,-7),delta(actionDay,-1))),after=aggregate(T.daylist(delta(actionDay,1),delta(actionDay,7)));
- F=old;
- return wrap('filters',field('Tag ID',sel('actTag',choices.map(x=>[x,'Tag '+x]),actionId))+field('Work date',input('actDate',actionDay,'','date'))+btn('tag:'+actionId,'Investigate tag'))+'<div class="spacer"></div>'+panel('Seven days before and after','Choose a work date to compare reports for this tag. The work date is excluded. No maintenance log was imported. Only train type and counting rule apply.',table(['Report','Before','After','Change'],names.map((t,j)=>{
- const x=before.totals[j],y=after.totals[j],ok=before.ne[j]===7&&after.ne[j]===7&&!before.partial[j]&&!after.partial[j];return '<tr>'+td(t)+td(x+' · '+before.ne[j]+'/7 days')+td(y+' · '+after.ne[j]+'/7 days')+td(ok&&x?((y-x)*100/x).toFixed(1)+'%':ok?'No baseline':'Partial coverage')+'</tr>'
- })))
 }
 function archive(){
  const start=month+'-01',end=new Date(Date.UTC(+start.slice(0,4),+start.slice(5,7),0)).toISOString().slice(0,10),h=idx.h?.meta,stats=idx.stats;
@@ -894,7 +1534,7 @@ function archive(){
   const m=db.meta,j=data.indexOf(db),raw=originals.has(m.stem+'.csv.gz'),audit=idx.audit.get(db);
   return '<tr>'+td(m.date)+td(num(m.count))+td(num(audit.counted.reduce((sum,n)=>sum+n,0)))+td(num(audit.dups+audit.offDate+(m.skipped||0)))+td(m.first.slice(11,19)+' – '+m.last.slice(11,19))+td((m.bytes/1e6).toFixed(2)+' MB')+'<td>'+pill(m.full?'Day span':'Partial',m.full?'good':'up')+'</td><td>'+(raw?btn('raw:'+j,'Restore CSV','link'):owner()?'Index only':'Owner only')+'</td></tr>'
  });
- return (issues.length?wrap('alert warn',issues.map(esc).join('<br>')):'')+(!sample&&recent.length?wrap('alert warn',icon('clock')+'<b>'+recent.length+(recent.length===1?' date needs a full CSV.':' dates need full CSVs.')+'</b> '+(recent.length===1?'Missing export for ':'Oldest missing export for ')+esc(recent[0])+'. Excel dates are excluded from this checklist.'+btn('gaps','Show dates')):'')+wrap('grid two',info+drive)+(h?panel('Excel sources','Log row counts include repeats. Charts and Records count exact timestamped repeats once. Other alarms and undated records are excluded. Train numbers 1–36 are M Trains and 37+ are Q Trains after locomotive exclusion.',table(['Workbook','Log rows','Non-EMU','Other alarms','No valid date','Imported'],h.sources.map(x=>'<tr>'+td(x.file)+[x.rows,x.nonEmu,x.other,x.invalid,x.ok].map(n=>td(num(n))).join('')+'</tr>'))):'')+panel('Daily ATS exports','Full CSVs can be restored byte for byte. Historical workbooks contain tag data only.',listing.length?table(['Date','ATS events','Counted','Excluded','HKT range','Gzip','Coverage','Original'],listing):blank('Excel history is locked. No later CSVs have been imported.'),owner()?btn('import','Import CSV','primary'):'')
+ return (issues.length?wrap('alert warn',issues.map(esc).join('<br>')):'')+(!sample&&recent.length?wrap('alert warn',icon('clock')+'<b>'+recent.length+(recent.length===1?' date needs a full CSV.':' dates need full CSVs.')+'</b> '+(recent.length===1?'Missing export for ':'Oldest missing export for ')+esc(recent[0])+'. Excel dates are excluded from this checklist.'+btn('gaps','Show dates')):'')+wrap('grid two',info+drive)+(h?panel('Excel sources','Log row counts include repeats. Charts and Records count exact timestamped repeats once. Other alarms and undated records are excluded. Train numbers 1–36 are M Trains. Numbers 37–299 are Q Trains.',table(['Workbook','Log rows','Non-EMU','Other alarms','No valid date','Imported'],h.sources.map(x=>'<tr>'+td(x.file)+[x.rows,x.nonEmu,x.other,x.invalid,x.ok].map(n=>td(num(n))).join('')+'</tr>'))):'')+panel('Daily ATS exports','Full CSVs can be restored byte for byte. Historical workbooks contain tag data only.',listing.length?table(['Date','ATS events','Counted','Excluded','HKT range','Gzip','Coverage','Original'],listing):blank('Excel history is locked. No later CSVs have been imported.'),owner()?btn('import','Import CSV','primary'):'')
 }
 let expanding=false;
 async function loadRange(files){
@@ -920,25 +1560,29 @@ async function loadRange(files){
 
 function render(){
  if(page!==4&&(!a||!b))return;
- let left=page===3?delta(actionDay,-7):page<2?delta(a,-days().length):a;
- const right=page===3?delta(actionDay,7):b;
- const required=Store.pending(line,left,right,page===4);
+ let left=[0,1,5].includes(page)?delta(a,-days().length):a,right=b;
+ if(page===3)[left,right]=impactRange();
+ const normal=[0,1,2,5].includes(page);
+ if(normal&&idx.h&&F.source==='ats')left=left<delta(idx.h.meta.through,1)?delta(idx.h.meta.through,1):left;
+ if(normal&&idx.h&&F.source==='excel')right=right>idx.h.meta.through?idx.h.meta.through:right;
+ const required=left>right&&normal?[]:Store.pending(line,left,right,page===4);
  if(required.length){if(!expanding)loadRange(required);return}
 
  includeSet=new Set(F.tag.split(/[\s,]+/).filter(Boolean));omitSet=new Set(F.omit.split(/[\s,]+/).filter(Boolean));charts=[];document.documentElement.style.setProperty('--active',colors[k]);
- $('#nav').innerHTML=pages.map((t,i)=>btn('page:'+i,t,i===page?'on':'')).join('');
+ $('#nav').innerHTML=[0,5,1,3,2,4].map(i=>'<button data-do="page:'+i+'" class="'+(page===i?'on':'')+'" '+(page===i?'aria-current="page"':'')+'>'+pages[i]+'</button>').join('');
  tools();
  $('#banner').innerHTML=issues.length&&page!==4?wrap('alert warn','Some archive files need attention.'+btn('page:4','Review')):'';
- $('#title').textContent=['Tag performance','Alarm analysis','Tag alarm records','Action impact','Data archive'][page];
+ $('#title').textContent=['Tag performance','Train and tag analysis','Alarm records','Before and after','Data archive','Tag insights'][page];
  $('#eyebrow').innerHTML='<i class="dot" style="background:'+(sample?'#b68c30':'#07977c')+'"></i>'+esc([line,'Shared archive','Latest '+dateLabel(last)+' '+last.slice(0,4)].join('  /  '));
  const lines=[...new Set(data.map(db=>db.meta.line))];
- $('#shortcuts').innerHTML=(lines.length>1?sel('line',lines.map(l=>[l,l]),line):'')+(page<3?btn('shift:-1',icon('prev'),'','Previous period')+wrap('switch',presets.map(([n,t])=>btn('range:'+n,t,((n==='all'&&a===first&&b===last)||(n==='week'&&a===delta(weekEnd(),-6)&&b===weekEnd())||(!isNaN(n)&&a===delta(last,1-n)&&b===last))?'on':'')).join(''))+btn('shift:1',icon('next'),'','Next period'):btn('help',icon('help')+' Help'));
- $('#filters').innerHTML=page<3?filters():page===3?wrap('filters',seriesSwitch()+field('Counting rule',sel('rule',[['all','Unique reports'],['active','Active, no RMF'],['norm','Exclude RMF'],['am','AM only'],['event','Event time only']],F.rule))):'';
- $('#view').innerHTML=page===4?archive():page===3?actions():page===2?records():dashboard()
+ $('#shortcuts').innerHTML=(lines.length>1?sel('line',lines.map(l=>[l,l]),line):'')+(normal?btn('shift:-1',icon('prev'),'','Previous period')+wrap('switch',presets.map(([n,t])=>btn('range:'+n,t,((n==='all'&&a===first&&b===last)||(n==='week'&&a===delta(weekEnd(),-6)&&b===weekEnd())||(!isNaN(n)&&a===delta(last,1-n)&&b===last))?'on':'')).join(''))+btn('shift:1',icon('next'),'','Next period'):btn('help',icon('help')+' Help'));
+ $('#filters').innerHTML=normal?scopeTools():page===3?wrap('filters',seriesSwitch()+field('Counting rule',sel('rule',rulesList,F.rule))):'';
+ $('#view').innerHTML=page===5?insights():page===4?archive():page===3?actions():page===2?records():dashboard()
+
 }
 function download(blob,name){const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)}
 function help(){
- dialog('Shared archive','<p>Open the dashboard using the viewer PIN. Everyone sees the same shared Google Drive tag archive. Filters only change your own view.</p><p>Use Refresh to check for changes now. While open, TagScope checks automatically every five minutes.</p>'+(owner()?'<p>Only share the viewer PIN with people who should see the tag records. The PIN does not provide access to the full ATS exports.</p><p>Choose <b>Import CSV</b> and select one or more full daily Mattron exports named ATS_LINE_YYYY-MM-DD.csv. Wait for the upload confirmation. Keep original files in Drive alongside the compressed tag indexes.</p>':'')+'<p>Sign out on shared devices.</p>'+btn('close','Done','primary'))
+ dialog('Shared archive','<p><b>Overview</b> shows counts, the previous period and the M/Q split. <b>Insights</b> ranks recurring tags, increases and reports concentrated on one train.</p><p><b>Analysis</b> shows hour, train, VOBC and block patterns. Select a heatmap cell to open its records. <b>Compare</b> checks a tag either side of a date you choose.</p><p><b>Check counts</b> explains timestamps and duplicate removal. Summary downloads contain grouped counts. Everyone sees the same Google Drive archive. Filters change only your own view.</p><p>Use Refresh to check for changes now. While open, TagScope checks automatically every five minutes.</p>'+(owner()?'<p>Only share the viewer PIN with people who should see the tag records. The PIN does not provide access to the full ATS exports.</p><p>Choose <b>Import CSV</b> and select one or more full daily Mattron exports named ATS_LINE_YYYY-MM-DD.csv. Wait for the upload confirmation. Keep original files in Drive alongside the compressed tag indexes.</p>':'')+'<p>Sign out on shared devices.</p>'+btn('close','Done','primary'))
 }
 function rules(){
  dialog('How reports are counted','<p><b>Excel history.</b> Only the two supplied Log sheets provide historical events. The tag table supplies lookup details. Each valid EMU alarm keeps its source row. Unrelated alarms and rows without a valid date are excluded.</p><p><b>Train type.</b> M Train covers 1–36. Q Train covers 37 and above after excluding locomotive IDs (300 and above). Select All EMUs for both.</p><p><b>Times.</b> The event timestamp takes priority, followed by the recorded datetime or workbook date. Date-only records show “time unknown”. Unique reports includes passive and RMF events. A date-only record is retained because its exact time is unknown. The counting rule can narrow this.</p><p><b>Coverage.</b> The workbooks cover Missed Tag and TOW. Unexpected Tag counts only appear when recorded. A dash indicates missing coverage. Raw counts are not failure rates.</p><p><b>Updates.</b> Daily imports for TWL begin after the last Excel date. Reports dated within the protected history are excluded from later CSVs. Repeated files are skipped. Exact repeats with the same timestamp, source type, tag, train, VOBC, location and alarm text count once within and across exports. Events dated outside the file day stay in the original CSV and cannot affect other dates.</p>'+btn('close','Done','primary'))
@@ -947,8 +1591,9 @@ function fail(e){if(e.reason==='auth')forget(e.message);else err(e)}
 async function handle(s){
  const [op,v,z]=s.split(':'),j=+v;
  if(op==='close'){modal.close();return}
+ if(op==='copyNote'||op==='exportSummary'||op==='exportDays'){if(signed)handleReview(op,v,z);return}
  if(op==='help')return help();
- if(op==='rules')return rules();
+ if(op==='rules'){if(modal.open)modal.close();return rules()}
  if(op==='full'){const item=charts[j];dialog(item.title,wrap('note',esc(item.context))+'<div class="spacer"></div>'+wrap('chartWrap',item.img)+wrap('cap','<span>'+esc(item.cap)+'</span>'+wrap('buttons',btn('copy:'+j,icon('copy')+' Copy')+btn('save:'+j,icon('save')+' PNG','primary'))),true);return}
  if(op==='save'||op==='copy')return picture(j,op==='copy');
  if(op==='event')return detail(j);
@@ -959,6 +1604,8 @@ async function handle(s){
  if(op==='retry')return synchronize(true);
  if(op==='signout')return endSession();
  if(!signed)return;
+ if(['iNow','iPast','icOpen','daily','cell','records'].includes(op)||op==='day'&&page!==4)rememberView();
+ if(handleReview(op,v,z)||handleImpact(op,v,z)||handleInsight(op,v,z))return;
  if(op==='latest'){page=0;return adjust(delta(last,-13),last)}
  if(op==='loadRange')return render();
  if(op==='sync')return synchronize(false);
@@ -982,7 +1629,7 @@ async function handle(s){
  if(op==='daily'){k=+z;page=2;searchText='';return adjust(v,v)}
  if(op==='day'){
   const end=z==='month'?new Date(Date.UTC(+v.slice(0,4),+v.slice(5,7),0)).toISOString().slice(0,10):z==='week'?delta(v,6):v;
-  if(page===4){F=defaultFilter();page=0;return adjust(v,v)}
+  if(page===4){trail=null;searchText='';k=0;F=defaultFilter();page=0;return adjust(v,v)}
   const left=a>v?a:v,right=b<end?b:end;page=2;return adjust(left,right)
  }
  if(op==='back'||op==='next'){pg=Math.max(0,pg+(op==='back'?-1:1));return render()}
@@ -991,13 +1638,18 @@ async function handle(s){
   F.series=v;
   if(F.train&&v!=='all'&&T.series(F.train)!==v)F.train='';
  }
- if(op==='kind')k=j;
- if(op==='page'||op==='records'){page=op==='page'?j:2;if(op==='records')searchText='';window.scrollTo(0,0)}
+ if(op==='kind'){k=j;searchText=''}
+ if(op==='page'&&j===3&&selectedTag()){setImpactTag(F.tag);return}
+ if(op==='page'||op==='records'){if(op==='page'){trail=null;searchText=''}page=op==='page'?j:2;if(op==='records')searchText='';window.scrollTo(0,0)}
  if(op==='more')more=!more;
  if(op==='reset'){F=defaultFilter();searchText='';more=false;granularity='auto'}
  if(op==='remove')F[v]='';
- if(op==='apply')for(let n of ['tag','train','block','omit'])F[n]=$('#'+n).value.trim();
- if(['tag','train','block'].includes(op)){F[op]=v;if(page===3){F={...defaultFilter(),series:F.series,rule:F.rule,tag:v};page=1;a=delta(actionDay,-7);b=delta(actionDay,7);k=0}window.scrollTo(0,0)}
+ 
+ if(['tag','train','block'].includes(op)){
+  if(op==='block'){F.exactBlock=v;F.block=''}else F[op]=v;
+  if(op==='tag'&&page===2){page=1;searchText='';trail=null}
+  window.scrollTo(0,0)
+ }
  if(op==='cell'){F.tag=v;F.train=z;page=2;searchText='';window.scrollTo(0,0)}
  render()
 }
@@ -1010,17 +1662,23 @@ document.addEventListener('change',e=>{
  const id=e.target.id,v=e.target.value;
  if(!signed||busy||saving||expanding)return;
  if(id==='csv'){const arr=[...e.target.files];e.target.value='';importFiles(arr).catch(fail);return}
- if(['tag','train','block','omit'].includes(id))return;
+ if(changeImpact(id,v))return;
+ if(Object.keys(labels).includes(id)||id==='query'||id==='icDate'||id==='icTag'||id==='icSpan')return;
+ if(id==='order')recordOrder=v;
  if(id==='a'||id==='b'){let x=$('#a').value,y=$('#b').value;if(x>y){if(id==='a')y=x;else x=y}return adjust(x,y)}
  if(id==='line'){line=v;return refresh()}
  if(id==='granularity')granularity=v;
- if(id==='query')searchText=v.trim();
- if(id==='actTag')actionId=v;
- if(id==='actDate'&&v)actionDay=v;
+ 
+ 
+ 
  if(['top','rule','source'].includes(id))F[id]=id==='top'?+v:v;
  pg=0;render()
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&['tag','train','block','omit'].includes(e.target.id))handle('apply')});
+document.addEventListener('keydown',e=>{
+ if(busy||saving||expanding||!signed||!['Enter',' '].includes(e.key))return;
+ const mark=e.target.closest('[data-pick]');if(!mark)return;
+ e.preventDefault();handle(mark.dataset.pick).catch(fail)
+});
 window.addEventListener('beforeunload',e=>{if(saving){e.preventDefault();e.returnValue=true}});
 document.addEventListener('submit',e=>{
  e.preventDefault();if(busy||saving||expanding)return;
