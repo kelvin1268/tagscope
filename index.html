@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qAQatY9khxObqu8wH1mA+znQaDx6pB727N9+9levaTU=' 'sha256-s+RkqtYd8DnPOVkfi4MPHIkaFP9qG4HmHwQQj6JdoS4=' 'sha256-4xk55tVB12hsZB+Ml5T03WaGPXv6hLag5OogDgUUy6M='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>RailPulse · Tag performance</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qAQatY9khxObqu8wH1mA+znQaDx6pB727N9+9levaTU=' 'sha256-s+RkqtYd8DnPOVkfi4MPHIkaFP9qG4HmHwQQj6JdoS4=' 'sha256-Zk6ScyCbN3KPEa3gaRjQ+eRXY4VHQ0V8Ir7XYZWLTpU='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>RailPulse Tag Monitor</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2238%22%20height%3D%2238%22%20viewBox%3D%220%200%2040%2040%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M12%2032l5-6m11%206-5-6%22%20fill%3D%22none%22%20stroke%3D%22%2362efd1%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%229.5%22%20y%3D%226%22%20width%3D%2221%22%20height%3D%2222%22%20rx%3D%226%22%20fill%3D%22white%22%2F%3E%3Crect%20x%3D%2212.2%22%20y%3D%2211.5%22%20width%3D%2215.6%22%20height%3D%228%22%20rx%3D%222.6%22%20fill%3D%22%234939c6%22%2F%3E%3Cpath%20d%3D%22M16.5%209h7%22%20stroke%3D%22%2326235c%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2214.6%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Ccircle%20cx%3D%2225.4%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M14%2016h3.5l1.6-2.4%202.2%204.2%201.6-2.3H26%22%20fill%3D%22none%22%20stroke%3D%22%2386ffdc%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <style>*{box-sizing:border-box}
 :root{--ink:#17243c;--muted:#62718a;--line:#dfe4ed;--bg:#f4f6fb;--purple:#5842d9;--pale:#eeebff;--green:#047c71;--active:#5945df}
@@ -323,6 +323,9 @@ footer span{max-width:100%}
 .brand{white-space:nowrap;letter-spacing:-.7px;gap:9px}
 .brand svg{height:auto;flex-shrink:0}
 .brand b{color:#513ed1;font-weight:720}
+.brand>span{display:block;line-height:1.04}
+.brand small{display:block;font-size:max(10px,.455em);font-weight:700;letter-spacing:.123em;line-height:1.2;text-transform:uppercase;margin-top:3px;color:#425875}
+.signin h1{font-size:clamp(21px,6.45vw,28px);text-wrap:balance}
 .head #tools{gap:9px;flex-wrap:nowrap}
 #tools .accountButton{padding-inline:7px;gap:5px}
 #tools .exportButton{padding:8px 14px}
@@ -434,7 +437,7 @@ footer span{max-width:100%}
 </style></head>
 <body>
 <header><div class="wrap head">
-<b class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#24215c"/><path d="M12 32l5-6m11 6-5-6" fill="none" stroke="#62efd1" stroke-width="2.4" stroke-linecap="round"/><rect x="9.5" y="6" width="21" height="22" rx="6" fill="white"/><rect x="12.2" y="11.5" width="15.6" height="8" rx="2.6" fill="#4939c6"/><path d="M16.5 9h7" stroke="#26235c" stroke-width="1.7" stroke-linecap="round"/><circle cx="14.6" cy="23.4" r="1.7" fill="#24215c"/><circle cx="25.4" cy="23.4" r="1.7" fill="#24215c"/><path d="M14 16h3.5l1.6-2.4 2.2 4.2 1.6-2.3H26" fill="none" stroke="#86ffdc" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rail<b>Pulse</b></span></b>
+<b class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#24215c"/><path d="M12 32l5-6m11 6-5-6" fill="none" stroke="#62efd1" stroke-width="2.4" stroke-linecap="round"/><rect x="9.5" y="6" width="21" height="22" rx="6" fill="white"/><rect x="12.2" y="11.5" width="15.6" height="8" rx="2.6" fill="#4939c6"/><path d="M16.5 9h7" stroke="#26235c" stroke-width="1.7" stroke-linecap="round"/><circle cx="14.6" cy="23.4" r="1.7" fill="#24215c"/><circle cx="25.4" cy="23.4" r="1.7" fill="#24215c"/><path d="M14 16h3.5l1.6-2.4 2.2 4.2 1.6-2.3H26" fill="none" stroke="#86ffdc" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rail<b>Pulse</b> <small>Tag Monitor</small></span></b>
 <nav id="nav" aria-label="Dashboard sections"></nav>
 <div class="buttons" id="tools"></div>
 </div></header>
@@ -443,7 +446,7 @@ footer span{max-width:100%}
 <div class="heading" hidden><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1></div><div id="syncDetail"></div></div>
 <section id="filters"></section>
 <div id="view"></div>
-<footer><span>RailPulse &nbsp; / &nbsp; ATS event analysis</span><span>Hong Kong time (UTC+8) &nbsp; · &nbsp; Alarm counts · Pass totals unavailable</span></footer>
+<footer><span>RailPulse Tag Monitor &nbsp; / &nbsp; ATS event analysis</span><span>Hong Kong time (UTC+8) &nbsp; · &nbsp; Alarm counts · Pass totals unavailable</span></footer>
 </main>
 <dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
 <input type="file" id="csv" multiple accept=".csv" hidden>
@@ -834,7 +837,7 @@ function lockScreen(note='',code=false,loading=false){
  $('#nav').innerHTML='';$('#tools').innerHTML='';$('#banner').innerHTML='';$('#filters').innerHTML='';
  $('.heading').hidden=true;
  $('#view').innerHTML=wrap('entry',wrap('signin',
-  '<div class="eyebrow"><i class="dot"></i> Shared archive</div><h1>'+(loading?'Loading RailPulse':code?'Check your email':adminMode?'Owner sign-in':'Open RailPulse')+'</h1>'+
+  '<div class="eyebrow"><i class="dot"></i> Shared archive</div><h1>'+(loading?'Loading RailPulse Tag Monitor':code?'Check your email':adminMode?'Owner sign-in':'RailPulse Tag Monitor')+'</h1>'+
   '<p class="note">'+(loading?'Retrieving the latest data from Google Drive.':code?'If your email has access, you’ll receive an eight-digit code. It expires in 10 minutes.':adminMode?'Enter the archive owner’s email to request a one-time sign-in code.':'Enter the shared PIN to view the latest tag data.')+'</p>'+
   (loading?'<div class="waitline"></div>':Store.signedIn()?btn('retry','Try again','primary')+btn('signout','Sign out','link'):
   !adminMode?'<form id="viewLogin" autocomplete="off">'+field('Viewer PIN','<input id="viewerPIN" aria-label="Viewer PIN" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required autocomplete="off" placeholder="••••">')+'<button type="submit" class="primary" id="viewerOpen">Open dashboard</button></form>'+btn('adminMode','Owner sign-in','link'):
