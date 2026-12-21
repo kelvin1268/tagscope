@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZUAPeWGZu8RwKB5r5mzma7g/ooQiGFQY4L0VgzWMS/s=' 'sha256-fme+3nh0XT/vrCd44lMKhhTfBkTFkDsAKO4zly60xP8=' 'sha256-5uaqsB7y+hU7jYc50EOBSyY1RelwePRU4Bz14a0qKW4=' 'sha256-pySrEJ+Pum3+Ke//A2slWLRvGPPtMjZdci07oEimtzI='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZUAPeWGZu8RwKB5r5mzma7g/ooQiGFQY4L0VgzWMS/s=' 'sha256-fme+3nh0XT/vrCd44lMKhhTfBkTFkDsAKO4zly60xP8=' 'sha256-PpfONZC3WYAbocGaM5CY1Bopex7Zt6e0AS7D6BWYQlU=' 'sha256-XLiUQ0AGW1bAjAxXP7tBk2ZAqdr278JX9Q/KRrG1K3Q='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>RailPulse Tag Monitor</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2238%22%20height%3D%2238%22%20viewBox%3D%220%200%2040%2040%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M12%2032l5-6m11%206-5-6%22%20fill%3D%22none%22%20stroke%3D%22%2362efd1%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%229.5%22%20y%3D%226%22%20width%3D%2221%22%20height%3D%2222%22%20rx%3D%226%22%20fill%3D%22white%22%2F%3E%3Crect%20x%3D%2212.2%22%20y%3D%2211.5%22%20width%3D%2215.6%22%20height%3D%228%22%20rx%3D%222.6%22%20fill%3D%22%234939c6%22%2F%3E%3Cpath%20d%3D%22M16.5%209h7%22%20stroke%3D%22%2326235c%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2214.6%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Ccircle%20cx%3D%2225.4%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M14%2016h3.5l1.6-2.4%202.2%204.2%201.6-2.3H26%22%20fill%3D%22none%22%20stroke%3D%22%2386ffdc%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <style>*{box-sizing:border-box}
@@ -434,6 +434,17 @@ footer span{max-width:100%}
 }
 @media print{.syncNow{display:none}}
 
+#replayView .driveReplay{min-height:100dvh;padding:18px;display:grid;place-items:center}
+.driveReplay article{width:min(100%,520px);border:1px solid var(--line);border-radius:20px;background:white;padding:clamp(18px,4vw,32px);box-shadow:0 12px 52px #25366212;color:var(--ink)}
+.driveReplay .drTitle{display:flex;align-items:center;justify-content:space-between;color:var(--purple);font-size:12px;letter-spacing:1px}
+.driveReplay h2{margin:18px 0 6px;font-size:23px}
+.driveReplay p,.driveReplay [data-hint]{color:var(--muted);font-size:14px;line-height:1.55;display:block;margin:0}
+.driveReplay .drCard{margin:24px 0 18px;padding:20px;border-radius:12px;background:#f4f4ff;overflow-wrap:anywhere}
+.driveReplay .drCard b{display:block;margin-bottom:8px;font-size:16px}
+.driveReplay.drError .drCard{background:#fff4ea}
+.driveReplay .buttons{flex-wrap:wrap}
+.driveReplay [hidden]{display:none!important}
+.drTag{font-size:11px;letter-spacing:.3px;font-weight:700;color:var(--purple);background:#eeeaff;border-radius:5px;padding:2px 6px;white-space:nowrap}
 #replayView{width:100%;height:100%;max-width:none;max-height:none;overscroll-behavior:contain;border:0;padding:0;margin:0;border-radius:0;background:#f2f5f9}
 body:has(#replayView[open]){overflow:hidden}
 #nav .replayLink{color:var(--purple);white-space:nowrap;display:flex;align-items:center;gap:4px}
@@ -1806,7 +1817,7 @@ function mount(host,options={}){
   $('passes').value=index;
   const {r,i,j}=p;
   setRange(false);show('miniStatus',true);set('miniStatus',verdict(p));$('miniStatus').className=p.margin<0?'alert':'';
-  set('caseName','Tag '+p.id+' · '+events.length+' passes');
+  set('caseName','Tag '+p.id+' · '+events.length+(events.length===1?' pass':' passes'));
   set('subtitle','VOBC '+p.unit+' · '+p.day+' · '+(p.anchored?'Segment '+p.seg:'No verified anchor'));
   set('status','REF2 · '+(p.stat?status(p).toUpperCase()+' READ':'NO GAP'));
   set('fault',p.fault?'2205 · OOW':'No L1 fault 2205');$('fault').className=p.fault?'bad':'';
@@ -1833,10 +1844,14 @@ function mount(host,options={}){
    let tag=list.filter(e=>e.id===+goal.tag);
    requireData(tag.length,'No match for the selected tag. Open a different pair or launch 3D replay from the main menu.');
    let day=tag.filter(e=>e.day===goal.day&&(!goal.unit||+goal.unit===e.unit||+goal.unit===e.r.active));
-   const exact=day.filter(e=>ok(goal.ms)&&[e.r.m,e.ats?msOf('00000000 '+e.ats):null].some(v=>ok(v)&&Math.abs(v-goal.ms)<1000));
+   const exact=day.filter(e=>ok(goal.ms)&&[e.r.m,e.ats?msOf('00000000 '+e.ats):null].some(v=>ok(v)&&(goal.precision?v>=goal.ms&&v<goal.ms+goal.precision:Math.abs(v-goal.ms)<1000)));
    let okMatch=goal.kind===1&&goal.unit&&exact.length===1&&exact[0].fault;
    if(goal.day)notice=okMatch?'One matching passage by tag, date, unit and time. Check event details.':'No unique matching OOW time. Showing related passages only.';
    pick=list.indexOf(okMatch?exact[0]:day[0]||tag[0]);
+  }
+  if(options.link&&list.length===1&&list[0]===options.link){
+   const p=list[0];
+   notice='Drive · 2205 matched at '+clock(p.r.m)+' · C'+p.base+' · '+p.rows.length+' paired cycles'+(p.rows.length<89?' · Limited coverage':'')
   }
   if(list.unmatched)notice+=' '+list.unmatched+' unpaired events excluded.';
   contextNote(notice.trim());events=list;
@@ -1918,7 +1933,16 @@ function mount(host,options={}){
  return ()=>{dead=true;stop();job?.abort();resize.disconnect();scene.dispose();document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',hide)}
 }
 
-return {mount,fromPack};
+function fromBridge(pass,g){
+ const fail='The returned cycles do not match the selected OOW event.';
+ requireData(pass&&g.units.includes(pass.unit)&&pass.id===g.tag&&pass.day===g.day&&Number.isSafeInteger(pass.base)&&Array.isArray(pass.rows)&&pass.rows.length>=3&&pass.rows.length<=89,fail);
+ const rows=pass.rows.map(r=>Object.fromEntries(caseKeys.map(k=>[k,k==='f'?r.f:Number.isSafeInteger(r[k])?r[k]:null])));
+ const event=analyse({unit:pass.unit,id:pass.id,day:pass.day,base:pass.base,rows,meta:cleanMeta(null)});
+ const {r,i}=event;
+ requireData(event.fault&&i>0&&i<rows.length-1&&r.m>=g.ms&&r.m<g.ms+g.precision&&(!g.active||!r.active||r.active===g.active),fail);
+ return event
+}
+return {mount,fromPack,fromBridge};
 })();</script><script>'use strict';
 const $=s=>document.querySelector(s),T=Tags,esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),num=v=>v.toLocaleString('en-US'),dateLabel=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),delta=T.dayplus;
 const colors=['#5842dc','#067f85','#d76a25'],names=['Missed Tag','TOW / OOW','Unexpected'],pages=['Overview','Analysis','Records','Compare','Archive','Insights'];
@@ -1943,31 +1967,138 @@ let data=[],originals=new Set(),issues=[],line='TWL',idx,first,last,a,b,month,pa
 const range=()=>a+' – '+b,days=()=>T.daylist(a,b);
 let signed=null,lastUpdate=0,expiryTimer,authMail='',sending=false,adminMode=false,saving=false;
 const owner=()=>signed?.role==='owner';
-let replayDialog=null,replayCache=[],replayIndex=0;
+let replayDialog=null,replayCache=[],replayIndex=0,driveStop=null;
 function closeReplay(clear=false){
+ driveStop?.();
  if(replayDialog){const d=replayDialog;replayDialog=null;d.close()}
  if(clear){replayCache=[];replayIndex=0}
 }
-function openReplay(context={}){
+function openReplay(context={},source=null){
  if(!signed||replayDialog)return;
  if(modal.open)modal.close();
  const d=document.createElement('dialog'),host=document.createElement('div');
  d.id='replayView';d.setAttribute('aria-label','3D tag replay');d.append(host);document.body.append(d);
- replayDialog=d;let dispose;
- d.addEventListener('close',()=>{if(replayDialog===d)replayDialog=null;dispose?.();d.remove()},{once:true});
+ replayDialog=d;let dispose,cancel;
+ d.addEventListener('close',()=>{if(replayDialog===d)replayDialog=null;cancel?.();dispose?.();d.remove()},{once:true});
  d.showModal();
- try{
-  dispose=RailReplay.mount(host,{
-   context:{line,...context},events:replayCache,index:replayIndex,
+ function display(list,index,link){
+  if(!signed||!d.open||d!==replayDialog)return;
+  host.replaceChildren();
+  const surface=document.createElement('div');host.append(surface);
+  dispose=RailReplay.mount(surface,{
+   context:{line,...context},events:list,index,link,
    lookup:id=>{const t=tagMeta(id);return t?{name:[t.B,t.C].filter(Boolean).join(' · '),kp:t.F!=null&&t.F!==''?Number(t.F):null}:null},
    changed:(list,n)=>{replayCache=list;replayIndex=n},close:()=>closeReplay()
   })
+ }
+ try{
+  if(source)cancel=driveStop=driveReplay(host,d,source,display);
+  else display(replayCache,replayIndex)
  }catch(e){closeReplay();throw e}
 }
+// Resolve the event timestamp inside the alarm. Excel display and receipt times can differ by seconds.
+function replayRequest(db,i){
+ const c=db.cols,text=T.original(db,i);
+ const field=/at time\s*=\s*([^,]+)/i.exec(text)?.[1]?.trim(),exact=field&&T.stamp(field);
+ const unit=n=>/^[1-9]\d{3}$/.test(String(n))?+n:0;
+ const recorder=unit(c.current[i])||unit(/\((?:VOBC\s+)?(\d+)\)/i.exec(text)?.[1]);
+ const active=unit(c.vobc[i]),train=Number(c.train[i]);
+ const pair=Number.isInteger(train)&&train>0&&train<500?[999+train*2,1000+train*2]:[];
+ const units=recorder?[recorder]:pair.length&&(!active||pair.includes(active))?pair:active?[active]:[];
+ const [day,ms]=exact||[c.day[i],c.timeflag[i]===0?c.ms[i]:null];
+ const digits=field?.match(/:\d\d\.(\d+)/)?.[1]?.length||0;
+ const precision=exact?10**(3-Math.min(3,digits)):ms%1000?1:1000;
+ const tag=Number(c.tag[i]);
+ const problem=!Number.isInteger(ms)||!day?'This record has no VOBC event time. An arrival time or date alone cannot identify the passage.':
+    !units.length?'This record has no usable recorder or train number.':
+    !Number.isInteger(tag)||tag<=0?'A numeric Tag ID is required.':'';
+ const goal={tag,day,ms,precision,units,active};
+ return {goal,problem,db,i,context:{tag,unit:recorder||active,block:c.block[i],kind:c.kind[i],day,ms,precision,display:Number.isInteger(ms)?T.hms(ms):'Time unknown'}}
+}
 function openEventReplay(j){
- const pair=openRows[j];if(!pair)return;
- const [db,i]=pair,c=db.cols;
- openReplay({tag:c.tag[i],unit:c.vobc[i]||c.current[i],block:c.block[i],kind:c.kind[i],day:c.day[i],ms:c.timeflag[i]===3?null:c.ms[i],display:displayTime(c,i)})
+ const pair=openRows[j];if(!pair||!signed||pair[0].cols.kind[pair[1]]!==1)return;
+ const source=replayRequest(...pair);
+ openReplay(source.context,source)
+}
+function driveReplay(host,d,source,display){
+ const {goal:g,context,problem,db,i}=source,origin='https://vobc.kelvinw.app',session=signed;
+ const box=document.createElement('section');box.className='driveReplay';
+ box.innerHTML='<article><div class="drTitle"><b>RAILPULSE &nbsp; / &nbsp; 3D REPLAY</b><button type="button" class="plain" data-x>Close</button></div>'+
+  '<h2></h2><p data-info></p><div class="drCard"><b role="status" aria-live="polite"></b><progress class="atsMeter" max="100"></progress><span data-hint></span></div>'+
+  '<div class="buttons"><button type="button" class="primary" data-retry>Retry Drive</button><button type="button" data-focus>Show VOBC</button><button type="button" data-row>Source row</button><button type="button" data-manual>Open local logs</button></div></article>';
+ host.append(box);
+ const el=s=>box.querySelector(s),status=el('[role=status]'),hint=el('[data-hint]'),bar=el('progress'),retry=el('[data-retry]'),focus=el('[data-focus]');
+ el('h2').textContent='Tag '+g.tag+' · Out of window';
+ el('[data-info]').textContent=[g.day,context.display+' HKT',g.units.length?'Recorder '+g.units.join(' / '):'',context.block].filter(Boolean).join(' · ');
+ let pending=null,closed=false;
+ const active=()=>!closed&&d.open&&replayDialog===d&&signed===session&&(!session.expires||session.expires>Date.now());
+ function stop(){
+  closed=true;pending?.end();pending=null;window.removeEventListener('pagehide',stop);
+  if(driveStop===stop)driveStop=null
+ }
+ function failLoad(msg){
+  pending?.end();pending=null;
+  if(!active())return;
+  status.textContent='Replay unavailable';hint.textContent=msg;box.classList.add('drError');
+  bar.hidden=focus.hidden=true;retry.hidden=!!problem
+ }
+ function connect(){
+  if(!active())return;
+  if(problem)return failLoad(problem);
+  pending?.end();
+  retry.hidden=true;bar.hidden=false;bar.removeAttribute('value');
+  box.classList.remove('drError');
+  status.textContent='Opening Rail Log Lab';
+  hint.textContent='If prompted, sign in in the VOBC window. It will close automatically when the paired cycles arrive.';
+  let popup,port,timer,deadline=Date.now()+300000,over=false;
+  function end(received=false){
+   if(over)return;
+   over=true;clearInterval(timer);window.removeEventListener('message',ready);
+   if(port){try{port.postMessage({type:received?'received':'cancel'});port.close()}catch{}}
+   try{if(popup&&!popup.closed)popup.close()}catch{}
+  }
+  pending={end};
+  function ondata({data}){
+   if(over)return;
+   if(!active())return end();
+   deadline=Date.now()+300000;
+   if(data?.type==='progress'){
+    status.textContent=String(data.message).slice(0,200);
+    bar.value=Math.max(0,Math.min(100,+data.pct||0));
+    hint.textContent='Google Drive → VOBC → TagScope. Only the matching cycles are returned.';
+    return
+   }
+   if(data?.type==='error')return failLoad(String(data.message||'The VOBC lookup failed.').slice(0,260));
+   if(data?.type!=='result')return;
+   try{
+    const pass=RailReplay.fromBridge(data.result,g);
+    end(true);pending=null;
+    display([pass],0,pass);stop()
+   }catch(e){if(!box.isConnected)host.replaceChildren(box);failLoad(e.message)}
+  }
+  function ready(e){
+   if(over||port||!active()||!popup||e.origin!==origin||e.source!==popup||e.data?.type!=='rail-replay-ready-v1')return;
+   try{
+    const channel=new MessageChannel();port=channel.port1;port.onmessage=ondata;
+    port.onmessageerror=()=>failLoad('The VOBC reply could not be decoded. Retry Drive.');
+    popup.postMessage({type:'rail-replay-open-v1',goal:g},origin,[channel.port2])
+   }catch{failLoad('The browser could not connect both tabs. Allow pop-ups and retry.')}
+  }
+  window.addEventListener('message',ready);
+  try{popup=window.open(origin+'/dashboard','_blank','popup,width=610,height=660,resizable=yes,scrollbars=yes')}catch{}
+  if(!popup)return failLoad('Allow pop-ups for TagScope and choose Retry Drive.');
+  focus.hidden=false;focus.onclick=()=>{try{popup.focus()}catch{}};
+  timer=setInterval(()=>{
+   if(!active())return end();
+   if(popup.closed)return failLoad('The VOBC window closed before returning a replay. Retry Drive.');
+   if(Date.now()>deadline)return failLoad('VOBC timed out. Check your sign-in and the shared Drive, then retry.')
+  },800)
+ }
+ window.addEventListener('pagehide',stop);
+ retry.onclick=connect;el('[data-x]').onclick=()=>closeReplay();
+ el('[data-row]').onclick=()=>{if(active()){closeReplay();showSource(db,i)}};
+ el('[data-manual]').onclick=()=>{if(active()){stop();display([],0)}};
+ connect();return stop
 }
 
 function lockScreen(note='',code=false,loading=false){
@@ -2949,13 +3080,13 @@ function records(){
  if(pg>=pagesCount){pg=0;return records()}
  const rows=openRows.map(([db,i],j)=>{
   const c=db.cols,flag=c.timeflag[i],originName=db.meta.type==='daily'?'ATS':'Excel';
-  return '<tr data-open="'+j+'"><td>'+btn('event:'+j,esc(c.day[i])+' '+displayTime(c,i),'link')+'</td><td>'+pill(flag===3?'Date only':flag?'Recorded':'Event',flag?'up':'good')+'</td><td>'+btn('tag:'+c.tag[i],esc(c.tag[i]),'link','Analyse tag '+c.tag[i])+'</td>'+[c.train[i],T.series(c.train[i]),c.vobc[i],c.block[i]||'Unknown',c.mode[i],c.speed[i],c.state[i],c.dir[i],originName].map(v=>td(v||'—')).join('')+'</tr>'
+  return '<tr data-open="'+j+'"><td>'+btn('event:'+j,esc(c.day[i])+' '+displayTime(c,i)+(k===1?' <span class="drTag">▶ 3D</span>':''),'link')+'</td><td>'+pill(flag===3?'Date only':flag?'Recorded':'Event',flag?'up':'good')+'</td><td>'+btn('tag:'+c.tag[i],esc(c.tag[i]),'link','Analyse tag '+c.tag[i])+'</td>'+[c.train[i],T.series(c.train[i]),c.vobc[i],c.block[i]||'Unknown',c.mode[i],c.speed[i],c.state[i],c.dir[i]].map(v=>td(v||'—')).join('')+(k===1?'<td>'+btn('sourceRow:'+j,originName+' row','link')+'</td>':td(originName))+'</tr>'
  });
  const pager=wrap('buttons','<button data-do="back" aria-label="Previous page" '+(pg?'':'disabled')+'>'+icon('prev')+'</button>'+pill((pg+1)+' / '+pagesCount)+'<button data-do="next" aria-label="Next page" '+(pg+1<pagesCount?'':'disabled')+'>'+icon('next')+'</button>');
  const controls='<form id="searchForm" class="inline"><input aria-label="Search event text" id="query" type="search" placeholder="Search event text" value="'+esc(searchText)+'"><button type="submit">Search</button>'+(searchText?btn('clearSearch','Clear','plain'):'')+sel('order',[['recent','Newest first'],['oldest','Oldest first']],recordOrder)+'</form>';
  const covered=ds.some(d=>(coverageAt(d)?.mask||0)&(1<<k));
  const msg=covered?'No matching reports. Check filters or clear your search.':'No coverage for this event type on the selected dates.';
- return wrap('spread recHead',switches()+controls)+(k===2&&F.source!=='excel'?atsCoverage(days()):'')+wrap('recordPanel',panel((covered?num(count):'—')+' '+names[k]+' reports','Open a timestamp for the source row or select a tag for analysis.',rows.length?table(['HKT date and time','Time basis','Tag','Train','Type','VOBC','Location','Mode','Speed','Status','Direction / reaction','Source'],rows):blank(msg),pager))
+ return wrap('spread recHead',switches()+controls)+(k===2&&F.source!=='excel'?atsCoverage(days()):'')+wrap('recordPanel',panel((covered?num(count):'—')+' '+names[k]+' reports',k===1?'Select a row for 3D replay from Google Drive. Select the source to read the original alarm.':'Open a timestamp for the source row or select a tag for analysis.',rows.length?table(['HKT date and time','Time basis','Tag','Train','Type','VOBC','Location','Mode','Speed','Status','Direction / reaction','Source'],rows):blank(msg),pager))
 }
 document.addEventListener('submit',e=>{if(e.target.id!=='searchForm')return;e.preventDefault();if(!signed||busy||saving||expanding||exporting)return;searchText=$('#query').value.trim();pg=0;render()});
 function handleReview(op,v,z){
@@ -3245,9 +3376,11 @@ function origin(db,i){
  return (idx.h.meta.sources[c.fleet[i]]?.file||'Workbook')+' · Log · row '+c.row[i]
 }
 const displayTime=(c,i)=>c.timeflag[i]===3?'time unknown':T.hms(c.ms[i]);
-function detail(j){
- const [db,i]=openRows[j],c=db.cols,x=db.extra[i],tag=idx.h?.meta.tags.find(t=>t.A===c.tag[i]);
- dialog(T.names[c.kind[i]]+' · Tag '+c.tag[i],'<p>'+esc(c.day[i]+' '+displayTime(c,i)+' HKT · '+origin(db,i))+'</p>'+wrap('event',esc(T.original(db,i)))+'<p>'+esc([tag?.B,tag?.C,tag?.F?'Chainage '+Number(tag.F).toFixed(3):'',c.timeflag[i]===3?'Workbook date only':c.timeflag[i]?'Source timestamp':(T.series(c.train[i])+' Train')].filter(Boolean).join(' · '))+'</p>'+(x?'<details><summary>Additional source fields</summary>'+wrap('event',esc(JSON.stringify(x,null,2)))+'</details>':'')+'<div class="spacer"></div>'+wrap('buttons',btn('tag:'+c.tag[i],'Analyse tag '+esc(c.tag[i]))+(c.kind[i]===1?btn('replayEvent:'+j,'3D replay','primary'):'')))
+function detail(j){if(openRows[j])showSource(...openRows[j])}
+function showSource(db,i){
+ const j=openRows.findIndex(([source,n])=>db===source&&i===n);
+ const c=db.cols,x=db.extra[i],tag=idx.h?.meta.tags.find(t=>t.A===c.tag[i]);
+ dialog(T.names[c.kind[i]]+' · Tag '+c.tag[i],'<p>'+esc(c.day[i]+' '+displayTime(c,i)+' HKT · '+origin(db,i))+'</p>'+wrap('event',esc(T.original(db,i)))+'<p>'+esc([tag?.B,tag?.C,tag?.F?'Chainage '+Number(tag.F).toFixed(3):'',c.timeflag[i]===3?'Workbook date only':c.timeflag[i]?'Source timestamp':(T.series(c.train[i])+' Train')].filter(Boolean).join(' · '))+'</p>'+(x?'<details><summary>Additional source fields</summary>'+wrap('event',esc(JSON.stringify(x,null,2)))+'</details>':'')+'<div class="spacer"></div>'+wrap('buttons',btn('tag:'+c.tag[i],'Analyse tag '+esc(c.tag[i]))+(c.kind[i]===1&&j>=0?btn('replayEvent:'+j,'3D replay from Drive','primary'):'')))
 }
 function archive(){
  const start=month+'-01',end=new Date(Date.UTC(+start.slice(0,4),+start.slice(5,7),0)).toISOString().slice(0,10),h=idx.h?.meta,stats=idx.stats;
@@ -3337,7 +3470,11 @@ async function handle(s){
  if(op==='rules'){if(modal.open)modal.close();return rules()}
  if(op==='full'){const item=charts[j];dialog(item.title,wrap('note',esc(item.context))+'<div class="spacer"></div>'+wrap('chartWrap',item.img)+wrap('cap','<span>'+esc(item.cap)+'</span>'+wrap('buttons',btn('copy:'+j,icon('copy')+' Copy')+btn('save:'+j,icon('save')+' PNG','primary'))),true);return}
  if(op==='save'||op==='copy')return picture(j,op==='copy');
- if(op==='event')return detail(j);
+ if(op==='sourceRow'&&signed)return detail(j);
+ if(op==='event'&&signed){
+  const pair=openRows[j];if(!pair)return;
+  return pair[0].cols.kind[pair[1]]===1?openEventReplay(j):detail(j)
+ }
  if(op==='replay'&&signed)return openReplay();
  if(op==='replayTag'&&signed)return openReplay({tag:v});
  if(op==='replayEvent'&&signed)return openEventReplay(j);
