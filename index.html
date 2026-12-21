@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZUAPeWGZu8RwKB5r5mzma7g/ooQiGFQY4L0VgzWMS/s=' 'sha256-fme+3nh0XT/vrCd44lMKhhTfBkTFkDsAKO4zly60xP8=' 'sha256-PpfONZC3WYAbocGaM5CY1Bopex7Zt6e0AS7D6BWYQlU=' 'sha256-C5jRq4hYwPdfQw6J6kbO5FEnWASx0ToLySQyYU5MuIw='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZUAPeWGZu8RwKB5r5mzma7g/ooQiGFQY4L0VgzWMS/s=' 'sha256-fme+3nh0XT/vrCd44lMKhhTfBkTFkDsAKO4zly60xP8=' 'sha256-PpfONZC3WYAbocGaM5CY1Bopex7Zt6e0AS7D6BWYQlU=' 'sha256-zo9vcOkIqbUTU6sgotXJAeT4ZVRe+O8B9lU0R/KjLiI='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>RailPulse Tag Monitor</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2238%22%20height%3D%2238%22%20viewBox%3D%220%200%2040%2040%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M12%2032l5-6m11%206-5-6%22%20fill%3D%22none%22%20stroke%3D%22%2362efd1%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%229.5%22%20y%3D%226%22%20width%3D%2221%22%20height%3D%2222%22%20rx%3D%226%22%20fill%3D%22white%22%2F%3E%3Crect%20x%3D%2212.2%22%20y%3D%2211.5%22%20width%3D%2215.6%22%20height%3D%228%22%20rx%3D%222.6%22%20fill%3D%22%234939c6%22%2F%3E%3Cpath%20d%3D%22M16.5%209h7%22%20stroke%3D%22%2326235c%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2214.6%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Ccircle%20cx%3D%2225.4%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M14%2016h3.5l1.6-2.4%202.2%204.2%201.6-2.3H26%22%20fill%3D%22none%22%20stroke%3D%22%2386ffdc%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <style>*{box-sizing:border-box}
@@ -547,6 +547,28 @@ body:has(#replayView[open]){overflow:hidden}
  .rpTable .rpTotal,.rpTable th[scope=row],.rpTable tr:first-child th[rowspan]{min-width:80px}
 }
 @media print{.rpActions,.rpViews{display:none}.rpScroll{max-height:none;overflow:visible}.rpPlot svg{min-width:0}.rpReport .panel{break-inside:avoid}}
+/* Keep daily counts legible in a narrow window and preserve the entire graphic on export. */
+.rpWide{position:relative;overscroll-behavior-x:contain;outline-offset:3px;scrollbar-color:#b8c5d4 #eef3f8}
+.rpWide:focus-visible{outline:2px solid #6255cf}
+.rpTrendTool input#rpTitle{min-width:0;width:180px;height:33px;padding:4px 10px;font-size:13px;font-weight:500}
+.rpTrendTool select#rpScope{max-width:246px}
+.chartWrap svg.dailyGraphic,.grid.main .panel:first-child .chartWrap svg.dailyGraphic{display:block;width:100%;height:auto;max-height:none;min-width:var(--trend-width)}
+.chartWrap .dailyGraphic text{font-family:Arial,sans-serif;font-variant-numeric:tabular-nums}
+.chartWrap .dailyGraphic [data-pick]:hover text,.chartWrap .dailyGraphic [data-pick]:focus-visible text{fill:#06556b;font-weight:700;stroke:#e5f7fb;stroke-width:6px}
+dialog.large:has(.dailyGraphic){max-width:min(98vw,2200px)}
+dialog.large .chartWrap svg.dailyGraphic{min-width:0;max-height:68vh}
+.grid.main:has(.dailyGraphic){grid-template-columns:1fr}
+.grid.main:has(.dailyGraphic)>.panel{min-width:0}
+.grid.main:has(.dailyGraphic) .chartWrap{max-height:none}
+.grid.main:has(.dailyGraphic)>.panel:nth-child(2) .chart{max-height:360px}
+@media(max-width:720px){
+ .rpTrendTool{align-items:flex-start;gap:8px}
+ .rpTrendTool label{width:100%;justify-content:space-between}
+ .rpTrendTool input#rpTitle,.rpTrendTool select#rpScope{width:60%;max-width:none;min-width:0}
+ .rpTrendTool strong{margin-top:4px;font-size:12px}
+ .rpWide .dailyGraphic{max-height:none}
+}
+@media print{.chartWrap svg.dailyGraphic,.grid.main .panel:first-child .chartWrap svg.dailyGraphic{width:100%;min-width:0}.rpTrendTool,.rpRight{display:none}}
 </style></head>
 <body>
 <header><div class="wrap head">
@@ -2179,7 +2201,7 @@ function lockScreen(note='',code=false,loading=false){
  $('.heading').hidden=true;
  $('#view').innerHTML=wrap('entry',wrap('signin',
   '<div class="eyebrow"><i class="dot"></i> Shared archive</div><h1>'+(loading?'Loading RailPulse Tag Monitor':code?'Check your email':adminMode?'Admin sign-in':'RailPulse Tag Monitor')+'</h1>'+
-  '<p class="note">'+(loading?'Retrieving the latest data from Google Drive.':code?'If your email has access, you’ll receive an eight-digit code. It expires in 10 minutes.':adminMode?'Enter your administrator email to receive a one-time code.':location.hash==='#replay'?'Sign in to open 3D replay. VOBC files are processed on this device.':location.hash.startsWith('#progress')?'Sign in to view the weekly tag improvement report.':'Sign in to view the latest tag data.')+'</p>'+
+  '<p class="note">'+(loading?'Retrieving the latest data from Google Drive.':code?'If your email has access, you’ll receive an eight-digit code. It expires in 10 minutes.':adminMode?'Enter your administrator email to receive a one-time code.':location.hash==='#replay'?'Sign in to open 3D replay. VOBC files are processed on this device.':location.hash.startsWith('#progress/trend')?'Sign in to view the daily tag chart.':location.hash.startsWith('#progress')?'Sign in to view the weekly tag improvement report.':'Sign in to view the latest tag data.')+'</p>'+
   (loading?'<div class="waitline"></div>':Store.signedIn()?btn('retry','Try again','primary')+btn('signout','Sign out','link'):
   !adminMode?'<form id="viewLogin" autocomplete="on">'+field('Username','<input id="viewerName" name="username" autocomplete="username" type="text" maxlength="128" autocapitalize="off" spellcheck="false" required>')+field('Password','<input id="viewerPassword" name="password" type="password" maxlength="256" required autocomplete="current-password">')+'<button type="submit" class="primary" id="viewerOpen">Sign in</button></form>'+btn('adminMode','Admin sign-in','link'):
   '<form id="auth" autocomplete="on">'+field('Email address','<input type="email" name="email" autocomplete="email" id="email" required maxlength="180" placeholder="name@example.com" value="'+esc(authMail)+'" '+(code?'readonly':'')+'>')+
@@ -2270,7 +2292,7 @@ function accountMenu(){
 function exportMenu(){
  const summaries=[0,1,5].includes(page)&&a&&b;
  const item=(act,image,title,sub)=>btn(act,icon(image,21)+'<span><b>'+title+'</b><small>'+sub+'</small></span>'+icon('next',16),'menuChoice');
- dialog('Export data',wrap('exportList',(page===6&&rpSheet?item('rpCsv','doc','Progress table · CSV','Export the current report with your filters.'):'')+(summaries?item('summary','doc','Report summary &amp; totals','Copy the summary or save daily and tag totals for these filters.'):'')+
+ dialog('Export data',wrap('exportList',(page===6&&rpMode==='trend'&&rpSheet?item('rpSvg','doc','Daily chart · SVG','Scalable image for PowerPoint with all daily labels.'):'')+(page===6&&rpSheet?item('rpCsv','doc','Progress table · CSV','Export the current report with your filters.'):'')+(summaries?item('summary','doc','Report summary &amp; totals','Copy the summary or save daily and tag totals for these filters.'):'')+
  item(owner()?'exportAll':'switch:exports','save','All tag records · CSV','All dates and lines, including repeats marked for counting. About 345 MB for the Excel history.'+(owner()?'':' Admin sign-in required.'))+
  item(owner()?'backupAll':'switch:exports','folder','Full archive · ZIP','Compressed tag database, tag lookup, original ATS exports and file checksums.'+(owner()?'':' Admin sign-in required.')))+
  '<p class="note">Full exports include the protected Excel records and later ATS data. Dashboard filters only affect the report summary and totals.</p>')
@@ -2293,7 +2315,8 @@ function switchOwner(next){
  adminMode=true;ownerTask=next;lockScreen(next==='sync'?'After verification, choose the daily ATS exports.':next==='exports'?'After verification, select a full export.':'')
 }
 function filterPeriod(){
- const fixed=presets.find(([n])=>(n==='all'&&a===first&&b===last)||(n==='week'&&a===delta(weekEnd(),-6)&&b===weekEnd())||(!isNaN(n)&&a===delta(last,1-n)&&b===last));
+ const end=page===6&&rpMode==='trend'?b:last;
+ const fixed=presets.find(([n])=>(n==='all'&&a===first&&b===last)||(n==='week'&&a===delta(weekEnd(),-6)&&b===weekEnd())||(!isNaN(n)&&a===delta(end,1-n)&&b===end));
  return field('Period',sel('preset',[['custom','Custom dates'],...presets,['prev','← Previous period'],['next','Next period →']],fixed?.[0]||'custom'))
 }
 // Compare first. Only Unexpected alarms can supplement Excel dates.
@@ -2571,9 +2594,9 @@ async function synchronize(initial=false,quiet=false,focusLine='',batch=null){
   if(!data.some(db=>db.meta.line===line))line=data.find(db=>db.meta.type==='history').meta.line;
   $('.heading').hidden=false;
   if(initial||focusLine){
-   const report=initial&&!ownerTask&&location.hash.match(/^#progress(?:\/(20\d\d-\d\d-\d\d))?$/);
+   const report=initial&&!ownerTask&&/^#progress(?:\/|$)/.test(location.hash);
    page=0;k=0;refresh(true,!report);
-   if(report)rpEnter(report[1])
+   if(report)rpFromLink(location.hash)
   }
   else if(packet.updated){
    const oldQuery=searchText,allDates=a===first&&b===last;
@@ -2806,13 +2829,15 @@ const rect=(x,y,w,h,fill,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="
 const tx=(x,y,t,anchor='start',color='#596984',size=12,bold=400)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'" font-weight="'+bold+'">'+esc(t)+'</text>';
 const pick=(a,t,h)=>'<g tabindex="0" role="button" aria-label="'+esc(t)+'" data-pick="'+esc(a)+'"><title>'+esc(t)+'</title>'+h+'</g>';
 function trend(ds,values,j,mini=false,prior=null){
- const color=colors[j];let incomplete=[];let grouped=granularity==='auto'?(ds.length>185?'month':ds.length>35?'week':'day'):granularity;
+ const color=colors[j];let incomplete=[];let grouped=granularity==='auto'?'day':granularity;
+ if(!mini&&grouped==='day'&&ds.length>15)return dailyGraphic(ds,values,ds.map(d=>rpStatus(d,j)),d=>'day:'+d+':day','Total',prior);
  if(!mini&&grouped!=='day'){
   const groups=new Map();
   ds.forEach((d,i)=>{const label=grouped==='week'?startWeek(d):d.slice(0,7)+'-01';if(!groups.has(label))groups.set(label,{sum:0,n:0,expected:0});let o=groups.get(label);o.expected++;if(values[i]!=null){o.sum+=values[i];o.n++}});
   ds=[...groups.keys()];incomplete=[...groups.values()].map(o=>o.n<o.expected);
   values=[...groups.values()].map(o=>o.n?o.sum:null)
  }
+ if(!mini&&grouped!=='day'&&ds.length>15)return dailyGraphic(ds,values,ds.map((d,i)=>values[i]==null?'Missing':incomplete[i]?'Partial':'Covered'),d=>'day:'+d+':'+grouped,grouped==='week'?'Weekly totals':'Monthly totals');
  const w=mini?110:800,h=mini?45:282,L=mini?4:57,R=mini?4:27,U=mini?5:24,B=mini?5:41,y0=h-B;
  const vMax=Math.max(...values,...(prior||[]),1),step=Math.max(1,Math.ceil(vMax/4/Math.pow(10,Math.max(0,Math.floor(Math.log10(vMax))-1)))*Math.pow(10,Math.max(0,Math.floor(Math.log10(vMax))-1))),max=step*4;
  const minV=mini?Math.min(...values.filter(v=>v!=null),vMax)*.92:0;
@@ -2871,17 +2896,21 @@ function chart(title,sub,img,cap='',controls=''){
  const buttons=img?wrap('tools',btn('full:'+index,icon('full'),'','Expand chart to copy or save')):'';
  return panel(title,sub,wrap('chartWrap',img||blank('No matching alarms'))+wrap('cap','<span>'+esc(cap)+'</span>'+controls),buttons)
 }
+function dailyFrame(img){
+ const [,w,h]=img.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+ return img.replace(/^<svg [^>]+>/,'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" font-family="Arial,sans-serif">')
+}
 async function picture(i,copy){
- const {title,context,img,cap}=charts[i],m=img.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),width=+m[1],height=+m[2],w=Math.max(800,width),h=height*w/width+126;
+ const {title,context,cap}=charts[i],img=charts[i].output||charts[i].img,wide=img.includes('class="chart dailyGraphic"'),m=img.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),width=+m[1],height=+m[2],w=Math.max(800,width),h=wide?height:height*w/width+126;
  const ctxText=context.match(/.{1,102}(?:\s|$)/g)||[context];
- const s='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" font-family="Arial,sans-serif">'+rect(0,0,w,h,'white')+tx(20,30,title,'start','#17243c',21,700)+ctxText.slice(0,2).map((v,j)=>tx(20,53+j*15,v)).join('')+'<g transform="translate(22 83) scale('+((w-44)/width)+')">'+img.slice(img.indexOf('>')+1,-6)+'</g>'+tx(20,h-15,cap)+'</svg>';
+ const s=wide?dailyFrame(img):'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" font-family="Arial,sans-serif">'+rect(0,0,w,h,'white')+tx(20,30,title,'start','#17243c',21,700)+ctxText.slice(0,2).map((v,j)=>tx(20,53+j*15,v)).join('')+'<g transform="translate(22 83) scale('+((w-44)/width)+')">'+img.slice(img.indexOf('>')+1,-6)+'</g>'+tx(20,h-15,cap)+'</svg>';
  const image=new Image(),url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));image.src=url;await image.decode();
  const canvas=document.createElement('canvas'),scale=Math.max(1,Math.min(Math.max(2,1800/w),4800/Math.max(w,h)));canvas.width=w*scale;canvas.height=h*scale;canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);
  const png=await new Promise(r=>canvas.toBlob(r));if(!png)throw Error('PNG rendering failed. Try a smaller chart.');
  if(copy){try{await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);toast('Chart copied');return}catch{toast('Clipboard unavailable. Saved a PNG instead.')}}
- download(png,title.replace(/[^\w]+/g,'-')+'-'+b+'.png')
+ download(png,wide?line+'-'+T.keys[k]+'-'+(page===6||granularity==='auto'?'daily':granularity)+'-'+a+'-'+b+'.png':title.replace(/[^\w]+/g,'-')+'-'+b+'.png')
 }
-const presets=[['week','Last full week'],['7','7 days'],['14','14 days'],['30','30 days'],['all','All dates']];
+const presets=[['week','Last full week'],['7','7 days'],['14','14 days'],['30','30 days'],['60','60 days'],['90','90 days'],['120','120 days'],['180','180 days'],['all','All dates']];
 const sources=[['all','All sources'],['excel','Excel logs'],['ats','ATS exports']];
 function inSource(d){
  const end=idx.h?.meta.through||'';
@@ -2933,16 +2962,45 @@ function goBack(){
 }
 // Tag improvement reports. Keep one selected week and independent trend and matrix ranges.
 const rpColors=['#14627e','#e47c2d','#20794a','#189fc5','#a33487','#714da4','#b36334','#344878','#49996b','#d34e5b','#896012','#00837c','#668238','#6756c6','#8393a8'];
-let rpMode='week',rpEnd='',rpRanges={},rpHighlight='470',rpScope='auto',rpSheet=null;
+let rpTitle='Total',rpMode='week',rpEnd='',rpRanges={},rpHighlight='470',rpScope='auto',rpSheet=null;
 const rpRank=map=>rank(map,map.size).map(([id])=>id);
 const rpPeriod=(x,y)=>dateLabel(x)+' – '+fullDay(y);
 function rpReset(){
- rpMode='week';rpEnd='';rpRanges={};rpHighlight='470';rpScope='auto';rpSheet=null
+ rpTitle='Total'; rpMode='week';rpEnd='';rpRanges={};rpHighlight='470';rpScope='auto';rpSheet=null
 }
 function rpWeek(end){
  rpEnd=end;rpMode='week';rpRanges={};rpScope='auto';
  adjust(delta(end,-6),end)
 }
+function rpTimeline(start,end,scope='auto'){
+ page=6;trail=null;searchText='';more=false;rpReset();
+ rpMode='trend';rpScope=scope;
+ const anchor=end>last?last:end<first?first:end;
+ rpEnd=delta(startWeek(anchor),6);
+ adjust(start,end)
+}
+function rpFromLink(hash){
+ const week=hash.match(/^#progress(?:\/(20\d\d-\d\d-\d\d))?$/);
+ if(week){rpEnter(week[1]);return}
+ const match=hash.match(/^#progress\/trend(?:\/(miss|tow|unexpected)(?:\/(20\d\d-\d\d-\d\d)\/(20\d\d-\d\d-\d\d))?)?$/);
+ if(!match){render();return}
+ k=Math.max(0,['miss','tow','unexpected'].indexOf(match[1]));
+ const end=weekEnd()<first?last:weekEnd(),date=new Date(end);
+ const start=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()-3,1)).toISOString().slice(0,10);
+ const [,kind,x,y]=match;
+ const valid=d=>d&&Number.isFinite(Date.parse(d))&&delta(d,0)===d;
+ if(valid(x)&&valid(y)&&x<=y&&x>=first&&y<=last)return rpTimeline(x,y);
+ rpTimeline(start<first?first:start,end)
+}
+function rpRename(value){
+ rpTitle=value.trim().slice(0,72)||'Total';
+ const chart=charts[0],heading=$('#view .dailyGraphic text');
+ if(heading)heading.textContent=rpTitle;
+ if(chart)chart.img=chart.img.replace(/(<text [^>]*>)[^<]*(<\/text>)/,(_,start,end)=>start+esc(rpTitle)+end)
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='rpTitle'&&signed&&page===6&&rpMode==='trend')rpRename(e.target.value)
+});
 function rpEnter(target){
  page=6;trail=null;searchText='';more=false;rpReset();
  const requested=target&&target>=first&&target<=delta(startWeek(last),6)&&new Date(target).getUTCDay()===0&&delta(target,0)===target;
@@ -2975,6 +3033,9 @@ function rpAct(op,v,z,s){
  if(op==='rpView'){rpSwitch(v);return true}
  if(op==='rpWeek'){rpWeek(delta(rpEnd,7*Number(v)));return true}
  if(op==='rpCsv'){rpCsv();return true}
+ if(op==='rpSvg'&&rpMode==='trend'&&charts[0]){
+  download(new Blob([dailyFrame(charts[0].img)],{type:'image/svg+xml;charset=utf-8'}),line+'-'+T.keys[k]+'-daily-'+a+'-'+b+'.svg');return true
+ }
  if(op==='rpOpen'){
   const [,day,id,train]=s.split(':');
   rememberView();
@@ -2984,14 +3045,15 @@ function rpAct(op,v,z,s){
   if(day&&day!=='all'){a=day;b=day}
   page=2;more=false;pg=0;searchText='';window.scrollTo(0,0);render();return true
  }
- if(op==='kind'||op==='reset'){rpScope='auto';if(op==='reset')rpHighlight='470'}
+ if(op==='kind'||op==='reset'){rpTitle='Total';rpScope='auto';if(op==='reset')rpHighlight='470'}
  return false
 }
 function rpChange(id,v){
  if(page!==6)return false;
  if(id==='rpWeek')rpWeek(v);
  else if(id==='rpFocus'){rpHighlight=v;render()}
- else if(id==='rpScope'){rpScope=v;render()}
+ else if(id==='rpScope'){rpTitle='Total';rpScope=v;render()}
+ else if(id==='rpTitle')rpRename(v);
  else return false;
  return true
 }
@@ -3063,43 +3125,101 @@ function rpStack(q,ds,tags,compact=false){
  });
  return svg(w,compact?318+Math.ceil(groups.length/3)*27:Math.max(305,37+groups.length*18),out)
 }
-function rpTrend(q,ds,ids){
- const drop=ids.slice(0,2),split=k===0&&ids.length>2&&!F.tag;
- const opts=[['all','All selected tags'],...(split?[['less','Exclude '+drop.join(' and ')]]:[]),...ids.map(id=>[id,'Tag '+id])];
- const scope=rpScope==='auto'&&split?'less':opts.some(([v])=>v===rpScope)?rpScope:'all';
- const chosen=scope==='all'?ids:scope==='less'?ids.slice(2):[scope];
- const vals=ds.map((d,i)=>q.daily[i][k]==null?null:chosen.reduce((n,id)=>n+(q.byDay.get(d)?.get(id)||0),0));
- const max=Math.max(0,...vals.filter(v=>v!=null)),total=vals.reduce((a,v)=>a+(v||0),0),peak=vals.indexOf(max);
- function plot(compact){
- const w=compact?458:1150,base=310,span=269,left=compact?52:72,right=w-(compact?29:42),dx=(right-left)/Math.max(1,ds.length-1);
- let {out,top}=rpTicks(max||1,base,span,left,right);
- let path='',markers='',lastX=-1000;
- ds.forEach((d,i)=>{
-  const x=ds.length===1?(right+left)/2:left+dx*i,v=vals[i],y=base-span*(v||0)/top;
-  if(i===0||ds.length>1&&i===ds.length-1||x-lastX>80&&x<right-80){
-   out+=tx(x,base+25,dateLabel(d),'middle','#435b72',13,550);lastX=x
-  }
-  if(v==null){out+=rect(x-Math.min(dx*.5,12),base-3,Math.min(dx,24),6,'#cad4e1');return}
-  path+=(i>0&&vals[i-1]!=null?'L':'M')+x+' '+y+' ';
-  const partial=rpStatus(d)==='Partial',r=i===peak?5:ds.length<36?3.5:1.75;
-  let dot='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(partial?'#cc7100':'#14627e')+'"/>';
-  if(i===peak||ds.length<=(compact?7:12))dot+=tx(x,y-13,num(v),'middle','#0d5069',13,700);
-  const title=fullDay(d)+' · '+num(v)+' reports'+(partial?' · Partial':'');
-  const hit='<rect class="hit" x="'+(x-Math.min(18,dx*.46))+'" y="'+(y-13)+'" width="'+Math.min(36,dx*.92)+'" height="26" fill="#fff" fill-opacity="0" pointer-events="all"/>';
-  markers+=v?pick('rpOpen:'+d+':'+(scope==='less'?'!'+drop.join(','):scope),title,dot+hit):dot
- });
- out+='<path d="'+path+'" stroke="#14627e" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3" fill="none"/>'+markers;
- return svg(w,356,out)
+// One calendar date per point. The same geometry is used in the report, fullscreen and exported image.
+function dailyAxis(max){
+ const power=10**Math.floor(Math.log10(Math.max(1,max/6)));
+ const step=[1,1.5,2,2.5,3,4,5,6,8,10].map(v=>v*power).find(v=>Number.isInteger(v)&&v>=max/6)||power*10;
+ return {step,top:Math.max(2,Math.floor(max/step)+1)*step}
+}
+function dailyGraphic(ds,values,status,route,title='Total',prior=null){
+ const n=ds.length,peak=Math.max(0,...values,...(prior||[])),{step,top}=dailyAxis(peak);
+ const w=Math.max(1843,Math.ceil(n*16.46)+131),h=722,base=618,span=541,left=76,right=w-55,dx=(right-left)/n;
+ const X=i=>left+dx*(i+.5),Y=v=>base-span*v/top;
+ const fs=n<=28?23:n<=60?20:17,axisFont=n<=28?21:17;
+ const colour='#a4d5d8',axis='#495667';
+ let out=rect(0,0,w,h,'#fff')+tx(w/2,44,title,'middle','#344556',28,500);
+ // The grid has enough space for labels above the highest reading.
+ for(let v=0;v<=top;v+=step){
+  const y=Y(v);
+  out+=rect(left,y-1,right-left,2,v?'#d9e0e4':'#cbd4da')+tx(left-17,y+6,num(v),'end',axis,axisFont)
  }
+ const stride=Math.max(1,Math.ceil((axisFont*1.65)/dx));
+ const trace=(arr,compare)=>{
+  let path='';
+  arr.forEach((v,i)=>{if(v!=null)path+=(i&&arr[i-1]!=null?'L':'M')+X(i).toFixed(2)+' '+Y(v).toFixed(2)+' '});
+  return path?'<path d="'+path+'" stroke="'+(compare?'#8995aa':colour)+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(compare?3:5)+'" '+(compare?'stroke-dasharray="10 10" ':'')+'fill="none"/>':''
+ };
+ if(prior)out+=trace(prior,true)+tx(right,42,'Dashed line · previous period','end',axis,18);
+ out+=trace(values,false);
+ const boxes=[];
+ let marks='',labels='';
+ ds.forEach((d,i)=>{
+  const x=X(i),v=values[i],state=status[i];
+  if(i%stride===0){
+   const y=base+27;
+   out+='<text x="'+x+'" y="'+y+'" transform="rotate(-45 '+x+' '+y+')" text-anchor="end" font-size="'+axisFont+'" fill="'+axis+'">'+d+'</text>'
+  }
+  if(v==null){
+   marks+='<g><title>'+esc(d+' · '+state)+'</title>'+tx(x,base-17,'–','middle','#8999a7',fs)+'</g>';
+   return
+  }
+  const y=Y(v),partial=state==='Partial',text=dx<40?String(v):num(v);
+  const title=d+' · '+num(v)+(v===1?' report':' reports')+(partial?' · Partial day':'');
+  const radius=partial?5:n===1||((!i||values[i-1]==null)&&(i===n-1||values[i+1]==null))?4:2.5;
+  marks+='<circle cx="'+x+'" cy="'+y+'" r="'+radius+'" fill="'+(partial?'#c06c0d':colour)+'"/>';
+  // Stagger nearby multi-digit counts. Never drop a value or treat absent coverage as zero.
+  const half=fs*text.length*.28+1.6;
+  while(boxes.length&&boxes[0].right<x-half-fs*5)boxes.shift();
+  const free=cy=>cy>=60&&cy<=base-7&&!boxes.some(b=>x-half<b.right&&x+half>b.left&&Math.abs(cy-b.cy)<fs+3);
+  let high=y,low=y;
+  if(half>dx*.55&&v>=100){
+   for(const direction of [-1,1]){
+    const neighbor=values[i+direction];
+    if(neighbor==null)continue;
+    const edge=y+(Y(neighbor)-y)*Math.min(1,half/dx);
+    high=Math.min(high,edge);low=Math.max(low,edge)
+   }
+  }
+  const gap=fs+4,candidates=[];
+  for(let j=0;j<=12;j++)candidates.push(high-fs-6-j*gap,low+fs+5+j*gap);
+  if(v>=100)candidates.sort((u,v)=>Math.abs(y-u)-Math.abs(y-v)+(u>y?4:0)-(v>y?4:0));
+  const cy=candidates.find(free)??y-fs-6;
+  boxes.push({left:x-half,right:x+half,cy});
+  if(Math.abs(y-cy)>fs+9)marks+='<path d="M'+x+' '+y+' V'+(cy+(y>cy?1:-1)*fs*.6)+'" stroke="#91afb3" stroke-width="1.5"/>';
+  const yText=cy+fs*.32;
+  const label='<text data-count="'+v+'" data-date="'+d+'" x="'+x+'" y="'+yText+'" text-anchor="middle" fill="#263741" font-size="'+fs+'" font-weight="500" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">'+text+'</text>';
+  const hitWidth=Math.min(40,dx*.95);
+  const hit='<rect class="hit" x="'+(x-hitWidth/2)+'" y="'+(y-14)+'" width="'+hitWidth+'" height="28" fill="#fff" fill-opacity="0" pointer-events="all"/>';
+  labels+=v?pick(route(d),title,label+hit):'<g><title>'+esc(title)+'</title>'+label+'</g>'
+ });
+ const minWidth=Math.ceil(w*(n<=28?.49:n<=60?.56:.62));
+ return svg(w,h,out+marks+labels,'chart dailyGraphic').replace('<svg ','<svg style="--trend-width:'+minWidth+'px" ')
+}
+function rpTrend(q,ds,ids){
+ const drop=k===0?['467','103']:k===1?['641','639']:[];
+ const split=drop.length>0&&!F.tag&&!F.omit&&ids.some(id=>drop.includes(id));
+ const choices=/^\d+$/.test(rpScope)&&!ids.includes(rpScope)&&!F.tag&&!omitSet.has(rpScope)?[rpScope,...ids]:ids;
+ const opts=[['all','All selected tags'],...(split?[['less','Exclude '+drop.join(' and ')]]:[]),...choices.map(id=>[id,'Tag '+id])];
+ const scope=rpScope==='auto'&&split?'less':opts.some(([v])=>v===rpScope)?rpScope:'all';
  const label=opts.find(([id])=>id===scope)[1];
+ const status=ds.map(d=>rpStatus(d));
+ const vals=ds.map((d,i)=>{
+  const n=q.daily[i][k],tags=q.byDay.get(d);
+  if(n==null||scope==='all')return n;
+  if(scope==='less')return n-drop.reduce((sum,id)=>sum+(tags?.get(id)||0),0);
+  return tags?.get(scope)||0
+ });
+ const max=Math.max(0,...vals),total=vals.reduce((sum,v)=>sum+(v||0),0),peak=vals.indexOf(max);
+ const route=d=>'rpOpen:'+d+':'+(scope==='less'?'!'+drop.join(','):scope);
+ const img=dailyGraphic(ds,vals,status,route,rpTitle);
  const text=num(total)+' reports'+(peak>=0&&max?' · Peak '+num(max)+' on '+fullDay(ds[peak]):'');
- const control=wrap('rpTrendTool',field('Trend series',sel('rpScope',opts,scope))+'<strong>'+esc(text)+'</strong>');
- const cap='One point per day. Gaps indicate missing or filtered dates. Amber dots mark partial coverage.';
- const title=names[k]+' · Daily trend';
- const sub=label+' · '+rpPeriod(a,b);
- const img=plot(false),i=rpFig(title,sub,img,cap);
- rpSheet={name:title,head:['HKT date',label,'Coverage'],rows:ds.map((d,i)=>[d,vals[i],rpStatus(d)])};
- return panel(title,sub,control+rpPlot(img,plot(true))+wrap('note rpCap',cap),rpActions(i,true))
+ const control=wrap('rpTrendTool',field('Trend series',sel('rpScope',opts,scope))+field('Chart title','<input id="rpTitle" type="text" maxlength="72" value="'+esc(rpTitle)+'" placeholder="Total">')+'<strong>'+esc(text)+'</strong>');
+ const cap='Select a count to see the records. Zero means no reports. A dash means no data or a filtered date.'+(status.includes('Partial')?' Amber dots mark partial days.':'');
+ const title=names[k]+' · Daily trend',sub=num(ds.length)+' days · '+rpPeriod(a,b)+' · '+label;
+ const i=rpFig(title,sub,img,cap);
+ rpSheet={name:title,head:['HKT date',label,'Coverage'],rows:ds.map((d,i)=>[d,vals[i],status[i]])};
+ const tool=rpActions(i,true)+btn('full:'+i,icon('full',16),'icon','Fit the full chart to the screen');
+ return panel(title,sub,control+'<div class="chartWrap rpWide" tabindex="0" role="region" aria-label="Daily trend. Scroll for all dates.">'+img+'</div>'+wrap('note rpCap',cap),wrap('buttons rpRight',tool))
 }
 const rpHeat=(count,max)=>count?['#fff1c8','#fee595','#ffd573','#ffc066','#fba25e','#fa8b6a','#f47168'][Math.min(6,Math.ceil(7*count/Math.max(1,max))-1)]:'#fff';
 function rpGridSvg(sheet){
@@ -3199,7 +3319,7 @@ function progressReport(){
  let intro=rpCards(q);
  const partial=ds.filter(d=>rpStatus(d)==='Partial').length;
  if(n!==ds.length||partial)intro+=wrap('alert warn',esc(num(n)+' of '+num(ds.length)+' dates have data for this selection. '+(partial?num(partial)+' dates have partial coverage. ':'')+'Totals include available reports only.'));
- if(!ids.length)return wrap('rpReport',intro+blank(n?'No matching reports. Select another alarm or change the filters.':'No coverage for this alarm and date range.'));
+ if(!ids.length&&!(n&&rpMode==='trend'))return wrap('rpReport',intro+blank(n?'No matching reports. Select another alarm or change the filters.':'No coverage for this alarm and date range.'));
  let view;
  if(rpMode==='trend')view=rpTrend(q,ds,ids);
  else if(rpMode==='matrix')view=rpGrid(q,ds,ids,true);
@@ -3363,8 +3483,9 @@ function dashboard(){
  const prev=ok[k]&&ds.length>1&&(granularity==='day'||granularity==='auto'&&ds.length<=35)&&ds.length<=60;
  const overlay=prev&&priorLine?p.daily.map(row=>row[k]):null;
  const hint=q.ne[k]<n||q.partial[k]?'Available reports only · * marks missing days':countedNoun(q.trains.size,'train')+' · '+countedNoun(q.tags.size,'tag')+' · '+(total/n).toLocaleString('en-US',{maximumFractionDigits:1})+' reports/day';
- const controls=(prev?btn('prior',(overlay?'Hide':'Show')+' prior','plain'):'')+sel('granularity',[['auto','Auto'],['day','Daily'],['week','Weekly'],['month','Monthly']],granularity);
+ const controls=btn('rpDaily','Daily chart','plain','Open the full daily chart for these dates')+(prev?btn('prior',(overlay?'Hide':'Show')+' prior','plain'):'')+sel('granularity',[['day','Daily'],['week','Weekly'],['month','Monthly']],granularity==='auto'?'day':granularity);
  const graph=chart(name+' trend',shortRange(ds)+' · '+seriesLabel()+(overlay?'   /   Dashed line · '+shortRange(h.prev):''),trend(ds,q.daily.map(v=>v[k]),k,false,overlay),hint,wrap('inline',controls));
+ if(ds.length<=15&&(granularity==='auto'||granularity==='day'))charts[charts.length-1].output=dailyGraphic(ds,q.daily.map(v=>v[k]),ds.map(d=>rpStatus(d)),d=>'day:'+d+':day','Total',overlay);
  const tagGraph=chart('Top tags','Ranked by '+name+' reports',bars(q.tags,'tag',F.top),'Select a tag to filter the dashboard.');
  const extra=wrap('grid two',chart(name+' by train','Top '+F.top+' trains',bars(q.trains,'train'),'Select a train to filter')+chart(name+' by location','Reported track block',bars(q.blocks,'block'),'Select a location to filter'));
  let out=head+analystNote(h)+wrap('grid main',graph+tagGraph)+fleetBlock(q);
@@ -3814,7 +3935,7 @@ function render(){
 }
 function download(blob,name){const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)}
 function help(){
- dialog('Shared archive','<p><b>Progress</b> opens the latest Monday to Sunday report. Use the week arrows or pick a week. Choose Daily trend or Tag × train for longer periods. Copy a chart or table into PowerPoint, or select a count to see the underlying records.</p><p><b>Overview</b> shows counts, the previous period and the M/Q split. <b>Insights</b> ranks recurring tags, increases and reports concentrated on one train.</p><p><b>Analysis</b> shows hour, train, VOBC and block patterns. Select a heatmap cell to open its records. <b>Compare</b> checks a tag either side of a date you choose.</p><p><b>Check counts</b> explains timestamps and duplicate removal. Summary downloads contain grouped counts. Everyone sees the same Google Drive archive. Filters change only your own view.</p><p>Use <b>Sync latest data</b> to upload CSV files as owner or to refresh from Drive. The archive is checked every five minutes while open. Last synced shows the most recent saved data change in Hong Kong time. Use <b>Export</b> for summaries or owner downloads.</p>'+(owner()?'<p>Only share the viewer login with people who should see the tag records. The viewer login does not provide access to the full ATS exports.</p><p>Choose <b>Sync latest data</b> and select one or more full daily Mattron exports named ATS_LINE_YYYY-MM-DD.csv. Wait for the upload confirmation. Keep original files in Drive alongside the compressed tag indexes.</p>':'')+'<p>Sign out on shared devices.</p>'+btn('close','Done','primary'))
+ dialog('Shared archive','<p><b>Progress</b> opens the latest Monday to Sunday report. Use the week arrows or pick a week. Daily trend labels every covered day. The default series excludes 467 and 103 for Missed Tag or 641 and 639 for TOW / OOW when present. Choose All selected tags to include them again. Change the chart title before copying to PowerPoint. Copy a chart or table into PowerPoint, or select a count to see the underlying records.</p><p><b>Overview</b> shows counts, the previous period and the M/Q split. <b>Insights</b> ranks recurring tags, increases and reports concentrated on one train.</p><p><b>Analysis</b> shows hour, train, VOBC and block patterns. Select a heatmap cell to open its records. <b>Compare</b> checks a tag either side of a date you choose.</p><p><b>Check counts</b> explains timestamps and duplicate removal. Summary downloads contain grouped counts. Everyone sees the same Google Drive archive. Filters change only your own view.</p><p>Use <b>Sync latest data</b> to upload CSV files as owner or to refresh from Drive. The archive is checked every five minutes while open. Last synced shows the most recent saved data change in Hong Kong time. Use <b>Export</b> for summaries or owner downloads.</p>'+(owner()?'<p>Only share the viewer login with people who should see the tag records. The viewer login does not provide access to the full ATS exports.</p><p>Choose <b>Sync latest data</b> and select one or more full daily Mattron exports named ATS_LINE_YYYY-MM-DD.csv. Wait for the upload confirmation. Keep original files in Drive alongside the compressed tag indexes.</p>':'')+'<p>Sign out on shared devices.</p>'+btn('close','Done','primary'))
 }
 function rules(){
  dialog('How reports are counted','<p><b>Excel history.</b> The Excel logs stay unchanged. Earlier ATS files add missing Unexpected Tag reports only. The tag table supplies lookup details. Each valid EMU alarm keeps its source row. Unrelated alarms and rows without a valid date are excluded.</p><p><b>Train type.</b> M Train covers 1–36. Q Train covers 37 and above after excluding locomotive IDs (300 and above). Select All EMUs for both.</p><p><b>Times.</b> The event timestamp takes priority, followed by the recorded datetime or workbook date. Date-only records show “time unknown”. Unique reports includes passive and RMF events. A date-only record is retained because its exact time is unknown. The counting rule can narrow this.</p><p><b>Coverage.</b> The workbooks cover Missed Tag and TOW. Unexpected Tag counts only appear when recorded. A dash indicates missing coverage. Raw counts are not failure rates.</p><p><b>Updates.</b> All three alarm types are imported after the last Excel date. Repeated files are skipped. Exact repeats with the same timestamp, source type, tag, train, VOBC, location and alarm text count once within and across exports. Events dated outside the file day stay in the original CSV and cannot affect other dates.</p>'+btn('close','Done','primary'))
@@ -3843,6 +3964,7 @@ async function handle(s){
  if(op==='retry')return synchronize(true);
  if(op==='signout')return endSession();
  if(!signed)return;
+ if(op==='rpDaily'){window.scrollTo(0,0);rpTimeline(a,b,'all');return}
  if(op==='page'&&j===6){window.scrollTo(0,0);if(page!==6)rpEnter();return}
  if(rpAct(op,v,z,s))return;
  if(['iNow','iPast','icOpen','daily','cell','records'].includes(op)||op==='day'&&page!==4)rememberView();
@@ -3868,8 +3990,8 @@ async function handle(s){
  if(op==='raw')return restore(j);
  if(op==='month'){month=(j>0?delta(month+'-01',32):delta(month+'-01',-1)).slice(0,7);return render()}
  if(op==='range'){
-  let start=delta(last,-13),end=last;
-  if(v==='all')start=first;else if(v==='week'){end=weekEnd();start=delta(end,-6)}else start=delta(last,1-j);
+  let end=page===6&&rpMode==='trend'?b:last,start;
+  if(v==='all'){start=first;end=last}else if(v==='week'){end=weekEnd();start=delta(end,-6)}else start=delta(end,1-j);
   return adjust(start,end)
  }
  if(op==='shift'){const n=days().length*j;return adjust(delta(a,n),delta(b,n))}
@@ -3921,7 +4043,7 @@ document.addEventListener('change',e=>{
  if(page!==3&&['top','rule','source'].includes(id))return;
  if(id==='a'||id==='b'){let x=$('#a').value,y=$('#b').value;if(x>y){if(id==='a')y=x;else x=y}return adjust(x,y)}
  if(id==='line'){line=v;if(page===6){refresh(true,false);return rpEnter()}return refresh()}
- if(id==='granularity')granularity=v;
+ if(id==='granularity')granularity=v==='day'?'auto':v;
  
  
  
