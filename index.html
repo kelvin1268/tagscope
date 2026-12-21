@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZUAPeWGZu8RwKB5r5mzma7g/ooQiGFQY4L0VgzWMS/s=' 'sha256-fme+3nh0XT/vrCd44lMKhhTfBkTFkDsAKO4zly60xP8=' 'sha256-AFyPPmbdUPVyscmsVJDwjVVmcui76uaL653AhzpjO3I=' 'sha256-5x0avNIq+eA4iHrUdGB3AHkep7jk4fVlWzvJrPCt3k4='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZUAPeWGZu8RwKB5r5mzma7g/ooQiGFQY4L0VgzWMS/s=' 'sha256-fme+3nh0XT/vrCd44lMKhhTfBkTFkDsAKO4zly60xP8=' 'sha256-AFyPPmbdUPVyscmsVJDwjVVmcui76uaL653AhzpjO3I=' 'sha256-sw6OV1VfSEJ+2mpZ+thFedzpyV314D50UgkgxvRBSXk='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>TagMon</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2238%22%20height%3D%2238%22%20viewBox%3D%220%200%2040%2040%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M12%2032l5-6m11%206-5-6%22%20fill%3D%22none%22%20stroke%3D%22%2362efd1%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%229.5%22%20y%3D%226%22%20width%3D%2221%22%20height%3D%2222%22%20rx%3D%226%22%20fill%3D%22white%22%2F%3E%3Crect%20x%3D%2212.2%22%20y%3D%2211.5%22%20width%3D%2215.6%22%20height%3D%228%22%20rx%3D%222.6%22%20fill%3D%22%234939c6%22%2F%3E%3Cpath%20d%3D%22M16.5%209h7%22%20stroke%3D%22%2326235c%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2214.6%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Ccircle%20cx%3D%2225.4%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M14%2016h3.5l1.6-2.4%202.2%204.2%201.6-2.3H26%22%20fill%3D%22none%22%20stroke%3D%22%2386ffdc%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <style>*{box-sizing:border-box}
@@ -569,6 +569,13 @@ dialog.large .chartWrap svg.dailyGraphic{min-width:0;max-height:68vh}
  .rpWide .dailyGraphic{max-height:none}
 }
 @media print{.chartWrap svg.dailyGraphic,.grid.main .panel:first-child .chartWrap svg.dailyGraphic{width:100%;min-width:0}.rpTrendTool,.rpRight{display:none}}
+button.numberSwitch,.tools button.numberSwitch{font-size:12px;line-height:18px;font-weight:550;min-height:32px;gap:7px;border:0;background:transparent;padding:5px 7px;color:#516078;border-radius:7px}
+button.numberSwitch:hover,.tools button.numberSwitch:hover{background:#f1f0fe;color:#4131b4}
+button.numberSwitch:focus-visible{outline:2px solid #6650d6;outline-offset:2px}
+.numberSwitch span{display:inline-flex;align-items:center;width:28px;height:16px;border-radius:12px;background:#79869a;padding:2px;box-sizing:border-box;flex-shrink:0}
+.numberSwitch span:before{content:"";width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #17243c33}
+.numberSwitch[aria-checked=true] span{background:var(--purple);justify-content:flex-end}
+@media print{button.numberSwitch,.tools button.numberSwitch{display:none!important}}
 </style></head>
 <body>
 <header><div class="wrap head">
@@ -3144,6 +3151,38 @@ const svg=(w,h,body,cl='chart')=>'<svg class="'+cl+'" viewBox="0 0 '+w+' '+h+'" 
 const rect=(x,y,w,h,fill,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>';
 const tx=(x,y,t,anchor='start',color='#596984',size=12,bold=400)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'" font-weight="'+bold+'">'+esc(t)+'</text>';
 const pick=(a,t,h)=>'<g tabindex="0" role="button" aria-label="'+esc(t)+'" data-pick="'+esc(a)+'"><title>'+esc(t)+'</title>'+h+'</g>';
+// Store only the presentation preference. The original SVG remains available for exports and re-enabling labels.
+const labelState=new Map(),labelPrefix='TagMon.chartNumbers.';
+function numbersShown(key){
+ if(!labelState.has(key)){
+  let visible=true;
+  try{visible=localStorage.getItem(labelPrefix+key)!=='off'}catch{}
+  labelState.set(key,visible)
+ }
+ return labelState.get(key)
+}
+function numberSwitch(key,title){
+ if(!key)return '';
+ const name=esc('Show numbers for '+title);
+ return '<button type="button" class="numberSwitch" role="switch" aria-checked="'+numbersShown(key)+'" aria-label="'+name+'" title="'+name+'" data-do="numbers:'+key+'"><span aria-hidden="true"></span>Show numbers</button>'
+}
+function toggleNumbers(key){
+ if(!labelState.has(key))return;
+ const show=!numbersShown(key);
+ labelState.set(key,show);
+ try{localStorage.setItem(labelPrefix+key,show?'on':'off')}catch{}
+ for(const button of document.querySelectorAll('[data-do="numbers:'+key+'"]'))button.setAttribute('aria-checked',String(show));
+ for(const label of document.querySelectorAll('[data-plot="'+key+'"] [data-plot-value]')){
+  if(show)label.removeAttribute('display');else label.setAttribute('display','none')
+ }
+}
+const plotText=(...args)=>tx(...args).replace('<text ','<text data-plot-value="" ');
+function plotImage(i,source=charts[i].img){
+ const key=charts[i].numbers;
+ if(!key||!source)return source;
+ const img=source.replace('<svg ','<svg data-plot="'+key+'" ');
+ return numbersShown(key)?img:img.replaceAll('data-plot-value=""','data-plot-value="" display="none"')
+}
 function trend(ds,values,j,mini=false,prior=null){
  const color=colors[j];let incomplete=[];let grouped=granularity==='auto'?'day':granularity;
  if(!mini&&grouped==='day'&&ds.length>15)return dailyGraphic(ds,values,ds.map(d=>rpStatus(d,j)),d=>'day:'+d+':day','Total',prior);
@@ -3171,7 +3210,7 @@ function trend(ds,values,j,mini=false,prior=null){
   if(i%s===0&&ds.length-i>Math.floor(s/2)||i===ds.length-1)labels+=tx(xx,h-13,grouped==='month'?d.slice(0,7):dateLabel(d),'middle');
   if(v===null){if(ds.length<=31)labels+=tx(xx,y0-10,'–','middle','#a2600d',15);return}
   const yy=y(v);
-  labels+=pick('day:'+d+':'+grouped,d+' · '+num(v)+' '+names[j]+(prior?' · prior '+num(prior[i]):'')+(incomplete[i]?' · partial period':''),'<circle cx="'+xx+'" cy="'+yy+'" r="'+(ds.length>45?2:4.7)+'" fill="'+color+'" stroke="#fff" stroke-width="1.8"/>'+(ds.length<=15?tx(xx,yy-12,num(v)+(incomplete[i]?'*':''),'middle','#24334a',12,600):'')+'<rect class="hit" x="'+(xx-8)+'" y="'+(yy-10)+'" width="16" height="20" fill="#ffffff" fill-opacity="0"/>')
+  labels+=pick('day:'+d+':'+grouped,d+' · '+num(v)+' '+names[j]+(prior?' · prior '+num(prior[i]):'')+(incomplete[i]?' · partial period':''),'<circle cx="'+xx+'" cy="'+yy+'" r="'+(ds.length>45?2:4.7)+'" fill="'+color+'" stroke="#fff" stroke-width="1.8"/>'+(ds.length<=15?plotText(xx,yy-12,num(v)+(incomplete[i]?'*':''),'middle','#24334a',12,600):'')+'<rect class="hit" x="'+(xx-8)+'" y="'+(yy-10)+'" width="16" height="20" fill="#ffffff" fill-opacity="0"/>')
  });
  flush();return svg(w,h,html+labels,mini?'spark':'chart')
 }
@@ -3181,7 +3220,7 @@ function bars(map,key,limit=F.top){
  let html='';
  rows.forEach(([label,n],i)=>{
   let yy=6+i*(h-6)/rows.length,mid=yy+(h-6)/rows.length/2,txt=(key==='tag'?'Tag ':key==='train'?'Train ':key==='vobc'&&label!=='Unknown'?'VOBC ':'')+label;
-  html+=pick(key+':'+label,txt+' · '+num(n),tx(0,mid+4,txt,'start','#394862',13,500)+rect(base,mid-7,w-base-61,14,'#f1f3f9',4)+rect(base,mid-7,Math.max(2,(w-base-61)*n/rows[0][1]),14,colors[k],4)+tx(w-2,mid+4,num(n),'end','#24334a',13,600))
+  html+=pick(key+':'+label,txt+' · '+num(n),tx(0,mid+4,txt,'start','#394862',13,500)+rect(base,mid-7,w-base-61,14,'#f1f3f9',4)+rect(base,mid-7,Math.max(2,(w-base-61)*n/rows[0][1]),14,colors[k],4)+plotText(w-2,mid+4,num(n),'end','#24334a',13,600))
  });return svg(w,h,html)
 }
 function heat(q){
@@ -3199,7 +3238,7 @@ function heat(q){
   let yy=34+j*31;out+=pick('train:'+t,'Train '+t,tx(6,yy+18,'Train '+t,'start','#334361',13,500))+tx(w-5,yy+18,num(rowTotal(t)),'end','#334361',13,600);
   tags.forEach(([id],i)=>{let n=q.cells.get(id+':'+t)||0,z=n?Math.sqrt(n/max):0;
    let color=colors[k],fill=n?'#'+[1,3,5].map(ii=>Math.round(255+(parseInt(color.slice(ii,ii+2),16)-255)*(.1+.9*z)).toString(16).padStart(2,'0')).join(''):'#f3f5f9';
-   out+=pick('cell:'+id+':'+t,'Train '+t+' × Tag '+id+' · '+num(n),rect(94+i*cw,yy,cw-3,28,fill,4)+tx(94+(i+.5)*cw,yy+18,n?num(n):'·','middle',z>.52?'white':n?'#263854':'#b3bcca',13,550))
+   out+=pick('cell:'+id+':'+t,'Train '+t+' × Tag '+id+' · '+num(n),rect(94+i*cw,yy,cw-3,28,fill,4)+plotText(94+(i+.5)*cw,yy+18,n?num(n):'·','middle',z>.52?'white':n?'#263854':'#b3bcca',13,550))
   })
  });
  return svg(w,h,out)
@@ -3207,17 +3246,17 @@ function heat(q){
 function subtitle(){
  return [line,range()+' HKT',seriesLabel(),rulesList.find(x=>x[0]===F.rule)?.[1],sources.find(s=>s[0]===F.source)?.[1],...selectedExtras().map(filterText),sample&&'Sample'].filter(Boolean).join('  ·  ')
 }
-function chart(title,sub,img,cap='',controls=''){
- const index=charts.push({title,sub,img,cap,context:subtitle()})-1;
- const buttons=img?wrap('tools',btn('full:'+index,icon('full'),'','Expand chart to copy or save')):'';
- return panel(title,sub,wrap('chartWrap',img||blank('No matching alarms'))+wrap('cap','<span>'+esc(cap)+'</span>'+controls),buttons)
+function chart(title,sub,img,cap='',controls='',numbers=''){
+ const index=charts.push({title,sub,img,cap,numbers,context:subtitle()})-1;
+ const buttons=img?wrap('tools',numberSwitch(numbers,title)+btn('full:'+index,icon('full'),'','Expand chart to copy or save')):'';
+ return panel(title,sub,wrap('chartWrap',plotImage(index)||blank('No matching alarms'))+wrap('cap','<span>'+esc(cap)+'</span>'+controls),buttons)
 }
 function dailyFrame(img){
  const [,w,h]=img.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
  return img.replace(/^<svg [^>]+>/,'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" font-family="Arial,sans-serif">')
 }
 async function picture(i,copy){
- const {title,context,cap}=charts[i],img=charts[i].output||charts[i].img,wide=img.includes('class="chart dailyGraphic"'),m=img.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),width=+m[1],height=+m[2],w=Math.max(800,width),h=wide?height:height*w/width+126;
+ const {title,context,cap}=charts[i],img=plotImage(i,charts[i].output),wide=img.includes('class="chart dailyGraphic"'),m=img.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),width=+m[1],height=+m[2],w=Math.max(800,width),h=wide?height:height*w/width+126;
  const ctxText=context.match(/.{1,102}(?:\s|$)/g)||[context];
  const s=wide?dailyFrame(img):'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" font-family="Arial,sans-serif">'+rect(0,0,w,h,'white')+tx(20,30,title,'start','#17243c',21,700)+ctxText.slice(0,2).map((v,j)=>tx(20,53+j*15,v)).join('')+'<g transform="translate(22 83) scale('+((w-44)/width)+')">'+img.slice(img.indexOf('>')+1,-6)+'</g>'+tx(20,h-15,cap)+'</svg>';
  const image=new Image(),url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));image.src=url;await image.decode();
@@ -3350,7 +3389,7 @@ function rpAct(op,v,z,s){
  if(op==='rpWeek'){rpWeek(delta(rpEnd,7*Number(v)));return true}
  if(op==='rpCsv'){rpCsv();return true}
  if(op==='rpSvg'&&rpMode==='trend'&&charts[0]){
-  download(new Blob([dailyFrame(charts[0].img)],{type:'image/svg+xml;charset=utf-8'}),line+'-'+T.keys[k]+'-daily-'+a+'-'+b+'.svg');return true
+  download(new Blob([dailyFrame(plotImage(0))],{type:'image/svg+xml;charset=utf-8'}),line+'-'+T.keys[k]+'-daily-'+a+'-'+b+'.svg');return true
  }
  if(op==='rpOpen'){
   const [,day,id,train]=s.split(':');
@@ -3387,19 +3426,19 @@ function rpCards(q){
  }).join('')+'</div>'
 }
 function rpActions(i,table=false){
- return wrap('buttons rpActions',(i>=0?btn('copy:'+i,icon('copy',15)+' Copy','plain','Copy image for PowerPoint')+btn('save:'+i,icon('save',15)+' PNG','plain','Save PNG image'):'')+
+ return wrap('buttons rpActions',(i>=0?numberSwitch(charts[i].numbers,charts[i].title)+btn('copy:'+i,icon('copy',15)+' Copy','plain','Copy image for PowerPoint')+btn('save:'+i,icon('save',15)+' PNG','plain','Save PNG image'):'')+
   (table?btn('rpCsv',icon('doc',15)+' CSV','plain','Save table as CSV'):btn('full:'+i,icon('full',16),'icon','Enlarge chart')))
 }
-function rpFig(title,sub,img,cap='',table=false){
+function rpFig(title,sub,img,cap='',table=false,numbers=''){
  if(!img)return -1;
- return charts.push({title,context:subtitle()+(sub?' · '+sub:''),img,cap})-1
+ return charts.push({title,context:subtitle()+(sub?' · '+sub:''),img,cap,numbers})-1
 }
 function rpPlot(img,compact){
  return wrap('chartWrap rpPlot',img+compact.replace('class="chart"','class="chart rpCompact"'))
 }
 function rpChart(title,sub,img,cap,compact){
- const i=rpFig(title,sub,img,cap);
- return panel(title,sub,rpPlot(img,compact)+wrap('note rpCap',esc(cap)),rpActions(i))
+ const i=rpFig(title,sub,img,cap,false,'weeklyStack');
+ return panel(title,sub,rpPlot(plotImage(i),plotImage(i,compact))+wrap('note rpCap',esc(cap)),rpActions(i))
 }
 function rpTicks(limit,base,span,left,right){
  let out='',pow=10**Math.floor(Math.log10(Math.max(1,limit/4)));
@@ -3433,10 +3472,10 @@ function rpStack(q,ds,tags,compact=false){
    const h=span*hits/top;y-=h;
    const label=g.length>1?'Other tags':'Tag '+g[0];
    out+=pick('rpOpen:'+d+':'+g.join(','),dateLabel(d)+' · '+label+' · '+num(hits),rect(x-bar/2,y,bar,h,rpColors[j])+
-    (h>=23?tx(x,y+h/2+4,num(hits),'middle',j===1?'#361d06':'#fff',13,700):''))
+    (h>=23?plotText(x,y+h/2+4,num(hits),'middle',j===1?'#361d06':'#fff',13,700):''))
   });
   const val=count==null?(compact?'—':status==='Filtered'?'Filtered':'No data'):num(count)+(status==='Partial'?'*':'');
-  const label=tx(x,y-9,val,'middle',count==null?'#7a899d':'#172a43',13,700)+tx(x,base+22,dateLabel(d),'middle','#243c56',compact?12:14,600)+tx(x,base+40,dayNames[new Date(d).getUTCDay()],'middle','#60758b',12);
+  const label=(count==null?tx:plotText)(x,y-9,val,'middle',count==null?'#7a899d':'#172a43',13,700)+tx(x,base+22,dateLabel(d),'middle','#243c56',compact?12:14,600)+tx(x,base+40,dayNames[new Date(d).getUTCDay()],'middle','#60758b',12);
   out+=count?pick('rpOpen:'+d,dateLabel(d)+' · '+num(count)+' reports',label):label
  });
  return svg(w,compact?318+Math.ceil(groups.length/3)*27:Math.max(305,37+groups.length*18),out)
@@ -3501,9 +3540,9 @@ function dailyGraphic(ds,values,status,route,title='Total',prior=null){
   if(v>=100)candidates.sort((u,v)=>Math.abs(y-u)-Math.abs(y-v)+(u>y?4:0)-(v>y?4:0));
   const cy=candidates.find(free)??y-fs-6;
   boxes.push({left:x-half,right:x+half,cy});
-  if(Math.abs(y-cy)>fs+9)marks+='<path d="M'+x+' '+y+' V'+(cy+(y>cy?1:-1)*fs*.6)+'" stroke="#91afb3" stroke-width="1.5"/>';
+  if(Math.abs(y-cy)>fs+9)marks+='<path data-plot-value="" d="M'+x+' '+y+' V'+(cy+(y>cy?1:-1)*fs*.6)+'" stroke="#91afb3" stroke-width="1.5"/>';
   const yText=cy+fs*.32;
-  const label='<text data-count="'+v+'" data-date="'+d+'" x="'+x+'" y="'+yText+'" text-anchor="middle" fill="#263741" font-size="'+fs+'" font-weight="500" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">'+text+'</text>';
+  const label='<text data-plot-value="" data-count="'+v+'" data-date="'+d+'" x="'+x+'" y="'+yText+'" text-anchor="middle" fill="#263741" font-size="'+fs+'" font-weight="500" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">'+text+'</text>';
   const hitWidth=Math.min(40,dx*.95);
   const hit='<rect class="hit" x="'+(x-hitWidth/2)+'" y="'+(y-14)+'" width="'+hitWidth+'" height="28" fill="#fff" fill-opacity="0" pointer-events="all"/>';
   labels+=v?pick(route(d),title,label+hit):'<g><title>'+esc(title)+'</title>'+label+'</g>'
@@ -3530,12 +3569,12 @@ function rpTrend(q,ds,ids){
  const img=dailyGraphic(ds,vals,status,route,rpTitle);
  const text=num(total)+' reports'+(peak>=0&&max?' · Peak '+num(max)+' on '+fullDay(ds[peak]):'');
  const control=wrap('rpTrendTool',field('Trend series',sel('rpScope',opts,scope))+field('Chart title','<input id="rpTitle" type="text" maxlength="72" value="'+esc(rpTitle)+'" placeholder="Total">')+'<strong>'+esc(text)+'</strong>');
- const cap='Select a count to see the records. Zero means no reports. A dash means no data or a filtered date.'+(status.includes('Partial')?' Amber dots mark partial days.':'');
+ const cap='Select a point to see its records. Zero means no reports. A dash means no data or a filtered date.'+(status.includes('Partial')?' Amber dots mark partial days.':'');
  const title=names[k]+' · Daily trend',sub=num(ds.length)+' days · '+rpPeriod(a,b)+' · '+label;
- const i=rpFig(title,sub,img,cap);
+ const i=rpFig(title,sub,img,cap,false,'trend');
  rpSheet={name:title,head:['HKT date',label,'Coverage'],rows:ds.map((d,i)=>[d,vals[i],status[i]])};
  const tool=rpActions(i,true)+btn('full:'+i,icon('full',16),'icon','Fit the full chart to the screen');
- return panel(title,sub,control+'<div class="chartWrap rpWide" tabindex="0" role="region" aria-label="Daily trend. Scroll for all dates.">'+img+'</div>'+wrap('note rpCap',cap),wrap('buttons rpRight',tool))
+ return panel(title,sub,control+'<div class="chartWrap rpWide" tabindex="0" role="region" aria-label="Daily trend. Scroll for all dates.">'+plotImage(i)+'</div>'+wrap('note rpCap',cap),wrap('buttons rpRight',tool))
 }
 const rpHeat=(count,max)=>count?['#fff1c8','#fee595','#ffd573','#ffc066','#fba25e','#fa8b6a','#f47168'][Math.min(6,Math.ceil(7*count/Math.max(1,max))-1)]:'#fff';
 function rpGridSvg(sheet){
@@ -3788,10 +3827,10 @@ function dashboard(){
  if(!total)return head+blank(q.ne[k]?'No matching reports on the available dates. Clear filters or change the alarm type.':'No recorded coverage for this alarm and date range. A missing day cannot be counted as zero.');
  if(page===1){
   const info=breakdown(ds);
-  const matrix=chart(name+' heatmap','Train × tag · Top '+F.top+' by report count',heat(q),'Totals sum the visible cells. Select a cell to inspect its records.',btn('records','View records '+icon('next',14),'textlink'));
-  const byV=chart('Reports by VOBC','Reporting controller ID',bars(info.vobcs,'vobc'),'Select a VOBC to filter this view.');
-  const byTrain=chart('Reports by train','Train number · '+seriesLabel(),bars(q.trains,'train'),'Select a train to filter this view.');
-  const byBlock=chart('Reports by location','Reported track block',bars(q.blocks,'block'),'Select a block to filter this view.');
+  const matrix=chart(name+' heatmap','Train × tag · Top '+F.top+' by report count',heat(q),'Totals sum the visible cells. Select a cell to inspect its records.',btn('records','View records '+icon('next',14),'textlink'),'matrix');
+  const byV=chart('Reports by VOBC','Reporting controller ID',bars(info.vobcs,'vobc'),'Select a VOBC to filter this view.','','vobc');
+  const byTrain=chart('Reports by train','Train number · '+seriesLabel(),bars(q.trains,'train'),'Select a train to filter this view.','','train');
+  const byBlock=chart('Reports by location','Reported track block',bars(q.blocks,'block'),'Select a block to filter this view.','','location');
   const list=(map,key)=>rank(map,30).map(([v,n])=>'<button class="measure" data-do="'+key+':'+esc(v)+'"><span>'+esc(v)+'</span><span class="track"><i style="width:'+100*n/total+'%"></i></span><strong>'+num(n)+'</strong><span>'+pc(n,total)+'</span></button>').join('');
   const mode=panel('Operating context','Select a mode or VOBC status to filter reports.','<h3>Train mode</h3>'+list(info.mode,'mode')+'<h3>VOBC status</h3>'+list(info.states,'state'));
   return head+fleetBlock(q)+matrix+'<div class="spacer"></div>'+timeGrid(h,info)+wrap('grid two',byTrain+byV+byBlock+mode)
@@ -3800,10 +3839,10 @@ function dashboard(){
  const overlay=prev&&priorLine?p.daily.map(row=>row[k]):null;
  const hint=q.ne[k]<n||q.partial[k]?'Available reports only · * marks missing days':countedNoun(q.trains.size,'train')+' · '+countedNoun(q.tags.size,'tag')+' · '+(total/n).toLocaleString('en-US',{maximumFractionDigits:1})+' reports/day';
  const controls=btn('rpDaily','Daily chart','plain','Open the full daily chart for these dates')+(prev?btn('prior',(overlay?'Hide':'Show')+' prior','plain'):'')+sel('granularity',[['day','Daily'],['week','Weekly'],['month','Monthly']],granularity==='auto'?'day':granularity);
- const graph=chart(name+' trend',shortRange(ds)+' · '+seriesLabel()+(overlay?'   /   Dashed line · '+shortRange(h.prev):''),trend(ds,q.daily.map(v=>v[k]),k,false,overlay),hint,wrap('inline',controls));
+ const graph=chart(name+' trend',shortRange(ds)+' · '+seriesLabel()+(overlay?'   /   Dashed line · '+shortRange(h.prev):''),trend(ds,q.daily.map(v=>v[k]),k,false,overlay),hint,wrap('inline',controls),'trend');
  if(ds.length<=15&&(granularity==='auto'||granularity==='day'))charts[charts.length-1].output=dailyGraphic(ds,q.daily.map(v=>v[k]),ds.map(d=>rpStatus(d)),d=>'day:'+d+':day','Total',overlay);
- const tagGraph=chart('Top tags','Ranked by '+name+' reports',bars(q.tags,'tag',F.top),'Select a tag to filter the dashboard.');
- const extra=wrap('grid two',chart(name+' by train','Top '+F.top+' trains',bars(q.trains,'train'),'Select a train to filter')+chart(name+' by location','Reported track block',bars(q.blocks,'block'),'Select a location to filter'));
+ const tagGraph=chart('Top tags','Ranked by '+name+' reports',bars(q.tags,'tag',F.top),'Select a tag to filter the dashboard.','','tag');
+ const extra=wrap('grid two',chart(name+' by train','Top '+F.top+' trains',bars(q.trains,'train'),'Select a train to filter','','train')+chart(name+' by location','Reported track block',bars(q.blocks,'block'),'Select a location to filter','','location'));
  let out=head+analystNote(h)+wrap('grid main',graph+tagGraph)+fleetBlock(q);
  if(n===7&&!F.weekday)out+=chart('Seven-day review','Daily reports and change from the previous seven days',weekChart(q,p,ds,h.mix||h.prev.length!==7),'A dash indicates missing coverage or an unavailable comparison.')+'<div class="spacer"></div>';
  return out+extra
@@ -4263,7 +4302,8 @@ async function handle(s){
  if(op==='copyNote'||op==='exportSummary'||op==='exportDays'){if(signed)handleReview(op,v,z);return}
  if(op==='help')return help();
  if(op==='rules'){if(modal.open)modal.close();return rules()}
- if(op==='full'){const item=charts[j];dialog(item.title,wrap('note',esc(item.context))+'<div class="spacer"></div>'+wrap('chartWrap',item.img)+wrap('cap','<span>'+esc(item.cap)+'</span>'+wrap('buttons',btn('copy:'+j,icon('copy')+' Copy')+btn('save:'+j,icon('save')+' PNG','primary'))),true);return}
+ if(op==='numbers'){toggleNumbers(v);return}
+ if(op==='full'){const item=charts[j];dialog(item.title,wrap('note',esc(item.context))+'<div class="spacer"></div>'+wrap('chartWrap',plotImage(j))+wrap('cap','<span>'+esc(item.cap)+'</span>'+wrap('buttons',numberSwitch(item.numbers,item.title)+btn('copy:'+j,icon('copy')+' Copy')+btn('save:'+j,icon('save')+' PNG','primary'))),true);return}
  if(op==='save'||op==='copy')return picture(j,op==='copy');
  if(op==='sourceRow'&&signed)return detail(j);
  if(op==='event'&&signed){
