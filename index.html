@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZUAPeWGZu8RwKB5r5mzma7g/ooQiGFQY4L0VgzWMS/s=' 'sha256-fme+3nh0XT/vrCd44lMKhhTfBkTFkDsAKO4zly60xP8=' 'sha256-PpfONZC3WYAbocGaM5CY1Bopex7Zt6e0AS7D6BWYQlU=' 'sha256-zo9vcOkIqbUTU6sgotXJAeT4ZVRe+O8B9lU0R/KjLiI='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZUAPeWGZu8RwKB5r5mzma7g/ooQiGFQY4L0VgzWMS/s=' 'sha256-fme+3nh0XT/vrCd44lMKhhTfBkTFkDsAKO4zly60xP8=' 'sha256-VgHKdgsOswsPaY2wyzNhXp4LkGyDMfU16ZFCjzj55Bw=' 'sha256-qDZUJzDXgglfjgfXYrKy+IB/K9WZdIkUdkt+gMrvxs4='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>RailPulse Tag Monitor</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2238%22%20height%3D%2238%22%20viewBox%3D%220%200%2040%2040%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M12%2032l5-6m11%206-5-6%22%20fill%3D%22none%22%20stroke%3D%22%2362efd1%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%229.5%22%20y%3D%226%22%20width%3D%2221%22%20height%3D%2222%22%20rx%3D%226%22%20fill%3D%22white%22%2F%3E%3Crect%20x%3D%2212.2%22%20y%3D%2211.5%22%20width%3D%2215.6%22%20height%3D%228%22%20rx%3D%222.6%22%20fill%3D%22%234939c6%22%2F%3E%3Cpath%20d%3D%22M16.5%209h7%22%20stroke%3D%22%2326235c%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2214.6%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Ccircle%20cx%3D%2225.4%22%20cy%3D%2223.4%22%20r%3D%221.7%22%20fill%3D%22%2324215c%22%2F%3E%3Cpath%20d%3D%22M14%2016h3.5l1.6-2.4%202.2%204.2%201.6-2.3H26%22%20fill%3D%22none%22%20stroke%3D%22%2386ffdc%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <style>*{box-sizing:border-box}
@@ -987,7 +987,7 @@ return {request,upload,original,load,clear,pending,expand,hash,unpack,signedIn:(
 })();
 </script><script>const RailReplay=(()=>{
 'use strict';
-const layout="<style>:host{display:block;color-scheme:light;--text:#17283f;--sub:#54657b;--line:#dce3ee;--accent:#5342d1;--bad:#b32f36;--ok:#006e62;background:#f2f5f9;color:var(--text);font:15px/1.48 -apple-system,BlinkMacSystemFont,\"Inter\",\"Segoe UI\",\"PingFang HK\",\"Microsoft JhengHei\",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal;text-align:left;min-height:100vh}\n*{box-sizing:border-box}[hidden]{display:none!important}.shell{width:min(1470px,100%);margin:auto;padding:20px clamp(14px,2.4vw,36px) 28px}\nh1,h2,h3,p{margin:0}h1{font-size:23px;line-height:1.15;letter-spacing:-.7px}h1 span{color:var(--accent);font-weight:680}h2{font-size:clamp(23px,2.15vw,34px);line-height:1.13;letter-spacing:-1px;margin:6px 0 8px}h3{font-size:18px;line-height:1.32}p{color:var(--sub);margin:7px 0;font-size:14px}small{font-size:12px;letter-spacing:1.3px;font-weight:720;color:#516585}\nbutton,select,input{font:inherit;font-weight:560;font-size:14px;min-height:36px;border:1px solid #d5deea;background:white;color:var(--text);border-radius:8px;padding:7px 12px;cursor:pointer;line-height:1.3;touch-action:manipulation;max-width:100%}button:disabled,select:disabled{opacity:.42;cursor:default}button:not(:disabled):hover{background:#e8e8fd;border-color:#aaa9ef;color:#3027a5}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #887ef3;outline-offset:2px}.purple{background:var(--accent);color:white;border-color:transparent}\n.top,.brand,.tools,.pick,.fileRow,.nav,.views,.legend,.transport,.group,.live,.liveState,.sidehead,#actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.top,.nav,.transport,.sidehead{justify-content:space-between}.brand{gap:12px;flex-wrap:nowrap}.brand p{font-size:13px;margin:3px 0 0}\n#loader,#context,.player,aside,article,details{border:1px solid var(--line);border-radius:16px;background:white;min-width:0;box-shadow:0 3px 14px #2c436509}\n#loader,#context{padding:14px 18px;margin-top:14px}#loader.over{border-color:#5142d1;background:#f0f1ff}#loader p{margin:8px 0 0}#context{color:#303676;background:#eef0ff;border-color:#d7daf9;font-size:14px}#target{width:85px;margin-left:6px;cursor:text}#progress{color:#5943bc;font-weight:650}#progress.err{color:var(--bad)}\n.pick{margin:15px 0 0;gap:12px}.pick label{font-weight:680}.pick select{flex:1;min-width:178px}.layout,.lower{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(338px,1fr);gap:16px;margin-top:16px}\n.player{background:#0d192a;border-color:#192e43;overflow:hidden;color:#eff8ff;display:flex;flex-direction:column}.nav{padding:14px 16px 9px;gap:6px}.views{gap:4px}.player button,.player select{font-size:14px;min-height:33px;padding:6px 11px;background:#1a2c43;color:#ddedfa;border:1px solid #30445e}.views button[aria-pressed=true],.player button.play{background:#d9f7fe;color:#133751;border-color:transparent}.player button.play{min-width:72px;font-weight:700;background:#68e0ce}.stage{position:relative;overflow:hidden;flex:1;min-height:clamp(284px,24vw,418px);background:radial-gradient(ellipse at 70% 0%,#304862,#122438 65%,#0d192a);cursor:grab;touch-action:none}.stage:active{cursor:grabbing}canvas{position:absolute;width:100%;height:100%;inset:0}.legend{padding:9px 16px 12px;font-size:13px;color:#c0cfe1;gap:15px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.amber{background:#ffc054}.mint{background:#5ad7c0}.rose{background:#ff8177}.drag{margin-left:auto;color:#acbdcf}.live{border-top:1px solid #2e4056;padding:12px 18px 4px;gap:12px;color:#bed1e6;font-size:14px}.live strong{font-size:18px;color:#fff}.live #speed{margin-left:auto}.chart{height:60px;margin:0 18px;cursor:crosshair;position:relative}.chart svg,#space svg,#signal svg{width:100%;display:block;overflow:visible}#scrub{width:calc(100% - 24px);margin:0 12px 3px;padding:0;min-height:18px;accent-color:#5ce1c4}.transport,.liveState{padding:6px 16px 12px}.group{gap:6px}.liveState{gap:6px;font-size:13px;color:#ccdef1}.liveState span{border:1px solid #30455f;padding:4px 8px;border-radius:6px}.liveState .on{background:#12483e;color:#a6f7e6}.liveState .alarm{background:#642f3c;color:#ffd2cc}.liveState .lone{background:#593b1b;color:#ffda90}\naside,article{padding:clamp(16px,1.65vw,24px)}aside{display:flex;align-items:stretch;flex-direction:column;justify-content:center}#empty p{margin:14px 0}#empty h2{margin-top:12px}#analysis{width:100%}.sidehead span{font-size:13px;font-weight:680;color:#476080;background:#f0f3f9;padding:4px 9px;border-radius:6px}.bad,.sidehead .bad{color:var(--bad)}.good,.sidehead .good{color:var(--ok)}.sidehead span.bad{background:#fff0eb}.sidehead span.good{background:#e0f6ee}\n#space{margin:12px 0}#space svg{height:148px}#actions{margin:8px 0 16px;gap:6px}#actions button{flex:1;white-space:nowrap;padding-inline:6px}button.chosen{color:#3f2cc0;border-color:#9c92e9;background:#efedff}\n.info,.values{border-top:1px solid var(--line);padding-top:8px}.pair{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;color:var(--sub);font-size:14px}.pair b{text-align:right;font-size:15px;color:var(--text)}#spotlight{margin-top:12px;border-radius:10px;background:#eef3fa;padding:12px 14px;color:#344a67;font-size:14px;min-height:68px}#spotlight b{color:#1b3355}\n.lower{grid-template-columns:1fr 1fr}.lower h3{margin:0 0 6px}#signal svg{height:106px}#sigNote{min-height:42px;margin-bottom:14px}details{padding:15px 18px;margin-top:14px}summary{cursor:pointer;font-weight:650;font-size:16px}.scroll{overflow:auto;max-height:420px;margin-top:9px}table{border-collapse:separate;border-spacing:0;font:inherit;width:100%;font-size:14px;text-align:right;white-space:nowrap}td,th{padding:9px 10px;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:#eff3f9;font-weight:630;z-index:1}tbody tr{cursor:pointer}tr:hover td,tr.active td{background:#eeedff}td button{border:0;background:transparent;color:var(--accent);min-height:26px;padding:2px 6px}.end{margin:18px 0 0;font-size:13px}.loading{opacity:.65}#groups{display:flex;flex-wrap:wrap;gap:12px}#groups p{padding:9px 14px;background:#f1f5fb;border-radius:8px}#math{overflow-wrap:anywhere;max-width:95ch}#location{overflow-wrap:anywhere}\n@media(min-width:1350px){.layout{grid-template-columns:minmax(0,2.02fr) minmax(400px,1fr)}}\n@media(max-width:980px){.layout,.lower{grid-template-columns:1fr}.stage{min-height:clamp(260px,43vw,372px)}.pick{gap:8px}.pick select{max-width:100%}#analysis{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}#analysis>*{grid-column:1}#analysis #pos,#analysis #spotlight{grid-column:2}#analysis #pos{grid-row:1/5}#analysis #spotlight{grid-row:4/6;align-self:end;margin-top:5px}}\n@media(max-width:670px){.shell{padding:12px 10px 24px}.brand{gap:8px}.brand svg{width:29px;height:29px}h1{font-size:20px}.top .tools{gap:6px}.top .tools button{padding:6px 9px;font-size:13px}.pick label{flex:1}.pick select{order:3;flex:1 0 100%;min-width:0}.layout{margin-top:10px}.layout,.lower{gap:10px}.stage{min-height:clamp(208px,61vw,285px)}#analysis{display:block}.player button,.player select{font-size:13px;padding:5px 8px}.nav,.legend,.transport,.live,.liveState{padding-left:10px;padding-right:10px}.nav{padding-top:10px}.legend{gap:10px;font-size:12px;padding-bottom:8px}.drag{display:none}.live{gap:7px;font-size:13px}.live strong{font-size:15px}.chart{margin:0 14px}.transport{gap:5px;flex-wrap:wrap}.transport .group{gap:4px}.transport .play{min-width:54px}.liveState{padding-bottom:10px;gap:4px;font-size:12px}.liveState span{padding:4px 6px}.tools{margin-left:auto}.sidehead small{letter-spacing:.6px}.pair{font-size:13px}.pair b{font-size:14px}#actions button{padding:7px}.scroll{max-height:340px}.pick{margin-top:9px}input,select{font-size:16px}#stage{touch-action:pan-y}#spotlight{margin-top:12px}#loader,#context{padding:12px}.legend i{width:8px;height:8px;margin-right:4px}}\n@media(max-width:380px){.player button,.player select{padding:5px 6px;font-size:12px}.nav{gap:4px}.legend{gap:8px;font-size:11px}.transport #restart{padding:5px;font-size:12px}}\n#scope{font-size:12px;padding:4px 8px;min-height:27px}.player{align-self:stretch}.legend strong{color:#69efd6}.legend strong.alert{color:#ff9288}\n#spotlight{min-height:92px}#miniStatus{font-size:14px}\n@media(min-width:981px){#miniStatus{display:none}.stage{min-height:clamp(270px,22vw,390px)}}\n@media(max-width:980px) and (min-width:671px){#analysis{display:block}.info{margin-top:8px}#spotlight{min-height:0}}\n@media(max-width:670px){.legend #legendRead{display:none}#scope{padding-inline:6px}.live{gap:6px}.live #speed{display:none}.liveState{min-height:35px}#actions button{font-size:13px}.player .transport select{width:72px;padding:4px}.player .transport #restart{padding:5px 7px;font-size:12px}.player .transport .group button{padding-inline:7px}.pick select{font-size:14px}.liveState span{padding:3px 4px}.liveState span:first-child{margin-left:0}.stage{min-height:clamp(210px,57vw,276px)}.legend{justify-content:space-between}.brand p{font-size:12px}}\n</style><div class=\"shell\">\n<div class=\"top\">\n <div class=\"brand\"><svg viewBox=\"0 0 36 36\" width=\"36\" height=\"36\" fill=\"none\" aria-hidden=\"true\"><rect width=\"36\" height=\"36\" rx=\"10\" fill=\"#5342d1\"/><path d=\"M7 23h21M9 19l17-8M12 12h5m5 5h4\" stroke=\"white\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"18\" cy=\"24\" r=\"3\" fill=\"#63ffdf\"/></svg><div><h1>Tag replay <span>3D</span></h1><p id=\"subtitle\">RailPulse · Local investigation</p></div></div>\n <div class=\"tools\"><button id=\"load\">Open logs</button><button id=\"save\" hidden>Export pack</button><button id=\"exit\" hidden>Close</button></div>\n</div>\n<section id=\"loader\" hidden>\n <div class=\"fileRow\"><label>Tag ID <input inputmode=\"numeric\" id=\"target\" type=\"number\" min=\"1\" placeholder=\"ID\"></label><button id=\"browse\" class=\"purple\">Choose files</button><input id=\"files\" type=\"file\" accept=\".json,.html,.csv,.zip\" multiple hidden><button id=\"cancel\" hidden>Cancel</button><button id=\"clear\" hidden>Clear local data</button></div>\n <p>Drop a replay HTML or JSON pack here. For another tag, enter its ID and choose decoded Stream 0 and Stream 1 together, as CSVs or ZIPs. Files stay in this tab.</p>\n <p id=\"progress\" role=\"status\"></p>\n</section>\n<div id=\"context\" hidden></div>\n<div class=\"pick\" id=\"bar\" hidden><label for=\"passes\" id=\"caseName\"></label><select id=\"passes\"></select><button id=\"compare\">Compare passes</button></div>\n<div class=\"layout\">\n <section class=\"player\">\n  <div class=\"nav\"><div class=\"views\"><button data-cam=\"0\" aria-pressed=\"true\">Train</button><button data-cam=\"1\">Antenna</button><button data-cam=\"2\">Plan</button></div><div class=\"views\"><button id=\"out\" aria-label=\"Zoom out\">−</button><button id=\"zoom\" aria-label=\"Zoom in\">+</button><button id=\"reset\">Reset</button></div></div>\n  <div class=\"stage\" id=\"stage\"><canvas id=\"train\" aria-label=\"3D train, antenna and track\"></canvas><canvas id=\"hud\" aria-hidden=\"true\"></canvas></div>\n  <div class=\"legend\"><strong id=\"miniStatus\" hidden></strong><span><i class=\"amber\"></i>DB tag</span><span id=\"legendRead\"><i class=\"rose\"></i>L1 point</span><span><i class=\"mint\"></i>Ref2 window</span><span class=\"drag\">Drag to rotate</span></div>\n  <div id=\"playback\" hidden>\n   <div class=\"live\"><strong id=\"cycle\">—</strong><span id=\"stamp\"></span><span id=\"speed\"></span><button id=\"scope\">Full trace</button></div>\n   <div class=\"chart\" id=\"strip\"></div>\n   <input type=\"range\" min=\"0\" max=\"1\" step=\"1\" id=\"scrub\" aria-label=\"Cycle\">\n   <div class=\"transport\"><div class=\"group\"><button id=\"prev\" title=\"Previous cycle (left arrow)\" aria-label=\"Previous cycle\">−1</button><button class=\"play\" id=\"play\">Play</button><button id=\"next\" title=\"Next cycle (right arrow)\" aria-label=\"Next cycle\">+1</button></div><button id=\"restart\">Replay approach</button><select id=\"rate\" aria-label=\"Speed\"><option value=\".025\">0.025×</option><option value=\".06\" selected>0.06×</option><option value=\".125\">0.125×</option><option value=\".25\">0.25×</option><option value=\"1\">1×</option></select></div>\n   <div class=\"liveState\" id=\"liveState\"></div>\n  </div>\n </section>\n <aside>\n  <div id=\"empty\"><small>GEOMETRY PREVIEW</small><h2 id=\"emptyTitle\">Find the early read</h2><p id=\"emptyTag\"></p><p>Open a passage to see the antenna reach the L1 point, enter the window and pass the fixed tag.</p><p>ATS provides alarm context. Paired VOBC cycles supply the distance, footprint and fault timing.</p><button class=\"purple\" id=\"choose\">Open local evidence</button></div>\n  <div id=\"analysis\" hidden>\n   <div class=\"sidehead\"><small id=\"status\"></small><span id=\"fault\"></span></div>\n   <h2 id=\"outcome\"></h2>\n   <p id=\"cause\"></p><div id=\"space\"></div>\n   <div id=\"actions\"></div>\n   <div class=\"info\" id=\"pos\"></div>\n   <div id=\"spotlight\"></div>\n  </div>\n </aside>\n</div>\n<section id=\"evidence\" hidden>\n <div class=\"lower\">\n  <article><div class=\"sidehead\"><h3>Lock footprint</h3><span id=\"fp\"></span></div>\n   <div id=\"signal\"></div>\n   <p id=\"sigNote\"></p>\n   <div class=\"group\"><button id=\"rise\">Rising edge*</button><button id=\"fall\">Falling edge*</button><button id=\"lock\">L2 report</button></div></article>\n  <article><h3>Location evidence</h3><div id=\"location\"></div></article>\n </div>\n <details id=\"details\"><summary>Cycle log &amp; calculations</summary><div id=\"math\"></div><div class=\"scroll\"><table id=\"raw\"></table></div></details>\n <details id=\"summary\"><summary id=\"comparison\">Compare passages</summary><div id=\"groups\"></div><div class=\"scroll\"><table id=\"table\"></table></div></details>\n <p class=\"end\">* Reconstructed from distance and pulse counts. The log gives discrete evaluations, not a continuous electrical waveform. Vehicle geometry and lateral offsets are illustrative. No installation survey is implied.</p>\n</section>\n</div>";
+const layout="<style>:host{display:block;color-scheme:light;--text:#17283f;--sub:#54657b;--line:#dce3ee;--accent:#5342d1;--bad:#b32f36;--ok:#006e62;background:#f2f5f9;color:var(--text);font:15px/1.48 -apple-system,BlinkMacSystemFont,\"Inter\",\"Segoe UI\",\"PingFang HK\",\"Microsoft JhengHei\",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal;text-align:left;min-height:100vh}\n*{box-sizing:border-box}[hidden]{display:none!important}.shell{width:min(1470px,100%);margin:auto;padding:20px clamp(14px,2.4vw,36px) 28px}\nh1,h2,h3,p{margin:0}h1{font-size:23px;line-height:1.15;letter-spacing:-.7px}h1 span{color:var(--accent);font-weight:680}h2{font-size:clamp(23px,2.15vw,34px);line-height:1.13;letter-spacing:-1px;margin:6px 0 8px}h3{font-size:18px;line-height:1.32}p{color:var(--sub);margin:7px 0;font-size:14px}small{font-size:12px;letter-spacing:1.3px;font-weight:720;color:#516585}\nbutton,select,input{font:inherit;font-weight:560;font-size:14px;min-height:36px;border:1px solid #d5deea;background:white;color:var(--text);border-radius:8px;padding:7px 12px;cursor:pointer;line-height:1.3;touch-action:manipulation;max-width:100%}button:disabled,select:disabled{opacity:.42;cursor:default}button:not(:disabled):hover{background:#e8e8fd;border-color:#aaa9ef;color:#3027a5}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #887ef3;outline-offset:2px}.purple{background:var(--accent);color:white;border-color:transparent}\n.top,.brand,.tools,.pick,.fileRow,.nav,.views,.legend,.transport,.group,.live,.liveState,.sidehead,#actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.top,.nav,.transport,.sidehead{justify-content:space-between}.brand{gap:12px;flex-wrap:nowrap}.brand p{font-size:13px;margin:3px 0 0}\n#loader,#context,.player,aside,article,details{border:1px solid var(--line);border-radius:16px;background:white;min-width:0;box-shadow:0 3px 14px #2c436509}\n#loader,#context{padding:14px 18px;margin-top:14px}#loader.over{border-color:#5142d1;background:#f0f1ff}#loader p{margin:8px 0 0}#context{color:#303676;background:#eef0ff;border-color:#d7daf9;font-size:14px}#target{width:85px;margin-left:6px;cursor:text}#progress{color:#5943bc;font-weight:650}#progress.err{color:var(--bad)}\n.pick{margin:15px 0 0;gap:12px}.pick label{font-weight:680}.pick select{flex:1;min-width:178px}.layout,.lower{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(338px,1fr);gap:16px;margin-top:16px}\n.player{background:#0d192a;border-color:#192e43;overflow:hidden;color:#eff8ff;display:flex;flex-direction:column}.nav{padding:14px 16px 9px;gap:6px}.views{gap:4px}.player button,.player select{font-size:14px;min-height:33px;padding:6px 11px;background:#1a2c43;color:#ddedfa;border:1px solid #30445e}.views button[aria-pressed=true],.player button.play{background:#d9f7fe;color:#133751;border-color:transparent}.player button.play{min-width:72px;font-weight:700;background:#68e0ce}.stage{position:relative;overflow:hidden;flex:1;min-height:clamp(284px,24vw,418px);background:radial-gradient(ellipse at 70% 0%,#304862,#122438 65%,#0d192a);cursor:grab;touch-action:none}.stage:active{cursor:grabbing}canvas{position:absolute;width:100%;height:100%;inset:0}.legend{padding:9px 16px 12px;font-size:13px;color:#c0cfe1;gap:15px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.amber{background:#ffc054}.mint{background:#5ad7c0}.rose{background:#ff8177}.drag{margin-left:auto;color:#acbdcf}.live{border-top:1px solid #2e4056;padding:12px 18px 4px;gap:12px;color:#bed1e6;font-size:14px}.live strong{font-size:18px;color:#fff}.live #speed{margin-left:auto}.chart{height:60px;margin:0 18px;cursor:crosshair;position:relative}.chart svg,#space svg,#signal svg{width:100%;display:block;overflow:visible}#scrub{width:calc(100% - 24px);margin:0 12px 3px;padding:0;min-height:18px;accent-color:#5ce1c4}.transport,.liveState{padding:6px 16px 12px}.group{gap:6px}.liveState{gap:6px;font-size:13px;color:#ccdef1}.liveState span{border:1px solid #30455f;padding:4px 8px;border-radius:6px}.liveState .on{background:#12483e;color:#a6f7e6}.liveState .alarm{background:#642f3c;color:#ffd2cc}.liveState .lone{background:#593b1b;color:#ffda90}\naside,article{padding:clamp(16px,1.65vw,24px)}aside{display:flex;align-items:stretch;flex-direction:column;justify-content:center}#empty p{margin:14px 0}#empty h2{margin-top:12px}#analysis{width:100%}.sidehead span{font-size:13px;font-weight:680;color:#476080;background:#f0f3f9;padding:4px 9px;border-radius:6px}.bad,.sidehead .bad{color:var(--bad)}.good,.sidehead .good{color:var(--ok)}.sidehead span.bad{background:#fff0eb}.sidehead span.good{background:#e0f6ee}\n#space{margin:12px 0}#space svg{height:148px}#actions{margin:8px 0 16px;gap:6px}#actions button{flex:1;white-space:nowrap;padding-inline:6px}button.chosen{color:#3f2cc0;border-color:#9c92e9;background:#efedff}\n.info,.values{border-top:1px solid var(--line);padding-top:8px}.pair{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;color:var(--sub);font-size:14px}.pair b{text-align:right;font-size:15px;color:var(--text)}#spotlight{margin-top:12px;border-radius:10px;background:#eef3fa;padding:12px 14px;color:#344a67;font-size:14px;min-height:68px}#spotlight b{color:#1b3355}\n.lower{grid-template-columns:1fr 1fr}.lower h3{margin:0 0 6px}#signal svg{height:106px}#sigNote{min-height:42px;margin-bottom:14px}details{padding:15px 18px;margin-top:14px}summary{cursor:pointer;font-weight:650;font-size:16px}.scroll{overflow:auto;max-height:420px;margin-top:9px}table{border-collapse:separate;border-spacing:0;font:inherit;width:100%;font-size:14px;text-align:right;white-space:nowrap}td,th{padding:9px 10px;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:#eff3f9;font-weight:630;z-index:1}tbody tr{cursor:pointer}tr:hover td,tr.active td{background:#eeedff}td button{border:0;background:transparent;color:var(--accent);min-height:26px;padding:2px 6px}.end{margin:18px 0 0;font-size:13px}.loading{opacity:.65}#groups{display:flex;flex-wrap:wrap;gap:12px}#groups p{padding:9px 14px;background:#f1f5fb;border-radius:8px}#math{overflow-wrap:anywhere;max-width:95ch}#location{overflow-wrap:anywhere}\n@media(min-width:1350px){.layout{grid-template-columns:minmax(0,2.02fr) minmax(400px,1fr)}}\n@media(max-width:980px){.layout,.lower{grid-template-columns:1fr}.stage{min-height:clamp(260px,43vw,372px)}.pick{gap:8px}.pick select{max-width:100%}#analysis{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}#analysis>*{grid-column:1}#analysis #pos,#analysis #spotlight{grid-column:2}#analysis #pos{grid-row:1/5}#analysis #spotlight{grid-row:4/6;align-self:end;margin-top:5px}}\n@media(max-width:670px){.shell{padding:12px 10px 24px}.brand{gap:8px}.brand svg{width:29px;height:29px}h1{font-size:20px}.top .tools{gap:6px}.top .tools button{padding:6px 9px;font-size:13px}.pick label{flex:1}.pick select{order:3;flex:1 0 100%;min-width:0}.layout{margin-top:10px}.layout,.lower{gap:10px}.stage{min-height:clamp(208px,61vw,285px)}#analysis{display:block}.player button,.player select{font-size:13px;padding:5px 8px}.nav,.legend,.transport,.live,.liveState{padding-left:10px;padding-right:10px}.nav{padding-top:10px}.legend{gap:10px;font-size:12px;padding-bottom:8px}.drag{display:none}.live{gap:7px;font-size:13px}.live strong{font-size:15px}.chart{margin:0 14px}.transport{gap:5px;flex-wrap:wrap}.transport .group{gap:4px}.transport .play{min-width:54px}.liveState{padding-bottom:10px;gap:4px;font-size:12px}.liveState span{padding:4px 6px}.tools{margin-left:auto}.sidehead small{letter-spacing:.6px}.pair{font-size:13px}.pair b{font-size:14px}#actions button{padding:7px}.scroll{max-height:340px}.pick{margin-top:9px}input,select{font-size:16px}#stage{touch-action:pan-y}#spotlight{margin-top:12px}#loader,#context{padding:12px}.legend i{width:8px;height:8px;margin-right:4px}}\n@media(max-width:380px){.player button,.player select{padding:5px 6px;font-size:12px}.nav{gap:4px}.legend{gap:8px;font-size:11px}.transport #restart{padding:5px;font-size:12px}}\n#scope{font-size:12px;padding:4px 8px;min-height:27px}.player{align-self:stretch}.legend strong{color:#69efd6}.legend strong.alert{color:#ff9288}\n#spotlight{min-height:92px}#miniStatus{font-size:14px}\n@media(min-width:981px){#miniStatus{display:none}.stage{min-height:clamp(270px,22vw,390px)}}\n@media(max-width:980px) and (min-width:671px){#analysis{display:block}.info{margin-top:8px}#spotlight{min-height:0}}\n@media(max-width:670px){.legend #legendRead{display:none}#scope{padding-inline:6px}.live{gap:6px}.live #speed{display:none}.liveState{min-height:35px}#actions button{font-size:13px}.player .transport select{width:72px;padding:4px}.player .transport #restart{padding:5px 7px;font-size:12px}.player .transport .group button{padding-inline:7px}.pick select{font-size:14px}.liveState span{padding:3px 4px}.liveState span:first-child{margin-left:0}.stage{min-height:clamp(210px,57vw,276px)}.legend{justify-content:space-between}.brand p{font-size:12px}}\n#viewsStudy{display:flex;gap:4px;padding:4px;background:#e4e9f2;border-radius:11px;align-items:center;margin:14px 0 0;width:fit-content}\n#viewsStudy button{border:0;background:transparent;color:#4a607d;padding:7px 14px;min-height:32px}\n#viewsStudy button[aria-pressed=true]{color:#3626ae;background:white;box-shadow:0 2px 6px #223a651c}\n#study{margin-top:16px;--teal:#007968;--indigo:#5143bd;--muted:#52647e;--red:#b63443;--navy:#182c47}\n#study .ts-hero,#study .ts-card{background:white;border:1px solid #dce3ec;border-radius:16px;padding:18px 20px;min-width:0;box-shadow:0 2px 8px #17284d04}\n#study .ts-head,#study .ts-band,#study .ts-chips{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n#study .ts-head h2{color:var(--navy);font-size:23px;margin:0;letter-spacing:-.6px}\n#study p,#study .ts-foot{font-size:13px;color:var(--muted);line-height:1.55}\n#study .ts-stats{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0;gap:10px}\n#study .ts-stat{padding:10px 14px;background:#f4f7fb;border-radius:10px;min-width:0}\n#study .ts-stat:first-child{background:#e5f7f3;color:#006e62}\n#study .ts-stat b{display:block;font-size:clamp(20px,2vw,26px);letter-spacing:-.5px}\n#study .ts-stat span,#study .ts-over{display:block;font-size:12px;color:#516581;font-weight:600;letter-spacing:.1px}\n#study .ts-over{text-transform:uppercase;letter-spacing:1.1px;font-size:11px;margin-bottom:3px}\n#study .ts-rec{display:grid;grid-template-columns:minmax(190px,1fr) 2.4fr;align-items:center;gap:14px;background:#eff1fc;padding:13px 15px;border-radius:10px;color:#382a96;border-left:4px solid #6959d5}\n#study .ts-rec p{margin:0;color:#33436b}\n#study .ts-rec b{font-size:17px;line-height:1.27}\n#study .ts-rec.review{background:#fff5e3;border-color:#d58e28;color:#87460b}\n#study .ts-chips{justify-content:start;gap:7px 16px;font-weight:600;color:#425675;font-size:12px;margin:10px 0 0}\n#study .ts-stats+.ts-rec+.ts-foot{margin:9px 0 0}\n#study .ts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}\n#study .ts-card{padding:16px;display:flex;flex-direction:column}\n#study .ts-card h3{letter-spacing:-.32px;font-size:17px;display:flex;align-items:center;gap:9px}\n#study .ts-card h3 span{color:#5446b5;font-size:12px;letter-spacing:.4px;background:#efedff;padding:4px 6px;border-radius:6px}\n#study .ts-card p{margin:6px 0 12px}\n#study .ts-scroll{overflow:auto;max-height:378px;scrollbar-width:thin;overscroll-behavior-x:contain}\n#study .ts-plot{min-width:414px}\n#study .ts-row{display:grid;grid-template-columns:108px 1fr 120px;width:100%;gap:10px;align-items:center;min-height:32px;padding:0 5px;text-align:left;border:0;border-bottom:1px solid #edf1f7;border-radius:0;color:var(--navy);font-size:12px;font-weight:550;white-space:nowrap;line-height:1.28}\n#study .ts-row.selected{background:#efedff;box-shadow:inset 3px 0 #6454d8}\n#study button.ts-row:hover{background:#e1e9fa}\n#study .ts-row:focus-visible{outline-offset:-3px}\n#study .ts-row span:last-child{text-align:right}\n#study .ts-row em{color:var(--muted);font-size:11px;font-style:normal;font-weight:500;display:block}\n#study .ts-row b{font-weight:680}\n#study .ts-row.fleet{min-height:43px;grid-template-columns:119px 1fr 122px}\n#study .ts-row.ts-axis{position:sticky;top:0;z-index:2;background:#f4f7fb;font-size:11px;font-weight:640;color:#465b76;border-radius:6px;min-height:29px}\n#study .ts-flow{display:flex;justify-content:space-between;align-items:center}\n#study .ts-track{position:relative;display:block;height:100%;background:linear-gradient(to right,#e1e7f2 1px,transparent 1px) left center/25% 100%;border-right:1px solid #e1e7f2}\n#study .ts-track:before{content:\"\";position:absolute;top:0;height:100%;left:var(--zero,50%);border-left:1.5px dashed #7b8ba3;z-index:1}\n#study .ts-line{position:absolute;height:8px;top:calc(50% - 4px);border-radius:3px;background:var(--clr);border-left:1px solid var(--ink);border-right:1px solid var(--ink);min-width:1px}\n#study .ts-point{position:absolute;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border:1.4px solid white;box-shadow:0 0 0 .6px var(--ink);background:var(--ink);border-radius:50%;z-index:1}\n#study .ts-bad{color:var(--red)}\n#study .ts-empty{margin:10px 0;padding:16px;background:#f5f7fa;border-radius:8px}\n#study .ts-foot{margin-top:11px;font-size:12px}\n#study .ts-focus{padding:9px 0 0;border-top:1px solid #e4eaf3;margin-top:12px;font-size:13px;color:var(--muted)}\n#study .ts-focus b{color:#1f3a5b}\n#study .ts-focus button{color:var(--indigo);font-size:12px;min-height:30px}\n#study .ts-scroll+.ts-foot{border-top:1px solid #e4eaf3;padding-top:9px}\n#study .ts-card select{min-height:30px;font-size:12px;padding:4px}\n#study .ts-help{margin-top:12px}\n#study .ts-help p{margin:8px 0}\n@media(max-width:1090px){#study .ts-grid{grid-template-columns:1fr}}\n@media(max-width:740px){#study .ts-stats{grid-template-columns:1fr 1fr;gap:6px}#study .ts-stat{padding:9px}#study .ts-rec{grid-template-columns:1fr;gap:5px}#study .ts-hero,#study .ts-card{padding:12px}#study .ts-head h2{font-size:20px}#study .ts-row,#study .ts-row.fleet{grid-template-columns:89px 1fr 104px;gap:6px;padding:0 4px;font-size:11px}#study .ts-row em{font-size:10px}#study .ts-plot{min-width:323px}#study .ts-row.ts-axis{font-size:10px}#viewsStudy button{padding:6px 9px;font-size:13px}}\n\n#study .ts-card.ts-wide{grid-column:1/-1}\n#study .ts-wide .ts-scroll{max-height:70vh}\n#study .ts-expand{font-weight:600;min-height:30px;font-size:12px;padding:4px 8px;color:#4d3caf}\n#study .ts-wide .ts-expand{background:#e8e5fc}\n#study .ts-row.fleet{white-space:normal}\n#study .ts-row.fleet .ts-flow{white-space:nowrap}\n#study .ts-row.fleet span:first-child{overflow-wrap:anywhere}\n@media(min-width:741px){#study .ts-wide .ts-row{grid-template-columns:145px 1fr 146px;min-height:42px;font-size:14px}#study .ts-wide .ts-row em{font-size:12px}}\n</style><div class=\"shell\">\n<div class=\"top\">\n <div class=\"brand\"><svg viewBox=\"0 0 36 36\" width=\"36\" height=\"36\" fill=\"none\" aria-hidden=\"true\"><rect width=\"36\" height=\"36\" rx=\"10\" fill=\"#5342d1\"/><path d=\"M7 23h21M9 19l17-8M12 12h5m5 5h4\" stroke=\"white\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"18\" cy=\"24\" r=\"3\" fill=\"#63ffdf\"/></svg><div><h1><b id=\"titleView\">Tag replay</b> <span id=\"titleAccent\">3D</span></h1><p id=\"subtitle\">RailPulse · Local investigation</p></div></div>\n <div class=\"tools\"><button id=\"load\">Open logs</button><button id=\"save\" hidden>Export pack</button><button id=\"exit\" hidden>Close</button></div>\n</div>\n<div id=\"viewsStudy\" role=\"group\" aria-label=\"Investigation view\"><button id=\"replayView\">3D replay</button><button id=\"graphsView\">Pass graphs &amp; placement</button></div>\n<section id=\"loader\" hidden>\n <div class=\"fileRow\"><label>Tag ID <input inputmode=\"numeric\" id=\"target\" type=\"number\" min=\"1\" placeholder=\"ID\"></label><button id=\"browse\" class=\"purple\">Choose files</button><input id=\"files\" type=\"file\" accept=\".json,.html,.csv,.zip\" multiple hidden><button id=\"cancel\" hidden>Cancel</button><button id=\"clear\" hidden>Clear local data</button></div>\n <p>Open logs replaces the current selection. Choose replay packs (HTML or JSON), or one pair of streams. For another tag, enter its ID and choose decoded Stream 0 and Stream 1 together, as CSVs or ZIPs. Use Add passes to combine recordings from the same line. Files stay in this tab.</p>\n <p id=\"progress\" role=\"status\"></p>\n</section>\n<div id=\"context\" hidden></div>\n<div class=\"pick\" id=\"bar\" hidden><label for=\"passes\" id=\"caseName\"></label><select id=\"passes\"></select><button id=\"compare\">Compare passes</button></div>\n<div id=\"study\" hidden></div><div class=\"layout\" id=\"stagePanel\">\n <section class=\"player\">\n  <div class=\"nav\"><div class=\"views\"><button data-cam=\"0\" aria-pressed=\"true\">Train</button><button data-cam=\"1\">Antenna</button><button data-cam=\"2\">Plan</button></div><div class=\"views\"><button id=\"out\" aria-label=\"Zoom out\">−</button><button id=\"zoom\" aria-label=\"Zoom in\">+</button><button id=\"reset\">Reset</button></div></div>\n  <div class=\"stage\" id=\"stage\"><canvas id=\"train\" aria-label=\"3D train, antenna and track\"></canvas><canvas id=\"hud\" aria-hidden=\"true\"></canvas></div>\n  <div class=\"legend\"><strong id=\"miniStatus\" hidden></strong><span><i class=\"amber\"></i>DB tag</span><span id=\"legendRead\"><i class=\"rose\"></i>L1 point</span><span><i class=\"mint\"></i>Ref2 window</span><span class=\"drag\">Drag to rotate</span></div>\n  <div id=\"playback\" hidden>\n   <div class=\"live\"><strong id=\"cycle\">—</strong><span id=\"stamp\"></span><span id=\"speed\"></span><button id=\"scope\">Full trace</button></div>\n   <div class=\"chart\" id=\"strip\"></div>\n   <input type=\"range\" min=\"0\" max=\"1\" step=\"1\" id=\"scrub\" aria-label=\"Cycle\">\n   <div class=\"transport\"><div class=\"group\"><button id=\"prev\" title=\"Previous cycle (left arrow)\" aria-label=\"Previous cycle\">−1</button><button class=\"play\" id=\"play\">Play</button><button id=\"next\" title=\"Next cycle (right arrow)\" aria-label=\"Next cycle\">+1</button></div><button id=\"restart\">Replay approach</button><select id=\"rate\" aria-label=\"Speed\"><option value=\".025\">0.025×</option><option value=\".06\" selected>0.06×</option><option value=\".125\">0.125×</option><option value=\".25\">0.25×</option><option value=\"1\">1×</option></select></div>\n   <div class=\"liveState\" id=\"liveState\"></div>\n  </div>\n </section>\n <aside>\n  <div id=\"empty\"><small>GEOMETRY PREVIEW</small><h2 id=\"emptyTitle\">Find the early read</h2><p id=\"emptyTag\"></p><p id=\"emptyGuide\">Open a passage to see the antenna reach the L1 point, enter the window and pass the fixed tag.</p><p>ATS provides alarm context. Paired VOBC cycles supply the distance, footprint and fault timing.</p><p id=\"archiveNote\"></p><button class=\"purple\" id=\"choose\">Open local evidence</button></div>\n  <div id=\"analysis\" hidden>\n   <div class=\"sidehead\"><small id=\"status\"></small><span id=\"fault\"></span></div>\n   <h2 id=\"outcome\"></h2>\n   <p id=\"cause\"></p><div id=\"space\"></div>\n   <div id=\"actions\"></div>\n   <div class=\"info\" id=\"pos\"></div>\n   <div id=\"spotlight\"></div>\n  </div>\n </aside>\n</div>\n<section id=\"evidence\" hidden>\n <div class=\"lower\">\n  <article><div class=\"sidehead\"><h3>Lock footprint</h3><span id=\"fp\"></span></div>\n   <div id=\"signal\"></div>\n   <p id=\"sigNote\"></p>\n   <div class=\"group\"><button id=\"rise\">Rising edge*</button><button id=\"fall\">Falling edge*</button><button id=\"lock\">L2 report</button></div></article>\n  <article><h3>Location evidence</h3><div id=\"location\"></div></article>\n </div>\n <details id=\"details\"><summary>Cycle log &amp; calculations</summary><div id=\"math\"></div><div class=\"scroll\"><table id=\"raw\"></table></div></details>\n <details id=\"summary\"><summary id=\"comparison\">Compare passages</summary><div id=\"groups\"></div><div class=\"scroll\"><table id=\"table\"></table></div></details>\n <p class=\"end\">* Reconstructed from distance and pulse counts. The log gives discrete evaluations, not a continuous electrical waveform. Vehicle geometry and lateral offsets are illustrative. No installation survey is implied.</p>\n</section>\n</div>";
 const fieldMap={
  "speed": "S0.motion_trainSpeed",
  "active": "S0.actvMgmt_ActiveVobcInfo.currentActiveVobcId",
@@ -1106,16 +1106,29 @@ function analyse(raw){
 }
 function fromPack(data){
  requireData(data?.format===format&&Array.isArray(data.runs)&&data.runs.length<=600&&data.runs.length,'Choose a RailPulse replay pack or a pair of decoded VOBC streams.');
- return data.runs.map(e=>{
+ const unpack=(e,neighbor=false)=>{
+  requireData(e&&(!neighbor||e.samples?.length<=34),'Invalid adjacent passage.');
   requireData(Array.isArray(e.samples)&&e.samples.length<=1200,'Invalid sample count.');
   const rows=e.samples.map(a=>Object.fromEntries(caseKeys.map((k,i)=>[k,k==='f'?a[i]:Number.isSafeInteger(a[i])?a[i]:null])));
-  return analyse({day:e.day,unit:e.unit,id:e.id,base:e.base,rows,legacy:!!e.legacy,ats:typeof e.ats==='string'&&/^\d\d:\d\d:\d\d\.\d{3}$/.test(e.ats)?e.ats:null,meta:cleanMeta(e.meta)})
- });
+  const event=analyse({day:e.day,unit:e.unit,id:e.id,base:e.base,rows,legacy:!!e.legacy,ats:typeof e.ats==='string'&&/^\d\d:\d\d:\d\d\.\d{3}$/.test(e.ats)?e.ats:null,meta:cleanMeta(e.meta)});
+  if(!neighbor&&e.following&&!e.legacy){
+   const f=unpack(e.following,true);
+   if(f.unit===e.unit&&f.day===e.day&&f.base>e.base&&f.i===1&&f.r.a===e.id)event.following=f;
+  }
+  return event;
+ };
+ const events=data.runs.map(e=>unpack(e));
+ if(typeof data.line==='string')events.line=data.line;
+ if(Number.isSafeInteger(data.unmatched)&&data.unmatched>0)events.unmatched=data.unmatched;
+ return events;
 }
 function cleanMeta(m){
  return {kp:ok(m?.kp)?m.kp:null,name:typeof m?.name==='string'?m.name.slice(0,70):'',side:['C','R','L'].includes(m?.side)?m.side:'',note:typeof m?.note==='string'?m.note.slice(0,330):'',ref:ok(m?.ref)?m.ref:null};
 }
-function pack(events){return {format,runs:events.map(({unit,day,id,base,rows,ats,meta,legacy})=>({unit,day,id,base,ats,meta,legacy,samples:rows.map(r=>caseKeys.map(k=>r[k]??null))}))}}
+function pack(events,line){
+ const run=({unit,day,id,base,rows,ats,meta,legacy})=>({unit,day,id,base,ats,meta,legacy,samples:rows.map(r=>caseKeys.map(k=>r[k]??null))});
+ return {format,line,unmatched:events.unmatched||0,runs:events.map(e=>({...run(e),following:e.following?run(e.following):undefined}))}
+}
 function legacyPack(d){
  requireData(Array.isArray(d?.items)&&d.items.length<=100&&d.keys.length<100,'Unrecognised legacy file.');
  return d.items.map(e=>{
@@ -1224,25 +1237,36 @@ async function fromStreams(files,want,progress=()=>{},signal){
   },()=>{},signal,true)
  }
  requireData(src[0]&&src[1],'Load both decoded CSV streams together, or a ZIP containing one pair.');
- let ring=[],pending=[],runs=[],read,prev;
+ let ring=[],pending=[],runs=[],read,prev,follow=null;
  const consecutive=(p,r)=>p&&p.unit===r.unit&&r.c===p.c+1&&[0,1].includes((r.sec-p.sec+86400)%86400);
  await lines(src[1],(s,n)=>{
   if(!n){read=columns(s,1).read;return}
   const a=read(splitCSV(s),n);
-  if(!consecutive(prev,a)){ring=[];pending=[]}
+  if(!consecutive(prev,a)){ring=[];pending=[];follow=null}
+  // Take only the first successive L1 in a continuous recording. Store the
+  // next gap separately so it never becomes a second pass of the target.
+  if(follow&&a.av===1&&a.lv===1){
+   if(a.a===want&&a.tag>0&&a.tag!==want&&prev.id2===want&&prev.lv2===2&&prev.state2===3&&a.stamp===prev.stamp&&a.stamp===follow.day.replaceAll('-','')){
+    const next={unit:a.unit,day:follow.day,id:a.tag,base:a.c,rows:[prev],neighbor:true};
+    follow.adjacent=next;pending.push(next);
+   }
+   follow=null;
+  }else if(follow&&a.av===1&&a.lv===2&&a.tag!==want)follow=null;
+  if(follow&&follow.locked&&(a.id2!==want||a.lv2!==2||a.state2!==3))follow=null;
+  if(follow&&isLevel(a,want,2))follow.locked=true;
   prev=a;
   for(const pass of pending)pass.rows.push(a);
-  pending=pending.filter(p=>a.c-p.base<48);
+  pending=pending.filter(p=>a.c-p.base<(p.neighbor?32:48));
   if(a.av===1&&a.tag===want&&a.lv===1){
    requireData(runs.length<600,'Select a shorter interval. More than 600 passages.');
    let pass={unit:a.unit,day:a.stamp.replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'),id:want,base:a.c,rows:[...ring,a]};
-   pending.push(pass);runs.push(pass)
+   pending.push(pass);runs.push(pass);follow=pass;
   }
   ring.push(a);if(ring.length>40)ring.shift()
  },p=>progress('Stream 1 · Finding tag events',p),signal);
  requireData(runs.length,'No L1 evaluations for this Tag ID. Check the recording and tag.');
  const key=r=>[r.unit,r.stamp,r.c,r.sec].join('/'), keep=new Map(),cySet=new Set();
- for(const p of runs)for(const r of p.rows){keep.set(key(r),null);cySet.add(r.c)}
+ for(const p of runs)for(const r of p.rows.concat(p.adjacent?.rows||[])){keep.set(key(r),null);cySet.add(r.c)}
  let cy;
  await lines(src[0],(s,n)=>{
   if(!n){({read,cy}=columns(s,0));return}
@@ -1251,14 +1275,24 @@ async function fromStreams(files,want,progress=()=>{},signal){
   keep.set(k,keep.get(k)===null?r:false)
  },p=>progress('Stream 0 · Matching master clock and cycle',p),signal);
  let result=[];
- for(let p of runs){
+ function join(p){
   const rows=p.rows.map(r=>{let a=keep.get(key(r));return a?{...r,...a}:null});
   let mid=p.rows.findIndex(t=>t.c===p.base);
   const good=i=>rows[i]&&rows[i-1]&&deltaTime(rows[i].m,rows[i-1].m)>0&&deltaTime(rows[i].m,rows[i-1].m)<=250;
-  if(!rows[mid])continue;
+  if(!rows[mid])return;
   let l=mid,h=mid;while(good(l))l--;while(good(h+1))h++;
-  if(h===l)continue;
-  result.push(analyse({...p,rows:rows.slice(l,h+1)}))
+  if(h===l)return;
+  return analyse({unit:p.unit,id:p.id,day:p.day,base:p.base,rows:rows.slice(l,h+1)})
+ }
+ for(const p of runs){
+  const event=join(p);if(!event)continue;
+  if(event.tagAtL2&&p.adjacent&&p.locked){
+   try{
+    const next=join(p.adjacent);
+    if(next&&next.i===1&&next.j>1)event.following=next;
+   }catch{/* Incomplete adjacent records cannot invalidate the primary replay. */}
+  }
+  result.push(event);
  }
  requireData(result.length,'No unique VOBC, recording date, master second and cycle matches. Check both streams.');
  result.unmatched=runs.length-result.length;
@@ -1794,11 +1828,256 @@ function timeline(p,node,q,l,h){
  node.innerHTML=svg(w,60,s)
 }
 
+// Passage statistics use a local axis, increasing in the direction of travel.
+// Retain the pre-L1 Ref2 basis even after a lock changes the onboard reference.
+function readEdges(e){
+ const {r,b,i,j,rows}=e,pr=rows[i-1];
+ const reject=why=>({centre:null,rise:null,fall:null,why});
+ if(!e.stat)return reject('No consistent L1 gap');
+ if(!b)return reject('No matching L2');
+ if(!e.fpOK)return reject(e.lock?'Pulse or compensation mismatch':'No valid new lock');
+ if(e.conflict)return reject('Conflicting references');
+ if(!pr||pr.id2!==r.a||pr.state2!==3||!ok(pr.off)||Math.abs(pr.off/100+r.move/100-r.comp-r.meas)>2)
+  return reject('Previous Ref2 unavailable');
+ if(!e.legacy&&(r.cross!==0||b.cross!==0||r.cnt!==b.cnt||!ok(r.cnt)))return reject('Cross-read or lock count uncertain');
+ if(![0,1].includes(r.wheel)||!rows.slice(i-1,j+1).every(t=>t.wheel===r.wheel))return reject('Direction uncertain');
+ const travel=rows.slice(i+1,j+1).reduce((s,t)=>s+t.move,0)/100;
+ const fall=e.signed+r.comp+travel-b.lcomp,rise=fall-b.fp;
+ const accepted=!e.legacy&&e.tagAtL2&&b.state2===3&&b.off===100*b.comp;
+ return {rise,fall,centre:(rise+fall)/2,travel,accepted,why:e.legacy?'Legacy estimate':accepted?'':'L2 reference unconfirmed'};
+}
+function studyRow(e,index){
+ const {unit,r,rows,i}=e,pr=rows[i-1],raw=Math.ceil((unit-1000)/2);
+ const train=raw>0&&raw<300?raw:null,series=train?(train<=36?'M':'Q'):'?';
+ const role=r.active===unit?'Active':train&&Math.ceil((r.active-1000)/2)===train?'Passive':'Unknown';
+ const speed=r.speed>=0?r.speed*.0036:null;
+ const fp=readEdges(e),orient=pr?.ori,other=e.following;
+ const prev=e.stat?r.a:null,dir=orient===1?'+':orient===-1?'−':'?';
+ const x={...fp,e,index,train,series,role,speed,prev,dir,delta:e.signed,tol:e.stat?r.tol:null,margin:e.margin,unit,day:e.day,fault:e.fault};
+ // Outgoing evidence must start from the target's accepted L2, with no reset.
+ if(other&&fp.accepted&&!e.legacy&&other.unit===unit&&other.r.a===e.id&&other.id!==e.id&&other.base>e.b.c&&
+  other.rows[other.i-1]?.lv2===2&&other.r.wheel===r.wheel&&other.rows[other.i-1].ori===orient&&
+  deltaTime(other.r.m,e.b.m)>0&&deltaTime(other.r.m,e.b.m)<=250*(other.base-e.b.c)){
+  const out=readEdges(other);
+  if(out.accepted&&ok(out.centre)){
+   x.next=other.id;x.out=out.centre;x.nextMargin=other.margin;x.nextFault=other.fault;x.nextGap=other.r.db;
+  }
+ }
+ x.clean=!!(fp.accepted&&ok(x.out)&&!e.legacy&&pr.lv2===2&&r.ori===orient&&orient===(r.wheel===1?1:-1)&&
+  e.b.ori===orient&&r.active===e.b.active&&r.active===other.r.active&&r.active===other.b.active&&
+  !rows.slice(i-1,e.j+1).some(t=>t.f.some(f=>f[0]===2202))&&!other.rows.slice(0,other.j+1).some(t=>t.f.some(f=>f[0]===2202)));
+ return x;
+}
+function percentile(values,q=.5){
+ const a=values.filter(ok).sort((a,b)=>a-b);
+ if(!a.length)return null;
+ const n=q*(a.length-1),lo=Math.floor(n);
+ return a[lo]+(a[Math.ceil(n)]-a[lo])*(n-lo)
+}
+const measure=(rows,k,q)=>percentile(rows.map(x=>x[k]),q);
+const groupsBy=(rows,key)=>{
+ const g=new Map();
+ for(const x of rows){const k=key(x);if(!g.has(k))g.set(k,[]);g.get(k).push(x)}
+ return g;
+};
+const distinct=(a,k)=>new Set(a.map(x=>x[k]).filter(v=>v!=null)).size;
+function valueMM(v,sign=true){
+ if(!ok(v))return '—';
+ const n=Math.round(Math.abs(v)*10)/10;
+ return (n&&v<0?'−':n&&sign?'+':'')+n;
+}
+const signedMM=v=>ok(v)?valueMM(v)+' mm':'—';
+const travelKey=x=>[x.prev,x.dir,x.e.r.db].join('/');
+function assessStudy(rows,unpaired=0){
+ const valid=rows.filter(x=>ok(x.centre)),oow=rows.filter(x=>x.fault);
+ const accepted=rows.filter(x=>x.clean&&x.train&&x.role==='Active');
+ const trains=distinct(accepted,'train'),days=distinct(accepted,'day');
+ const hold=(title,reason)=>({title,reason,eligible:accepted.length,trains,days});
+ const review=reason=>hold('Hold position · investigate',reason);
+ if(unpaired)return review('Some L1 cycles could not be matched between streams. Check the recording dates and paired cycles before deciding on a move.');
+ if(!valid.length)return review('No reliable L2 centre. Check paired cycles, reference continuity and lock quality before assessing placement.');
+ if(rows.some(x=>x.fault!==(x.margin<0)))return review('Recorded 2205 and calculated window breaches disagree. Verify the event timing and reference before inferring a direction.');
+ if(!oow.length){
+  if(rows.some(x=>x.e.legacy||x.e.r.cross!==0||x.e.conflict))return review('Check the original paired streams for cross-reads and uncertain references.');
+  if(valid.length<rows.length||rows.some(x=>!x.accepted))return review('Some passages lack confirmed L2 references. Review the missing or rejected locks and compare the affected trains.');
+  if(rows.some(x=>x.margin===0))return review('An L1 point lies on the window boundary. Check the original event and collect more passes.');
+  const mixed=valid.length>1&&measure(valid,'centre',.1)<=0&&measure(valid,'centre',.9)>=0;
+  return hold('No move indicated', 'No matching L1 fault 2205 in these reads. '+(mixed?'The middle 80% of L2 centres spans DB zero.':'Check the centre trend against neighbouring tags and other trains.')+(distinct(rows,'train')<2?' Only one train is represented. Compare additional trains.':' Verify installation accuracy by survey.'));
+ }
+ if(distinct(oow,'unit')===1){
+  const u=oow[0].unit,same=rows.filter(x=>x.unit===u),others=rows.length-same.length;
+  return review('VOBC '+u+' recorded '+oow.length+' faults in '+same.length+' reads.'+(others?' Other units recorded none in '+others+' reads.':' No other unit is available for comparison.')+' Check the reader, antenna, TIU and prior reference. Compare matched passes before moving the tag.');
+ }
+ if(distinct(rows.filter(x=>x.train),'train')<3||distinct(oow.filter(x=>x.train),'train')<2)
+  return review('The faults do not yet repeat across enough trains. Compare other trains at similar speeds and check the affected antenna and TIU.');
+ if(rows.some(x=>!x.prev||x.dir==='?'||x.role==='Unknown'||!x.train||x.e.legacy||x.e.conflict||x.e.r.cross!==0)||new Set(rows.map(travelKey)).size>1)
+  return review('Reference, direction or recording quality varies. Compare one verified approach at a time and check any skipped tags.');
+ if(accepted.length<10||trains<3||days<2||distinct(accepted,'series')<2)
+  return review('Insufficient active M and Q evidence across both adjacent gaps. Load full paired streams from several trains and dates. Check missed tags and reference resets.');
+ const sign=Math.sign(measure(accepted,'centre')),next=accepted[0].next;
+ if(oow.some(x=>x.e.rows[x.e.i-1]?.lv2!==2||x.e.r.f.some(f=>f[0]===2202))||!sign||new Set(accepted.map(x=>[x.next,x.nextGap].join('/'))).size!==1||rows.some(x=>x.next&&(x.next!==next||x.nextGap!==accepted[0].nextGap))||
+  oow.some(x=>Math.sign(x.delta)!==sign)||distinct(oow.filter(x=>x.role==='Active'),'train')<2||
+  !accepted.some(x=>x.margin>0)||rows.some(x=>x.nextFault||x.nextMargin<=0))
+  return review('The fault side, healthy comparisons or neighbouring gaps do not support one correction. Verify the route and adjacent references.');
+ const consistent=a=>percentile(a.map(x=>sign*x.centre),.1)>0&&percentile(a.map(x=>-sign*x.out),.1)>0;
+ if(!consistent(accepted)||[...groupsBy(valid,x=>x.train+'/'+x.role).values()].some(g=>sign*measure(g,'centre')<=0)||
+    [...groupsBy(accepted,x=>x.train).values()].some(g=>sign*measure(g,'out')>=0)||
+    accepted.some(x=>x.e.r.cross||x.e.b.cross))
+  return review('The two adjacent gaps or the train groups disagree. Inspect antenna strength, shielding and odometry before proposing a move.');
+ const to=sign<0?next:accepted[0].prev;
+ return {...hold('Survey for a possible move toward Tag '+to,
+  'Repeated '+(sign<0?'early':'late')+' faults agree with the L2 pattern. Median incoming '+signedMM(measure(accepted,'centre'))+' and outgoing '+signedMM(measure(accepted,'out'))+'. If a survey confirms displacement, review correction toward the '+(sign<0?'next':'previous')+' reference in this approach.'),to};
+}
+function studyPlots(rows,selected,mode){
+ const range=v=>{const n=Math.max(100,...v.filter(ok).map(Math.abs))*1.09;const step=Math.pow(10,Math.floor(Math.log10(n)))/2;return Math.ceil(n/step)*step};
+ const span=range(rows.flatMap(x=>[x.delta,x.tol])),edge=range(rows.flatMap(x=>[x.rise,x.fall]));
+ const right=range(rows.map(x=>Math.max(0,x.margin))),left=-range(rows.map(x=>Math.min(0,x.margin)));
+ const trainGroups=[...groupsBy(rows,x=>[x.series,x.role,ok(x.speed)?Math.floor(x.speed/10):-1,mode==='train'?x.train||x.unit:''].join('/')).values()]
+  .sort((a,b)=>Math.floor(a[0].speed/10)-Math.floor(b[0].speed/10)||a[0].series.localeCompare(b[0].series)||a[0].role.localeCompare(b[0].role)||a[0].unit-b[0].unit);
+ const band=range(trainGroups.flatMap(g=>g.map(x=>x.centre)));
+ function axis(l,r,a,b,fleet=false,isMargin=false){
+  return '<div class="ts-row ts-axis'+(fleet?' fleet':'')+'"><span>'+a+'</span><span class="ts-flow"><span>'+valueMM(l)+'</span>'+(l===-r?(isMargin?'<span>0</span>':'<span>DB 0</span>'):'')+'<span>'+valueMM(r)+'</span></span><span>'+b+'</span></div>'
+ }
+ function mark(l,r,a,b,v,tone='teal'){
+  const pos=x=>100*(x-l)/(r-l);
+  const [ink,clr]=({teal:['#007968','#a1e8d7'],purple:['#5843c7','#cfc8fa'],red:['#b63443','#f7a9ac'],blue:['#1968aa','#b7dafa']})[tone];
+  return '<span class="ts-track" style="--zero:'+pos(0)+'%;--ink:'+ink+';--clr:'+clr+'">'+
+   (ok(a)&&ok(b)?'<i class="ts-line" style="left:'+pos(Math.min(a,b))+'%;width:'+Math.abs(pos(a)-pos(b))+'%"></i>':'')+
+   (ok(v)?'<i class="ts-point" style="left:'+pos(v)+'%"></i>':'')+'</span>';
+ }
+ function line(x,bar,s,sub,tip){
+  const alert=x.fault||x.margin<0;
+  return '<button class="ts-row'+(selected===x.index?' selected':'')+'" data-study-pass="'+x.index+'" title="'+txt(x.day+' · '+clock(x.e.r.m)+' · VOBC '+x.unit+' · C'+x.e.base+' · '+tip+' · Open 3D replay')+'"><span>'+clock(x.e.r.m).slice(0,8)+' <b>'+(x.train?'T'+x.train+' '+x.series:'?')+'</b><em>'+x.day.slice(2)+' · '+x.unit+'</em></span>'+bar+'<span><b class="'+(alert?'ts-bad':'')+'">'+s+'</b><em>'+sub+'</em></span></button>';
+ }
+ const shell=(n,label,desc,graph,foot,control='')=>'<section class="ts-card"><div class="ts-head"><h3><span>0'+n+'</span>'+label+'</h3><div class="ts-head">'+control+'<button type="button" class="ts-expand" aria-label="Expand '+label+'" aria-pressed="false">Expand</button></div></div><p>'+desc+'</p><div class="ts-scroll" role="region" aria-label="'+label+'" tabindex="0"><div class="ts-plot">'+graph+'</div></div><div class="ts-foot">'+foot+'</div></section>';
+ const gaps=rows.filter(x=>ok(x.delta)),fps=rows.filter(x=>ok(x.centre)),margins=[...rows].sort((a,b)=>(a.margin??Infinity)-(b.margin??Infinity));
+ const explain=x=>x.fault?'2205'+(x.delta<0?' · early':x.delta>0?' · late':''):x.margin<0?'Outside':x.margin===0?'On limit':'Inside';
+ const l1=axis(-span,span,'Pass · train','L1 Δ / ± limit')+rows.map(x=>line(x,
+  mark(-span,span,ok(x.tol)?-x.tol:null,x.tol,x.delta,x.fault||x.margin<0?'red':'purple'),
+  valueMM(x.delta),ok(x.tol)?'±'+x.tol:'No gap',ok(x.delta)?'Measured '+x.e.r.meas+' − DB '+x.e.r.db+' mm':'No verified gap')).join('');
+ const l2=axis(-edge,edge,'Pass · train','Centre / edges')+rows.map(x=>line(x,mark(-edge,edge,x.rise,x.fall,x.centre),
+  valueMM(x.centre)+(ok(x.centre)&&x.why?' *':''),ok(x.centre)?valueMM(x.rise)+' → '+valueMM(x.fall):'No verified pair',ok(x.centre)?'Width '+x.e.b.fp+' mm · '+(x.why||'L2 accepted'):x.why)).join('');
+ const mPlot=axis(left,right,'Worst first','Margin / state',false,true)+margins.map(x=>line(x,
+  mark(left,right,0,x.margin,x.margin,x.margin<0||x.fault?'red':'teal'),valueMM(x.margin),ok(x.margin)?explain(x)+(x.fault&&x.margin>=0?' · check':''):x.fault?'2205 · no gap':'No gap',
+  ok(x.margin)?x.tol+' − '+Math.abs(x.delta)+' mm':'No verified gap')).join('');
+ const groups=axis(-band,band,mode==='train'?'Train · km/h':'Fleet · km/h','Median / L2 n',true)+trainGroups.map(g=>{
+  const x=g[0],s=Math.floor(x.speed/10)*10,a=g.filter(t=>ok(t.centre)),label=(mode==='train'?(x.train?'T'+x.train+' '+x.series:'V'+x.unit):x.series)+' · '+x.role;
+  const tip='L1 median '+signedMM(measure(g,'delta'))+' · Worst margin '+signedMM(measure(g,'margin',0))+' · '+g.filter(t=>t.fault).length+' logged 2205';
+  return '<div class="ts-row fleet" title="'+txt(tip)+'"><span>'+label+'<em>'+(ok(x.speed)?s+'–&lt;'+(s+10):'Unknown')+' · '+distinct(g,'train')+' train'+(distinct(g,'train')===1?'':'s')+'</em></span>'+
+   mark(-band,band,measure(a,'centre',0),measure(a,'centre',1),measure(a,'centre'),x.series==='M'?'blue':x.series==='Q'?'purple':'teal')+
+   '<span><b>'+valueMM(measure(a,'centre'))+'</b><em>'+a.length+'/'+g.length+' · '+g.filter(t=>t.fault).length+' OOW</em></span></div>'
+ }).join('');
+ const count=t=>rows.filter(x=>x.series===t).length;
+ return shell(1,'L1 detection position','Dot = estimated L1 deviation in mm. Each bar spans its own Ref2 window.',l1,
+  'Median '+signedMM(measure(gaps,'delta'))+' &nbsp;·&nbsp; '+gaps.length+'/'+rows.length+' usable gaps &nbsp;·&nbsp; Red indicates a breach or 2205.')+
+ shell(2,'L2 footprint centre deviation','Bar = rising to falling edge. The dot marks the midpoint relative to DB, in mm.',l2,
+  'Median width '+valueMM(percentile(fps.map(x=>x.e.b.fp)),false)+' mm &nbsp;·&nbsp; '+fps.length+'/'+rows.length+' usable pairs. * Legacy or unconfirmed reference.')+
+ shell(3,'Remaining window margin','Distance to the nearest L1 limit in mm. Negative values fall outside. Dashed line = 0.',mPlot,
+  'Worst '+signedMM(measure(gaps,'margin',0))+' &nbsp;·&nbsp; P5 '+signedMM(measure(gaps,'margin',.05))+' &nbsp;·&nbsp; '+gaps.filter(x=>x.margin<0).length+' calculated outside &nbsp;·&nbsp; '+rows.filter(x=>x.fault).length+' logged 2205.')+
+ shell(4,'Train comparison','L2 median and range in mm by speed and VOBC role. Counts show usable L2 / reads and logged 2205.',groups,
+  'M · '+count('M')+' reads &nbsp;·&nbsp; Q · '+count('Q')+' reads &nbsp;·&nbsp; '+count('?')+' unknown. '+(count('M')&&count('Q')?'Compare matching speeds, roles and approaches.':'Both fleets are needed for a comparison.'),
+  '<select id="groupMode" aria-label="Compare by"><option value="fleet">By fleet</option><option value="train" '+(mode==='train'?'selected':'')+'>By train</option></select>');
+}
+function studyHTML(all,index,mode,archive,unpaired){
+ const rows=all.filter(x=>x.e.id===all[index].e.id).sort((a,b)=>a.day.localeCompare(b.day)||a.e.r.m-b.e.r.m||a.unit-b.unit);
+ const x=all[index],valid=rows.filter(x=>ok(x.centre)),decision=assessStudy(rows,unpaired);
+ const stat=(l,v,h)=>'<div class="ts-stat"><span>'+l+'</span><b>'+v+'</b><span>'+h+'</span></div>';
+ const dates=rows[0].day+(rows[0].day===rows.at(-1).day?'':' – '+rows.at(-1).day);
+ const dayN=distinct(rows,'day'),trainN=distinct(rows,'train'),contexts=new Set(rows.filter(v=>v.prev).map(travelKey)).size;
+ const bounds=valid.length?valueMM(measure(valid,'centre',0))+' to '+signedMM(measure(valid,'centre',1)):'No usable edge pair';
+ const faults=rows.filter(v=>v.fault);
+ const sides=faults.length?faults.filter(v=>v.delta<0).length+' early · '+faults.filter(v=>v.delta>0).length+' late'+(faults.some(v=>!v.delta)?' · check gaps':''):'Loaded VOBC reads';
+ const stats=stat('Median L2 centre Δ',signedMM(measure(valid,'centre')),bounds)+stat('Median L1 Δ',signedMM(measure(rows,'delta')),'From the DB position')+
+  stat('Worst L1 margin',signedMM(measure(rows,'margin',0)),'P5 '+signedMM(measure(rows,'margin',.05)))+stat('Logged L1 fault 2205',faults.length+' / '+rows.length,sides);
+ const foot='Screening only. Confirm the installation, route, database and adjacent tags by survey before any change. The logs cannot determine a lateral or height correction.';
+ const focusMiss=[...new Set(x.e.r.f.filter(f=>f[0]===2202&&f[1]>0).map(f=>f[1]))];
+ const issue=focusMiss.length?' · 2202 for Tag '+focusMiss.join(', '):'';
+ const rangeHint=archive?' · '+txt(archive):'';
+ return '<section class="ts-hero"><div class="ts-head"><div><span class="ts-over">VOBC pass analysis · '+dates+'</span><h2>Tag '+x.e.id+' · '+rows.length+' read'+(rows.length===1?'':'s')+'</h2></div><button id="collect" class="purple">+ Add passes</button></div>'+
+  '<div class="ts-chips"><span>'+trainN+' train'+(trainN===1?'':'s')+'</span><span>'+dayN+' recording day'+(dayN===1?'':'s')+'</span><span>'+contexts+' approach'+(contexts===1?'':'es')+'</span><span>'+valid.length+' usable L2 centres</span><span>'+valid.filter(x=>x.accepted).length+' confirmed L2 references</span><span>'+rows.filter(v=>!v.e.b).length+' without matching L2</span>'+(unpaired?'<span class="ts-bad">'+unpaired+' unpaired L1 excluded</span>':'')+'</div>'+
+  '<div class="ts-stats">'+stats+'</div><div class="ts-rec '+(decision.to||decision.title.startsWith('Hold')?'review':'')+'"><div><span class="ts-over">Placement review</span><b>'+txt(decision.title)+'</b></div><p>'+txt(decision.reason)+'</p></div>'+
+  '<div class="ts-foot">'+foot+'</div>'+
+  '<div class="ts-focus ts-band"><div><b>Selected · VOBC '+x.unit+' · C'+x.e.base+'</b> &nbsp; '+(ok(x.speed)?x.speed.toFixed(1)+' km/h':'Speed unknown')+' · '+(x.train?'Train '+x.train+' ('+x.series+') · ':'')+x.role+' &nbsp; · &nbsp; L2 centre <b>'+signedMM(x.centre)+'</b>'+
+  (x.why?' · '+txt(x.why):'')+'<br>Previous reference '+(x.prev||'—')+' → Tag '+x.e.id+(x.next?' → '+x.next+' &nbsp; · &nbsp; Outgoing Δ '+signedMM(x.out):' · Outgoing gap unavailable')+issue+'</div><button id="toReplay">View pass in 3D →</button></div>'+
+  '<div class="ts-foot">All offsets follow travel. Early is negative. Late is positive. Select a row to replay it.'+rangeHint+'</div></section>'+
+  '<div class="ts-grid">'+studyPlots(rows,index,mode)+'</div>'+
+  '<details class="ts-help"><summary>Calculation and recommendation checks</summary>'+
+  '<p><b>L1</b> uses Ref2 measured distance minus database distance from the preceding reference. Margin = tolerance − |L1 Δ|. P5 is the linearly interpolated fifth percentile. A zero margin is on the boundary. Fault 2205 is counted only for this tag at the L1 cycle.</p>'+
+  '<p><b>L2 centre deviation</b> = (rising edge + falling edge) / 2. Falling edge = L1 Δ + L1 compensation + S0 travel after L1 through the L2 cycle − lock compensation. Rising edge = falling edge − validated footprint width. Both edges share the pre-L1 reference. The onboard rounded half-width can differ by 0.5 mm.</p>'+
+  (ok(x.centre)?'<p><b>C'+x.e.base+'</b> &nbsp; Falling edge = '+valueMM(x.delta)+' + '+x.e.r.comp+' + '+x.travel.toFixed(2)+' − '+x.e.b.lcomp+' = '+x.fall.toFixed(2)+' mm. Width '+x.e.b.fp+' mm. Centre = ('+x.rise.toFixed(2)+' + '+x.fall.toFixed(2)+') / 2 = '+x.centre.toFixed(2)+' mm.</p>':'')+
+  '<p><b>Coverage</b> includes each unique recording unit, date, tag, cycle and master time once. Both ends of a train can report. Missing evaluations are never filled with zero. Historical alarms use a separate period and cannot supply successful reads or an exposure rate. An imported recording can be selected for faults only.</p>'+
+  '<p><b>Train grouping</b> uses the site’s VOBC pair mapping, train 1 through 36 as M and higher EMU numbers as Q. The recorder is active when it matches the active ID and passive when its paired ID is active. Speed bands use L1 speed in km/h.</p>'+
+  '<p><b>Exploratory screen</b> · '+decision.eligible+' usable active two-gap reads from '+decision.trains+' trains on '+decision.days+' days. The local rule requires at least 10 such reads, 3 trains, both fleets, 2 days, an in-window comparison and matching 2205 breaches on 2 active trains. These are review criteria only, with no approved relocation threshold implied.</p>'+
+  '<p>Both gaps must share the same approach and verified L2 references. The 10th percentile after orienting incoming and outgoing deviations to opposite sides must be positive for each, and train medians must agree. Early faults with short incoming and long outgoing gaps point toward the next reference. Late faults with the opposite pattern point toward the previous reference. Missing context, differing approaches or a threatened next window block a direction. The estimate includes odometry and antenna effects.</p></details>';
+}
+
 function mount(host,options={}){
  const root=host.attachShadow({mode:'open'});root.innerHTML=layout;
  const $=s=>root.getElementById(s),set=(s,v)=>$(s).textContent=v,show=(s,v)=>$(s).hidden=!v,write=(s,v)=>$(s).innerHTML=v;
  const goal=options.context||{},scene=makeScene($('train'),$('hud'));
  let wide=false,events=[],p=null,q=0,lo=0,hi=0,view=0,raf=0,playing=false,stamp=0,wait=0,holds=[],selected=0,job,dead=false,stage='',lastRow=-1;
+ let graphMode=!!goal.study,studyRows=[],groupMode='train',adding=false;
+ const past=new Map();
+ function historyFor(id){
+  if(!id)return '';
+  if(!past.has(id))past.set(id,options.history?.(id)||'');
+  return past.get(id)
+ }
+ function updateStudy(){
+  const view=graphMode&&!!p;
+  show('study',view);show('stagePanel',!view);show('evidence',!!p&&!view);
+  $('graphsView').setAttribute('aria-pressed',String(graphMode));
+  $('replayView').setAttribute('aria-pressed',String(!graphMode));
+  set('emptyTitle',graphMode?'Compare L1 and L2 across passes':'Find the early read');
+  set('emptyGuide',graphMode?'No placement assessment yet. Load a replay pack or paired streams to compare L1, L2, margin and trains. Include normal reads alongside alarm cases.':'Open a passage to see the antenna reach the L1 point, enter the window and pass the fixed tag.');
+  set('archiveNote',historyFor(+(goal.tag||$('target').value)));
+  set('titleView',graphMode?'Tag analysis':'Tag replay');
+  set('titleAccent',graphMode?'VOBC':'3D');
+  if(view){
+   stop();
+   write('study',studyHTML(studyRows,selected,groupMode,historyFor(p.id),events.unmatched));
+   $('groupMode').onchange=e=>{groupMode=e.target.value;updateStudy();$('groupMode').focus({preventScroll:true})};
+   $('collect').onclick=()=>{if(!job){adding=true;$('files').click()}};
+   $('toReplay').onclick=()=>switchStudy(false,true)
+  }
+ }
+ function switchStudy(on,scroll=false){
+  graphMode=on;updateStudy();
+  if(p&&!on)requestAnimationFrame(()=>{if(!dead&&p){paint();signalPlot(p,$('signal'))}});
+  if(scroll)$('viewsStudy').scrollIntoView({block:'start'})
+ }
+ $('graphsView').onclick=()=>switchStudy(true);
+ $('replayView').onclick=()=>switchStudy(false);
+ $('study').onclick=e=>{
+  const toggle=e.target.closest('.ts-expand');
+  if(toggle?.classList){
+   const card=toggle.closest('.ts-card'),expanded=card.classList.toggle('ts-wide');
+   toggle.textContent=expanded?'Collapse':'Expand';toggle.setAttribute('aria-pressed',String(expanded));
+   toggle.setAttribute('aria-label',toggle.textContent+' '+card.querySelector('h3').textContent);card.scrollIntoView({block:'start'});return
+  }
+  const btn=e.target.closest('[data-study-pass]');if(!btn)return;
+  graphMode=false;select(+btn.dataset.studyPass);switchStudy(false,true)
+ };
+ $('target').onchange=()=>{if(!p)updateStudy()};
+ function dedup(list){
+  const unique=new Map();
+  for(const item of list){
+   const key=[item.unit,item.day,item.id,item.base,item.r.m].join('/');
+   const existing=unique.get(key);
+   if(existing){
+    requireData(existing.r.meas===item.r.meas&&existing.r.db===item.r.db&&existing.r.tol===item.r.tol&&existing.fault===item.fault&&
+      (!item.fpOK||!existing.fpOK||item.b.fp===existing.b.fp&&item.b.comp===existing.b.comp),
+      'Conflicting data for the same read. Check the recording and line before combining files.');
+    const quality=x=>Number(!x.legacy)*8+Number(ok(readEdges(x).centre))*4+Number(!!x.following)*2+Number(x.fpOK);
+    if(quality(existing)>=quality(item))continue;
+   }
+   unique.set(key,item);
+  }
+  requireData(unique.size<=600,'More than 600 passages. Open a shorter interval.');
+  const result=[...unique.values()];
+  result.unmatched=list.unmatched||0;result.duplicates=list.length-result.length;
+  return result
+ }
  const special=v=>Math.abs(q-v)<.00001;
  const reportname=e=>'L1'+(e.fault?' / 2205':'');
  function camera(n){
@@ -1822,7 +2101,7 @@ function mount(host,options={}){
   write('liveState',(interp?flag('Last cycle',false):'')+flag('L1 · '+(ev1?'1':'0'),ev1,'lone')+flag('L2 · '+(ev2?'1':'0'),ev2)+flag('Valid '+(+v),v)+flag('New '+(+(v&&!!r.new)),v&&r.new)+flag(flt?'2205 OOW':r.id2?'Ref2 · '+r.id2:'Ref2 · none',flt,'alarm'));
   const st=p.signed!==null?sgn(p.signed)+' mm':'—',t=p.r;
   const val=p.anchored?m(p.db+x):'Unavailable';
-  write('pos',pair('DB · segment '+(p.seg??'—'),m(p.db))+pair('L1 · Ref2 estimate',p.anchored?m(p.db+p.signed):'—')+pair('TIA · reconstructed',val)+pair('Recorded Ref2',r.sg2&&r.id2?'Tag '+r.id2+' · '+m(r.pos2):'No position'));
+  write('pos',pair('DB · segment '+(p.seg??'—'),m(p.db))+pair('L1 · Ref2 estimate',p.anchored?m(p.db+p.signed):'—')+pair('TIA · reconstructed',val)+pair('L2 centre Δ · travel',signedMM(studyRows[selected]?.centre))+pair('Recorded Ref2',r.sg2&&r.id2?'Tag '+r.id2+' · '+m(r.pos2):'No position'));
   let hint='';
   if(stage==='read')hint='<b>Estimated L1 point.</b> '+(interp?'Between C'+r.c+' and C'+next.c+'. ':'')+'The L1 report arrives '+t.comp+' mm later. The flags show the last sampled cycle.';
   else if(stage==='report')hint='<b>'+reportname(p)+' · C'+p.base+'.</b> '+(p.anchored?'The reader has moved '+t.comp+' mm beyond the L1 point. The gap check uses '+st+'.':'Check the paired gap in the cycle log.');
@@ -1870,7 +2149,7 @@ function mount(host,options={}){
    const range=a.filter(e=>e.stat).map(e=>e.signed);
    return '<p><b>'+txt(key)+'</b><br>'+a.filter(e=>e.fault).length+' of '+a.length+' with L1 fault 2205'+(range.length?' · L1 Δ '+sgn(Math.min(...range))+' to '+sgn(Math.max(...range))+' mm':'')+'<br>'+a.filter(e=>e.lock).length+' new L2 locks · '+a.filter(e=>e.tagAtL2).length+' L2 references</p>'
   }).join(''));
-  write('table',table(['L1 master','Date','VOBC','Tag','Cycle','2205','Δ mm','± mm','Window','L2 cycle','FP mm','L2 Ref2'],events.map((e,i)=>'<tr data-pass="'+i+'" class="'+(i===selected?'active':'')+'"><td><button>'+time(e)+'</button></td>'+cells([e.day,e.unit,e.id,e.base,e.fault?'Yes':'—',e.signed,e.stat?e.r.tol:null])+'<td class="'+(e.margin<0?'bad':'')+'">'+verdict(e)+'</td>'+cells([e.b?.c,e.lock?.fp,e.tagAtL2?'Yes':'—'])+'</tr>')))
+  write('table',table(['L1 master','Date','VOBC','Tag','Cycle','2205','Δ mm','± mm','Window','L2 cycle','FP mm','Centre Δ mm','L2 Ref2'],events.map((e,i)=>'<tr data-pass="'+i+'" class="'+(i===selected?'active':'')+'"><td><button>'+time(e)+'</button></td>'+cells([e.day,e.unit,e.id,e.base,e.fault?'Yes':'—',e.signed,e.stat?e.r.tol:null])+'<td class="'+(e.margin<0?'bad':'')+'">'+verdict(e)+'</td>'+cells([e.b?.c,e.lock?.fp,valueMM(studyRows[i].centre),e.tagAtL2?'Yes':'—'])+'</tr>')))
  }
  function evidence(){
   const {r,b,lock,rows,i,j}=p,pr=rows[i-1];
@@ -1910,7 +2189,9 @@ function mount(host,options={}){
   $('passes').value=index;
   const {r,i,j}=p;
   setRange(false);show('miniStatus',true);set('miniStatus',verdict(p));$('miniStatus').className=p.margin<0?'alert':'';
-  set('caseName','Tag '+p.id+' · '+events.length+(events.length===1?' pass':' passes'));
+  const same=events.filter(t=>t.id===p.id).length;
+  set('caseName','Tag '+p.id+' · '+same+(same===1?' pass':' passes'));
+  if(!goal.tag)$('target').value=p.id;
   set('subtitle','VOBC '+p.unit+' · '+p.day+' · '+(p.anchored?'Segment '+p.seg:'No verified anchor'));
   set('status','REF2 · '+(p.stat?status(p).toUpperCase()+' READ':'NO GAP'));
   set('fault',p.fault?'2205 · OOW':'No L1 fault 2205');$('fault').className=p.fault?'bad':'';
@@ -1922,7 +2203,7 @@ function mount(host,options={}){
   for(let n of ['analysis','playback','bar','evidence','clear','save'])show(n,true);show('empty',false);
   show('legendRead',p.anchored);
   q=ok(p.l1At)&&p.l1At>=lo?p.l1At:p.i;
-  evidence();comparisons();paint();
+  evidence();comparisons();updateStudy();paint();
   if(scroll)$('bar').scrollIntoView({block:'start'});
   if(options.changed)options.changed(events,index)
  }
@@ -1946,37 +2227,59 @@ function mount(host,options={}){
    const p=list[0];
    notice='Drive · 2205 matched at '+clock(p.r.m)+' · C'+p.base+' · '+p.rows.length+' paired cycles'+(p.rows.length<89?' · Limited coverage':'')
   }
+  if(list.duplicates)notice+=' '+list.duplicates+' duplicate reads merged.';
   if(list.unmatched)notice+=' '+list.unmatched+' unpaired events excluded.';
-  contextNote(notice.trim());events=list;
+  contextNote(notice.trim());events=list;studyRows=list.map(studyRow);
   write('passes',events.map((t,i)=>'<option value="'+i+'">'+txt(t.day+'   ·   '+time(t)+'   ·   '+t.unit+'   ·   Tag '+t.id+'   ·   '+verdict(t))+'</option>').join(''));
   show('loader',false);select(clamp(pick,0,events.length-1))
  }
- async function load(files){
+ async function load(files,append=false){
   if(!files.length||job)return;
   stop();show('loader',true);show('cancel',true);$('browse').disabled=true;
-  const id=Number($('target').value);job=new AbortController();
+  const id=append&&p?p.id:Number($('target').value);job=new AbortController();
   const msg=(s,v)=>set('progress',s+(v==null?'':' · '+v+'%'));
   $('progress').className='';msg('Opening local evidence…');
   try{
-   const a=files.length===1&&/\.(html?|json)$/i.test(files[0].name)?await loadReplay(files[0]):await fromStreams(files,id,msg,job.signal);
+   const packs=files.every(f=>/\.(html?|json)$/i.test(f.name));
+   let a=[];
+   if(packs){
+    for(const file of files){
+     const pack=await loadReplay(file);
+     if(dead||job.signal.aborted)return;
+     requireData(!pack.line||!goal.line||goal.line===pack.line,'This pack belongs to a different line.');
+     a.unmatched=(a.unmatched||0)+(pack.unmatched||0);
+     a.push(...pack);
+     requireData(a.length<=1800,'Use a smaller selection of replay packs.');
+    }
+   }else a=await fromStreams(files,id,msg,job.signal);
    if(dead||job.signal.aborted)return;
-   install(a,a.length>1&&a[1].fault?1:0);msg('');
+   if(append&&p){
+    const same=a.filter(e=>e.id===p.id);
+    requireData(same.length,'No additional reads of Tag '+p.id+' found.');
+    const joined=events.concat(same);
+    joined.unmatched=(events.unmatched||0)+(a.unmatched||0);
+    install(dedup(joined),selected)
+   }else{
+    const unique=dedup(a);install(unique,unique.length>1&&unique[1].fault?1:0)
+   }
+   msg('');
   }catch(e){$('progress').className='err';msg(e.message||'Unable to open the selected files.')}
   finally{job=null;$('browse').disabled=false;show('cancel',false)}
  }
  function clear(){
-  job?.abort();stop();p=null;events=[];lastRow=-1;
+  job?.abort();stop();p=null;events=[];studyRows=[];lastRow=-1;
+  write('study','');updateStudy();
   for(let k of ['analysis','playback','bar','evidence','clear','save'])show(k,false);
   for(let k of ['passes','raw','math','groups','table','location','signal','strip','space','pos','progress','liveState','spotlight','actions','cause','fault','outcome','fp','sigNote','cycle','stamp','speed'])write(k,'');
   show('loader',true);show('empty',true);show('miniStatus',false);set('subtitle','RailPulse · Local investigation');contextNote();options.changed?.([],0);camera(0)
  }
  $('exit').onclick=()=>options.close?.();show('exit',!!options.close);
  $('load').onclick=()=>{show('loader',$('loader').hidden);if(!$('loader').hidden)$('target').focus()};
- $('choose').onclick=$('browse').onclick=()=>$('files').click();
+ $('choose').onclick=$('browse').onclick=()=>{adding=false;$('files').click()};
  $('cancel').onclick=()=>job?.abort();$('clear').onclick=clear;
- $('files').onchange=e=>{let files=[...e.target.files];e.target.value='';load(files)};
+ $('files').onchange=e=>{let files=[...e.target.files];e.target.value='';load(files,adding);adding=false};
  $('save').onclick=()=>{
-  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(pack(events))],{type:'application/json'}));
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(pack(events,goal.line))],{type:'application/json'}));
   a.href=url;a.download='RailPulse-replay-'+p.day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
  };
  $('target').value=goal.tag||'';$('target').disabled=!!goal.tag;
@@ -1985,7 +2288,7 @@ function mount(host,options={}){
  host.ondragleave=()=>$('loader').classList.remove('over');
  host.ondrop=e=>{e.preventDefault();$('loader').classList.remove('over');load([...e.dataTransfer.files])};
  $('passes').onchange=e=>select(+e.target.value);
- $('compare').onclick=()=>{stop();$('summary').open=true;$('summary').scrollIntoView({block:'start'})};
+ $('compare').onclick=()=>{stop();switchStudy(false);$('summary').open=true;$('summary').scrollIntoView({block:'start'})};
  $('scope').onclick=()=>{stop();setRange(!wide);seek(wide?q:p.i)};
  $('play').onclick=()=>play(false);$('restart').onclick=()=>play(true);
  $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
@@ -2009,7 +2312,7 @@ function mount(host,options={}){
  canvas.onpointermove=e=>{if(!pt)return;scene.orbit((e.clientX-pt[0])*.009,(e.clientY-pt[1])*.007);pt=[e.clientX,e.clientY];paint()};
  canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=()=>pt=null;
  function key(e){
-  if(!p||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(!p||graphMode||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
   const tag=e.composedPath()[0].tagName;
   if(tag==='INPUT'||tag==='SELECT')return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){step(e.key==='ArrowRight'?1:-1);e.preventDefault()}
@@ -2020,7 +2323,7 @@ function mount(host,options={}){
  document.addEventListener('keydown',key);document.addEventListener('visibilitychange',hide);
  const reg=options.lookup?.(goal.tag);
  if(reg?.name)set('emptyTag',reg.name+(ok(reg.kp)?' · Register KP '+reg.kp.toFixed(3)+' m':''));
- contextNote();camera(0);
+ contextNote();updateStudy();camera(0);
  if(options.events?.length&&(!goal.tag||options.events.some(e=>e.id===+goal.tag)))install(options.events,options.index);
  else show('loader',true);
  return ()=>{dead=true;stop();job?.abort();resize.disconnect();scene.dispose();document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',hide)}
@@ -2060,17 +2363,30 @@ let data=[],originals=new Set(),issues=[],line='TWL',idx,first,last,a,b,month,pa
 const range=()=>a+' – '+b,days=()=>T.daylist(a,b);
 let signed=null,lastUpdate=0,expiryTimer,authMail='',sending=false,adminMode=false,saving=false;
 const owner=()=>signed?.role==='owner';
-let replayDialog=null,replayCache=[],replayIndex=0,driveStop=null;
+let replayDialog=null,replayCache=[],replayIndex=0,driveStop=null,replayLine=null;
 function closeReplay(clear=false){
  driveStop?.();
  if(replayDialog){const d=replayDialog;replayDialog=null;d.close()}
  if(clear){replayCache=[];replayIndex=0}
 }
+function tagAlarmHistory(id){
+ if(!idx?.days||!a||!b)return '';
+ const counts=[0,0],covered=[0,0],dates=days();
+ for(const d of dates){
+  for(const kind of [0,1])if((idx.cov.get(d)?.mask||0)&(1<<kind))covered[kind]++;
+  for(const [db,ids] of idx.days.get(d)||[]){
+   const c=db.cols;
+   for(const i of ids)if(+c.tag[i]===id&&(c.kind[i]===0||c.kind[i]===1))counts[c.kind[i]]++;
+  }
+ }
+ const label=(k,name)=>name+' '+(covered[k]||counts[k]?counts[k]:'—')+(covered[k]<dates.length?' ('+covered[k]+'/'+dates.length+' days covered)':'');
+ return line+' alarm archive · '+range()+' · '+label(0,'missed')+' · '+label(1,'OOW')+' · all trains, separate from VOBC reads.'
+}
 function openReplay(context={},source=null){
  if(!signed||replayDialog)return;
  if(modal.open)modal.close();
  const d=document.createElement('dialog'),host=document.createElement('div');
- d.id='replayView';d.setAttribute('aria-label','3D tag replay');d.append(host);document.body.append(d);
+ d.id='replayView';d.setAttribute('aria-label','Tag replay and pass graphs');d.append(host);document.body.append(d);
  replayDialog=d;let dispose,cancel;
  d.addEventListener('close',()=>{if(replayDialog===d)replayDialog=null;cancel?.();dispose?.();d.remove()},{once:true});
  d.showModal();
@@ -2079,14 +2395,14 @@ function openReplay(context={},source=null){
   host.replaceChildren();
   const surface=document.createElement('div');host.append(surface);
   dispose=RailReplay.mount(surface,{
-   context:{line,...context},events:list,index,link,
+   context:{line,...context},events:list,index,link,history:tagAlarmHistory,
    lookup:id=>{const t=tagMeta(id);return t?{name:[t.B,t.C].filter(Boolean).join(' · '),kp:t.F!=null&&t.F!==''?Number(t.F):null}:null},
-   changed:(list,n)=>{replayCache=list;replayIndex=n},close:()=>closeReplay()
+   changed:(list,n)=>{replayCache=list;replayIndex=n;replayLine=line},close:()=>closeReplay()
   })
  }
  try{
   if(source)cancel=driveStop=driveReplay(host,d,source,display);
-  else display(replayCache,replayIndex)
+  else display(replayLine===line?replayCache:[],replayIndex)
  }catch(e){closeReplay();throw e}
 }
 // Resolve the event timestamp inside the alarm. Excel display and receipt times can differ by seconds.
@@ -3379,7 +3695,7 @@ function applyExtra(){
 document.addEventListener('submit',e=>{if(e.target.id==='extraForm'){e.preventDefault();if(!busy&&!saving&&!expanding&&!exporting&&signed)applyExtra()}});
 function profile(id){
  const t=tagMeta(id);
- return '<div class="profileBar"><div><strong>Tag '+esc(id)+'</strong><span>'+esc(t?[t.B,t.C,t.F!=null?'Chainage '+Number(t.F).toLocaleString('en-US',{maximumFractionDigits:3}):''].filter(Boolean).join(' · '):'No tag table entry')+'</span></div>'+wrap('buttons',btn('replayTag:'+id,'3D replay')+btn('compareTag:'+id,'Compare dates')+btn('records','Open records '+icon('next',14),'primary'))+'</div>'
+ return '<div class="profileBar"><div><strong>Tag '+esc(id)+'</strong><span>'+esc(t?[t.B,t.C,t.F!=null?'Chainage '+Number(t.F).toLocaleString('en-US',{maximumFractionDigits:3}):''].filter(Boolean).join(' · '):'No tag table entry')+'</span></div>'+wrap('buttons',btn('studyTag:'+id,'Pass graphs &amp; placement','primary')+btn('replayTag:'+id,'3D replay')+btn('compareTag:'+id,'Compare dates')+btn('records','Open records '+icon('next',14),'primary'))+'</div>'
 }
 function quality(h){
  const {q,ds,n,mix,ok,p,prev}=h,parts=[];
@@ -3709,7 +4025,7 @@ function insights(){
  const tr=r=>{
   const prior=ok?'<td>'+(r.p?btn(action(r,true),num(r.p),'is-link','Prior records for Tag '+r.id+' · '+num(r.p)):'0')+'</td><td><span class="'+(r.diff>0?'is-rise':r.diff<0?'is-fall':'')+'">'+abs(r.diff)+'</span></td>':'';
   const train=r.n&&!F.train?btn(action(r,false,true),'Train '+esc(r.train[0])+' · '+esc(pct(r.share)),'is-link','Train '+r.train[0]+' · '+num(r.train[1])+' of '+num(r.n)+' reports for Tag '+r.id):'—';
-  return '<tr><th scope="row">'+btn(action(r,!r.n),id(r),'is-key','Open '+(r.n?'current':'prior')+' records for Tag '+r.id)+'</th><td><strong>'+num(r.n)+'</strong></td>'+prior+'<td><div class="is-series">'+strip(r)+'<span>'+num(r.log.size)+' / '+num(n)+'</span></div></td><td>'+num(r.trains.size)+'</td>'+(!F.train?'<td>'+train+'</td>':'')+'<td>'+esc(r.block)+'</td><td>'+(r.n?num(r.fallback):'—')+'</td></tr>'
+  return '<tr><th scope="row">'+btn(action(r,!r.n),id(r),'is-key','Open '+(r.n?'current':'prior')+' records for Tag '+r.id)+' '+btn('studyTag:'+r.id,'Graphs','is-link','Pass graphs and placement for Tag '+r.id)+'</th><td><strong>'+num(r.n)+'</strong></td>'+prior+'<td><div class="is-series">'+strip(r)+'<span>'+num(r.log.size)+' / '+num(n)+'</span></div></td><td>'+num(r.trains.size)+'</td>'+(!F.train?'<td>'+train+'</td>':'')+'<td>'+esc(r.block)+'</td><td>'+(r.n?num(r.fallback):'—')+'</td></tr>'
  };
  const columns=['Tag','Now',...(ok?['Prior','Change']:[]),'Days seen','Trains',...(!F.train?['Top train share']:[]),'Top block','Fallback times'];
  const caption=choice[0]==='fresh'?'These tags had zero matching reports in the prior period.':choice[0]==='days'?'Ranked by days with reports, then by volume.':choice[0]==='volume'?'Ranked by matching reports.':'Ranked by absolute change in report count.';
@@ -3834,7 +4150,7 @@ function actions(){
  const reference=new Date(actionDay).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
  const results=panel(title,'Excluding '+reference+' · '+seriesLabel()+' · All sources',
   '<div class="tablewrap"><table class="ic-counts"><thead><tr><th scope="col">Alarm</th>'+dates+'<th scope="col">Change</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-  '<p class="ic-caption">Select a count to inspect its records. A dash means no coverage. '+(mixed?'Changes are hidden because these dates cross the Excel and ATS source boundary.':'Changes require both periods to be fully covered.')+'</p>');
+  '<p class="ic-caption">Select a count to inspect its records. A dash means no coverage. '+(mixed?'Changes are hidden because these dates cross the Excel and ATS source boundary.':'Changes require both periods to be fully covered.')+'</p>',btn('studyTag:'+actionId,'Pass graphs &amp; placement'));
  const top=Math.max(1,...dataSets.flatMap(p=>p.agg.daily.map(r=>r[j]||0)));
  const fallback=dataSets.reduce((s,p)=>s+p.fallback,0);
  const legend=field('Alarm',sel('icKind',names.map((t,x)=>[x,t]),j));
@@ -3858,7 +4174,7 @@ function detail(j){if(openRows[j])showSource(...openRows[j])}
 function showSource(db,i){
  const j=openRows.findIndex(([source,n])=>db===source&&i===n);
  const c=db.cols,x=db.extra[i],tag=idx.h?.meta.tags.find(t=>t.A===c.tag[i]);
- dialog(T.names[c.kind[i]]+' · Tag '+c.tag[i],'<p>'+esc(c.day[i]+' '+displayTime(c,i)+' HKT · '+origin(db,i))+'</p>'+wrap('event',esc(T.original(db,i)))+'<p>'+esc([tag?.B,tag?.C,tag?.F?'Chainage '+Number(tag.F).toFixed(3):'',c.timeflag[i]===3?'Workbook date only':c.timeflag[i]?'Source timestamp':(T.series(c.train[i])+' Train')].filter(Boolean).join(' · '))+'</p>'+(x?'<details><summary>Additional source fields</summary>'+wrap('event',esc(JSON.stringify(x,null,2)))+'</details>':'')+'<div class="spacer"></div>'+wrap('buttons',btn('tag:'+c.tag[i],'Analyse tag '+esc(c.tag[i]))+(c.kind[i]===1&&j>=0?btn('replayEvent:'+j,'3D replay from Drive','primary'):'')))
+ dialog(T.names[c.kind[i]]+' · Tag '+c.tag[i],'<p>'+esc(c.day[i]+' '+displayTime(c,i)+' HKT · '+origin(db,i))+'</p>'+wrap('event',esc(T.original(db,i)))+'<p>'+esc([tag?.B,tag?.C,tag?.F?'Chainage '+Number(tag.F).toFixed(3):'',c.timeflag[i]===3?'Workbook date only':c.timeflag[i]?'Source timestamp':(T.series(c.train[i])+' Train')].filter(Boolean).join(' · '))+'</p>'+(x?'<details><summary>Additional source fields</summary>'+wrap('event',esc(JSON.stringify(x,null,2)))+'</details>':'')+'<div class="spacer"></div>'+wrap('buttons',btn('tag:'+c.tag[i],'Analyse tag '+esc(c.tag[i]))+btn('studyTag:'+c.tag[i],'Pass graphs &amp; placement')+(c.kind[i]===1&&j>=0?btn('replayEvent:'+j,'3D replay from Drive','primary'):'')))
 }
 function archive(){
  const start=month+'-01',end=new Date(Date.UTC(+start.slice(0,4),+start.slice(5,7),0)).toISOString().slice(0,10),h=idx.h?.meta,stats=idx.stats;
@@ -3921,7 +4237,7 @@ function render(){
  if(required.length){if(!expanding)loadRange(required);return}
 
  includeSet=new Set(F.tag.split(/[\s,]+/).filter(Boolean));omitSet=new Set(F.omit.split(/[\s,]+/).filter(Boolean));charts=[];document.documentElement.style.setProperty('--active',colors[k]);
- $('#nav').innerHTML=[0,6,5,1,3,2,4].map(i=>'<button data-do="page:'+i+'" class="'+(page===i?'on':'')+'" '+(page===i?'aria-current="page"':'')+'>'+pages[i]+'</button>').join('')+btn('replay','<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5.5 10 1.5l8 4v9l-8 4-8-4zM2 5.5l8 4 8-4M10 9.5v9"/></svg>3D replay','replayLink');
+ $('#nav').innerHTML=[0,6,5,1,3,2,4].map(i=>'<button data-do="page:'+i+'" class="'+(page===i?'on':'')+'" '+(page===i?'aria-current="page"':'')+'>'+pages[i]+'</button>').join('')+btn('replay','<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5.5 10 1.5l8 4v9l-8 4-8-4zM2 5.5l8 4 8-4M10 9.5v9"/></svg>3D &amp; graphs','replayLink');
  tools();
  $('#banner').innerHTML=issues.length&&page!==4?wrap('alert warn','Some archive files need attention.'+btn('page:4','Review')):'';
  $('#title').textContent=['Tag performance','Train and tag analysis','Alarm records','Before and after','Data archive','Tag insights','Tag improvement progress'][page];
@@ -3955,6 +4271,7 @@ async function handle(s){
   return pair[0].cols.kind[pair[1]]===1?openEventReplay(j):detail(j)
  }
  if(op==='replay'&&signed)return openReplay();
+ if(op==='studyTag'&&signed)return openReplay({tag:v,study:true});
  if(op==='replayTag'&&signed)return openReplay({tag:v});
  if(op==='replayEvent'&&signed)return openEventReplay(j);
  if(modal.open)modal.close();
